@@ -245,6 +245,56 @@ a{color:var(--sky-ink)}
 .rank{display:grid;grid-template-columns:12px 1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .rank .sw{width:12px;height:12px;border-radius:4px}
 .rank .d{grid-column:2/4;font-size:13px;color:var(--mute)}
+.tabs{align-items:flex-end;position:relative;z-index:5}
+.tabs button.home{flex:none;width:74px;height:74px;margin:-34px 4px 0;border-radius:50%;background:var(--hero);color:#fff;border:5px solid var(--card);box-shadow:0 8px 18px #d40f2c55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;padding:0}
+.tabs button.home svg{width:28px;height:28px;fill:#fff}
+.tabs button.home[aria-current="page"]{background:var(--hero);color:#fff;box-shadow:0 0 0 3px var(--hero),0 8px 18px #d40f2c55}
+.rocco{overflow:visible}
+.rocco.m-hyped{animation:hype .75s ease-in-out infinite}
+.rocco.m-sad{animation-duration:5.5s}
+.rocco.m-wrecked{animation:slump 6s ease-in-out infinite}
+.rocco.cheer{animation:cheer .9s cubic-bezier(.3,1.6,.5,1)}
+.rocco .tear{animation:tear 1.5s linear infinite}
+.rocco .tear.t2{animation-delay:.7s}
+.rocco .spark{animation:tw 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.rocco .spark.s2{animation-delay:.4s}.rocco .spark.s3{animation-delay:.75s}
+@keyframes hype{0%,100%{transform:translateY(0) scale(1,1)}45%{transform:translateY(-9px) scale(.97,1.04)}80%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes slump{0%,100%{transform:rotate(-6deg) translateY(3px)}50%{transform:rotate(-7.5deg) translateY(5px)}}
+@keyframes cheer{0%{transform:scale(1)}35%{transform:translateY(-16px) scale(1.12) rotate(-6deg)}70%{transform:translateY(0) scale(.96) rotate(4deg)}100%{transform:none}}
+@keyframes tear{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+@keyframes tw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
+.moodrow{display:flex;align-items:center;gap:10px;font:600 13px/1.2 var(--body)}
+.moodrow .pp{display:flex;gap:4px;flex:none}
+.moodrow .pp i{width:16px;height:8px;border-radius:4px;background:#ffffff33}
+.moodrow .pp i.on{background:#ffc23d}
+.bodylab{background:#141218;color:#f4f1f6;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:22px 22px;overflow:hidden}
+.bodylab .eyebrow{color:#7df9ff}
+.bodylab .mute,.bodylab .small.mute{color:#b9b3c2}
+.bodylab a{color:#7df9ff}
+.bodylab .bodymap svg{width:48%;max-width:180px}
+.bodylab .bodymap text{fill:#8d8799}
+.bodylab .base *{fill:#27242e}
+.mus{fill:#3d3946;cursor:pointer;animation:lit .7s both}
+.mus.core{fill:#322f3a;cursor:default}
+.mus.l0{fill:#ff8fa0}.mus.l1{fill:#ffc23d}.mus.l2{fill:#59b8ff}.mus.l3{fill:#3fe08a}.mus.l4{fill:#b08cff}.mus.l5{fill:#ff4760}
+.mus.sel{stroke:#fff;stroke-width:1.6}
+.mus.weak{animation:lit .7s both,pulse 1.3s ease-in-out .7s infinite}
+@keyframes lit{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.scan{fill:#7df9ff;opacity:.75;animation:scan 3.6s linear infinite}
+@keyframes scan{0%{transform:translateY(0);opacity:0}8%{opacity:.75}92%{opacity:.75}100%{transform:translateY(232px);opacity:0}}
+.ring{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}
+.ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#141218}
+.ring b{position:relative;z-index:1;font:800 26px/1 var(--display)}
+.bsel{background:#ffffff10;border:1px solid #ffffff1f;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.pbar{height:10px;border-radius:5px;background:linear-gradient(90deg,#ff8fa0 0 5%,#ffc23d 5% 20%,#59b8ff 20% 50%,#3fe08a 50% 80%,#b08cff 80% 95%,#ff4760 95%);position:relative;margin:6px 0 2px}
+.pbar i{position:absolute;top:-5px;width:6px;height:20px;border-radius:3px;background:#fff;box-shadow:0 0 8px #fff;transform:translateX(-3px);transition:left .7s cubic-bezier(.2,.9,.3,1.15)}
+.bchips{display:flex;gap:6px;flex-wrap:wrap}
+.bchips button{border:1px solid #ffffff2a;background:none;color:#f4f1f6;border-radius:999px;padding:7px 10px;font:600 12px/1 var(--body);display:flex;align-items:center;gap:6px}
+.bchips button.on{background:#fff;color:#141218}
+.bchips i{width:9px;height:9px;border-radius:50%;background:#3d3946}
+.bodylab .legend{color:#b9b3c2}
+.bodylab details summary{color:#f4f1f6}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -269,11 +319,11 @@ a{color:var(--sky-ink)}
     <button id="timerSkip">Skip</button>
   </div>
   <nav class="tabs" aria-label="Sections">
-    <button data-tab="today">Today</button>
     <button data-tab="train">Train</button>
     <button data-tab="food">Food</button>
+    <button data-tab="today" class="home" aria-label="Today, home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.6 11a1 1 0 0 0 .64 1.77H5V20a1 1 0 0 0 1 1h4v-5.5h4V21h4a1 1 0 0 0 1-1v-7.23h1.76A1 1 0 0 0 21.4 11z"/></svg><span>Today</span></button>
     <button data-tab="kitchen">Kitchen</button>
-    <button data-tab="progress">Progress</button>
+    <button data-tab="progress">Gym</button>
   </nav>
 </div>
 
@@ -283,7 +333,7 @@ a{color:var(--sky-ink)}
 const PLAN_START = new Date(2026, 11, 21);   // Week 1 of the 16-week run plan, Monday
 const START = new Date(2026, 11, 29);        // eating, lifting and the daily X start here (his call, Dec 18)
 const SETUP_DAY = "2026-12-28";              // grocery shop and housekeeping the day before
-const SETUP = ["Do the full grocery shop. The list is on Kitchen, Stock","Sunday meal prep batch. Steps are on Kitchen, Prep","Set your wake, lunch, class and training times in Progress, Settings","Turn on notifications and send yourself a test","Starting numbers: weigh in, tape measure, front, side and back photos","Set out supplements, shaker and your 32 oz bottle","Pack the gym bag and read through Tuesday's Upper A workout","Hang the wall sheets and the calendar (needs tape or Command strips)","Check you have freezer bags for the prepped meals"];
+const SETUP = ["Do the full grocery shop. The list is on Kitchen, Stock","Sunday meal prep batch. Steps are on Kitchen, Prep","Set your wake, lunch, class and training times in Gym, Settings","Turn on notifications and send yourself a test","Starting numbers: weigh in, tape measure, front, side and back photos","Set out supplements, shaker and your 32 oz bottle","Pack the gym bag and read through Tuesday's Upper A workout","Hang the wall sheets and the calendar (needs tape or Command strips)","Check you have freezer bags for the prepped meals"];
 const RACE = new Date(2027, 3, 10);          // Tar Heel 10 Miler
 const DEFAULTS = { wake:"08:00", lunch:"12:30", train:"17:00", lights:"00:00", kcal:3000, protein:150, water:100, foods:[] };
 
@@ -529,15 +579,49 @@ async function flush() {
   } catch(e) { setSync("Saved on this device. Sync will retry."); }
   persist(); flushing = false;
 }
+/* ---------- Strava: runs recorded there fill in the run log (needs his own Strava API app; the secret lives on the server) ---------- */
+const stravaFlag = () => { try { return localStorage.getItem("promiseme.strava"); } catch(e) { return null; } };
+const stravaOn = () => stravaFlag()==="1";
+let stravaAt = 0;
+async function stravaSync(force) {
+  if (!PM || (!force && (stravaFlag()==="0" || Date.now()-stravaAt<5*60000))) return null;
+  stravaAt = Date.now();
+  let r; try { r = await pmCall({op:"strava_sync"}); } catch(e) { return null; }
+  try { localStorage.setItem("promiseme.strava", r.connected?"1":"0"); } catch(e) {}
+  if (!r.connected || !Array.isArray(r.runs)) return r;
+  const by = {}; r.runs.forEach(x => { if (/^\d{4}-\d\d-\d\d$/.test(x.date) && x.mi>0) (by[x.date] = by[x.date]||[]).push(x); });
+  let n = 0, last = 0;
+  Object.keys(by).forEach(k => { const a = by[k], sid = a.map(x=>x.id).sort().join(",");
+    if ((day(k).run||{}).sid===sid) return;
+    const mi = Math.round(a.reduce((t,x)=>t+x.mi,0)*100)/100, mn = Math.round(a.reduce((t,x)=>t+x.min,0)*10)/10;
+    editDay(k, d => { d.run = Object.assign({}, d.run, {dist:mi, min:mn, sid:sid}); }); n++; last = mi; });
+  if (n) { render(); toast("Strava: "+(n===1?fmtN(last)+" mi run synced":n+" runs synced")); uploadSchedule(); }
+  return r;
+}
+function stravaReturn() {       // Strava sends the browser back here with ?code=...&state=...
+  if (!PM) return;
+  const q = new URLSearchParams(location.search), st = q.get("state"), sc = q.get("code"), scope = q.get("scope")||"";
+  if (!st || !/^[0-9a-f]{32}$/.test(st)) return;
+  try { history.replaceState(null,"",location.pathname+"#progress"); } catch(e) {}
+  if (!sc) { setTimeout(()=>toast("Strava was not connected"),600); return; }
+  if (scope.indexOf("activity:read")<0) { setTimeout(()=>toast("Strava needs the activities box ticked. Connect again."),600); return; }
+  pmCall({op:"strava_code", state:st, scode:sc}).then(r => {
+    if (!r.ok) { toast("Strava said no. Check the ID and secret, then connect again."); return; }
+    try { localStorage.setItem("promiseme.strava","1"); } catch(e) {}
+    toast(standalone() ? "Strava connected" : "Strava connected. Go back to the app on your Home Screen."); confetti(60); render(); stravaSync(true);
+  }).catch(()=>toast("Couldn't reach the server. Tap Connect again."));
+}
 async function initSync() {
   const slow = setTimeout(() => { if (!synced) setSync("Saved on this device. Can't reach sync yet."); }, 10000);
   try { db = PM ? remoteDb() : await (window.claude && window.claude.use ? window.claude.use("db") : null); } catch(e) { db = null; }
   if (db) await pull();
   clearTimeout(slow);
+  stravaSync();
 }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (db) { if (dirty.size) flush(); else pull(); }
+  stravaSync();
   if (cur !== todayKey() && Date.now()-lastTouch > 4*3600e3) { cur = todayKey(); render(); }
 });
 let lastTouch = Date.now();
@@ -658,18 +742,45 @@ const e1rm = s => s.w>0 ? s.w*(1+s.r/30) : 0;
 
 /* ---------- Rocco the raccoon: one clear "do this now" ---------- */
 function rocco(mood) {
-  const eyes = mood==="happy" ? '<path d="M35 59q7-8 14 0M71 59q7-8 14 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'
-    : '<g class="blink"><circle cx="42" cy="57" r="8" fill="#fff"/><circle cx="78" cy="57" r="8" fill="#fff"/><circle cx="43" cy="58" r="4.8" fill="#17161a"/><circle cx="77" cy="58" r="4.8" fill="#17161a"/><circle cx="44.8" cy="56" r="1.7" fill="#fff"/><circle cx="78.8" cy="56" r="1.7" fill="#fff"/></g>'
-      + (mood==="worried" ? '<path d="M31 46l13-6M89 46l-13-6" stroke="#17161a" stroke-width="3" stroke-linecap="round"/>' : '');
-  const mouth = mood==="happy" ? '<path d="M52 80q8 11 16 0z" fill="#8a2334"/>' : mood==="worried" ? '<path d="M54 86q6-5 12 0" fill="none" stroke="#17161a" stroke-width="2.4" stroke-linecap="round"/>' : '<path d="M53 81q7 6 14 0" fill="none" stroke="#17161a" stroke-width="2.4" stroke-linecap="round"/>';
-  return '<svg class="rocco" viewBox="0 0 120 108" role="img" aria-label="Rocco the raccoon">'
-    + '<path d="M12 42L17 7l28 17z" fill="#6f727b"/><path d="M108 42L103 7 75 24z" fill="#6f727b"/><path d="M20 30l2-14 13 8z" fill="#f4c6cd"/><path d="M100 30l-2-14-13 8z" fill="#f4c6cd"/>'
-    + '<path d="M60 15c30 0 51 18 51 44 0 8-7 13-11 20-8 15-22 25-40 25S28 94 20 79c-4-7-11-12-11-20 0-26 21-44 51-44z" fill="#a3a7b0"/>'
-    + '<path d="M16 54q20-20 44-10 24-10 44 10l-8 8H24z" fill="#eef0f3"/>'
+  const m = mood==="worried" ? "sad" : (mood||"ok"), low = m==="sad"||m==="wrecked", bad = m==="wrecked";
+  const fur = bad ? "#85878e" : m==="sad" ? "#979aa2" : "#a3a7b0", ear = bad ? "#5c5e65" : "#6f727b", K = "#17161a";
+  const ears = '<g'+(low?' transform="rotate('+(bad?-30:-15)+' 30 40)"':'')+'><path d="M12 42L17 7l28 17z" fill="'+ear+'"/><path d="M20 30l2-14 13 8z" fill="#f4c6cd"/></g>'
+    + '<g'+(low?' transform="rotate('+(bad?30:15)+' 90 40)"':'')+'><path d="M108 42L103 7 75 24z" fill="'+ear+'"/><path d="M100 30l-2-14-13 8z" fill="#f4c6cd"/></g>';
+  const open = (py,hl) => '<g class="blink"><circle cx="42" cy="57" r="8" fill="#fff"/><circle cx="78" cy="57" r="8" fill="#fff"/><circle cx="43" cy="'+py+'" r="'+(hl?5.6:4.8)+'" fill="'+K+'"/><circle cx="77" cy="'+py+'" r="'+(hl?5.6:4.8)+'" fill="'+K+'"/><circle cx="44.8" cy="'+(py-2)+'" r="'+(hl?2.2:1.7)+'" fill="#fff"/><circle cx="78.8" cy="'+(py-2)+'" r="'+(hl?2.2:1.7)+'" fill="#fff"/>'+(hl?'<circle cx="40.6" cy="'+(py+2)+'" r="1.1" fill="#fff"/><circle cx="74.6" cy="'+(py+2)+'" r="1.1" fill="#fff"/>':'')+'</g>';
+  const brows = '<path d="M31 46l13-6M89 46l-13-6" stroke="'+K+'" stroke-width="3" stroke-linecap="round"/>';
+  const tear = (x,c) => '<path class="tear '+c+'" d="M'+x+' 66q-3.2 5 0 7.4q3.2-2.4 0-7.4z" fill="#7cc8ff"/>';
+  const eyes = m==="hyped" ? open(58,1)
+    : m==="happy" ? '<path d="M35 59q7-8 14 0M71 59q7-8 14 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'
+    : m==="sad" ? open(60,0)+'<path d="M33 55q9-9 18-2v-6H33zM87 55q-9-9-18-2v-6h18z" fill="#2b2a30"/>'+brows+tear(40,"")
+    : bad ? '<path d="M35 56q7 7 14 0M71 56q7 7 14 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>'+brows+tear(40,"")+tear(80,"t2")
+    : open(58,0);
+  const mouth = m==="hyped" ? '<path d="M50 79q10 15 20 0z" fill="#8a2334"/><path d="M55 86q5 4 10 0q-5-4-10 0z" fill="#ff8fa0"/>'
+    : m==="happy" ? '<path d="M52 80q8 11 16 0z" fill="#8a2334"/>'
+    : m==="sad" ? '<path d="M54 86q6-5 12 0" fill="none" stroke="'+K+'" stroke-width="2.4" stroke-linecap="round"/>'
+    : bad ? '<path d="M52 88q4-7 8-3q4-4 8 3" fill="none" stroke="'+K+'" stroke-width="2.4" stroke-linecap="round"/>'
+    : '<path d="M53 81q7 6 14 0" fill="none" stroke="'+K+'" stroke-width="2.4" stroke-linecap="round"/>';
+  const star = (x,y,c) => '<path class="spark '+c+'" d="M'+x+' '+(y-7)+'l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffc23d"/>';
+  const extra = m==="hyped" ? star(4,14,"")+star(116,8,"s2")+star(112,70,"s3")
+    : bad ? '<path d="M38 12l4-8 3 7M70 10l5-8 2 9" fill="none" stroke="'+ear+'" stroke-width="3" stroke-linecap="round"/><g opacity=".9"><ellipse cx="96" cy="2" rx="13" ry="7" fill="#5c5e65"/><ellipse cx="106" cy="5" rx="9" ry="6" fill="#5c5e65"/><path class="tear" d="M92 10v5M100 12v5M108 11v5" stroke="#7cc8ff" stroke-width="2" stroke-linecap="round"/></g>' : '';
+  return '<svg class="rocco m-'+m+'" viewBox="0 0 120 108" role="img" aria-label="Rocco the raccoon, '+(bad?"falling apart":m)+'">' + ears
+    + '<path d="M60 15c30 0 51 18 51 44 0 8-7 13-11 20-8 15-22 25-40 25S28 94 20 79c-4-7-11-12-11-20 0-26 21-44 51-44z" fill="'+fur+'"/>'
+    + '<path d="M16 54q20-20 44-10 24-10 44 10l-8 8H24z" fill="'+(bad?"#d9dbe0":"#eef0f3")+'"/>'
     + '<path d="M17 63c2-12 14-18 28-16 8 1 13 6 15 10 2-4 7-9 15-10 14-2 26 4 28 16-6 10-18 12-28 10-8-2-13-6-15-10-2 4-7 8-15 10-10 2-22 0-28-10z" fill="#2b2a30"/>'
-    + '<path d="M54 16h12l-2 26h-8z" fill="#6f727b"/>'
-    + '<ellipse cx="60" cy="81" rx="19" ry="15" fill="#fff"/><ellipse cx="60" cy="72" rx="6.5" ry="4.8" fill="#17161a"/><circle cx="27" cy="78" r="5.5" fill="#f4a9b4" opacity=".75"/><circle cx="93" cy="78" r="5.5" fill="#f4a9b4" opacity=".75"/>'
-    + eyes + mouth + '</svg>';
+    + '<path d="M54 16h12l-2 26h-8z" fill="'+ear+'"/>'
+    + '<ellipse cx="60" cy="81" rx="19" ry="15" fill="'+(bad?"#ececf0":"#fff")+'"/><ellipse cx="60" cy="72" rx="6.5" ry="4.8" fill="'+K+'"/>'
+    + (low ? '' : '<circle cx="27" cy="78" r="5.5" fill="#f4a9b4" opacity=".75"/><circle cx="93" cy="78" r="5.5" fill="#f4a9b4" opacity=".75"/>')
+    + eyes + mouth + extra + '</svg>';
+}
+/* Rocco's mood follows what you do: boxes ticked and streak lift him, overdue steps and missed days drag him down. */
+const MOODS = [["wrecked","Rocco is falling apart. Tick one box to bring him back."],["sad","Rocco is sad. Log something to cheer him up."],["ok","Rocco is hanging in there."],["happy","Rocco is happy."],["hyped","Rocco is hyped!"]];
+function roccoMood() {
+  const t = todayKey(); if (pre(t)) return {m:"happy", lvl:3, label:"Rocco is ready for Dec 29."};
+  let missed = 0, k = addDays(t,-1);
+  while (missed<4 && parse(k)>=START && !complete(k) && !isGrace(k)) { missed++; k = addDays(k,-1); }
+  const n = boxCount(t), over = questions(nowMin()-40, true).length;
+  const score = complete(t) ? 100 : 76 + 6*n + 3*Math.min(streak(),5) - 15*missed - 5*Math.min(over,8);
+  const lvl = score>=92 ? 4 : score>=66 ? 3 : score>=48 ? 2 : score>=30 ? 1 : 0;
+  return {m:MOODS[lvl][0], lvl:lvl, label:MOODS[lvl][1]};
 }
 const nowMin = () => { let n = new Date().getHours()*60+new Date().getMinutes(); if (n<180) n += 1440; return n; };
 function coach() {
@@ -728,10 +839,10 @@ const snooze = (id,until) => { SNZ.u[id] = until; try { localStorage.setItem("pr
 function stepMeal(r, k) { const mp = MEALPLAN[parse(k).getDay()], t = r.txt;
   return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch/.test(t) ? mp[1] : /^Pre-workout/.test(t) ? mp[2] : /^Mass shake/.test(t) ? "shake" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
 function stepWater(r) { return /^32 oz water/.test(r.txt) ? 32 : /^Second bottle/.test(r.txt) ? 64 : null; }
-function questions(now) {
-  const k = todayKey(); if (cur!==k || pre(k)) return [];
+function questions(now, all) {
+  const k = todayKey(); if ((cur!==k && !all) || pre(k)) return [];
   const d = day(k), bx = boxes(k), p = plan(k), s = settings(), T = parse(k).getDay()===6 ? mins(s.wake)+60 : mins(s.train), out = [];
-  const ok = id => !(SNZ.u[id]>now);
+  const ok = id => all || !(SNZ.u[id]>now);
   if (!bx.sleep && now>=mins(s.wake)+20 && ok("sleep")) out.push({id:"sleep", q:"Did you sleep on time?", sub:"Lights out on time last night with 8 hours in bed.", yes:"Yes"});
   routine(k).forEach(r => {
     if ((d.done&&d.done[r.id]) || r.t>now-20 || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake/.test(r.txt)) return;
@@ -745,7 +856,7 @@ function questions(now) {
   return out;
 }
 const cbtn = (b,cls) => '<button class="btn '+cls+'" data-a="'+b[1]+'"'+(b[2]||"")+'>'+esc(b[0])+'</button>';
-function miniCoach() { const c = coach(); return '<button class="mini" data-a="goNow">'+rocco(c.mood)+'<span class="grow"><b>'+esc(c.head)+'</b><br><span class="mute">'+esc(c.msg.length>84?c.msg.slice(0,82).replace(/\s+\S*$/,"")+"...":c.msg)+'</span></span></button>'; }
+function miniCoach() { const c = coach(); return '<button class="mini" data-a="goNow">'+rocco(roccoMood().m)+'<span class="grow"><b>'+esc(c.head)+'</b><br><span class="mute">'+esc(c.msg.length>84?c.msg.slice(0,82).replace(/\s+\S*$/,"")+"...":c.msg)+'</span></span></button>'; }
 
 /* ---------- sections that fold away; open or closed is remembered on this device ---------- */
 let UI = {}; try { UI = JSON.parse(localStorage.getItem("promiseme.ui")||"{}")||{}; } catch(e) {}
@@ -784,33 +895,36 @@ function bodyRanks() {
     const sc = ls.reduce((a,x)=>a+x.sc,0)/ls.length, lv = Math.min(5,Math.floor(sc));
     return {n:p[0], when:p[2], sc:sc, lv:lv, ls:ls, pct:Math.round(sc>=5 ? 95 : LVP[lv]+(LVP[lv+1]-LVP[lv])*(sc-lv))}; });
 }
+let bodySel = "";
 function bodyCard() {
-  const R = bodyRanks(), ranked = R.filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc), un = R.filter(r=>r.sc==null);
-  const col = n => { const r = R.find(x=>x.n===n); return r&&r.sc!=null ? LVC[r.lv] : "var(--line)"; };
-  const N = ' fill="var(--line)" opacity=".5"/>', Pt = (n,sh) => sh+' fill="'+col(n)+'"/>';
-  const fig = back => '<svg viewBox="0 0 100 226" role="img" aria-label="'+(back?"Back":"Front")+' of the body, colored by strength level">'
-    + '<circle cx="50" cy="15" r="11"'+N+'<rect x="45" y="24" width="10" height="10" rx="3"'+N
-    + Pt("Shoulders",'<ellipse cx="26" cy="43" rx="11" ry="9"')+Pt("Shoulders",'<ellipse cx="74" cy="43" rx="11" ry="9"')
-    + (back ? Pt("Back",'<path d="M36 35h28q5 0 5 6l-4 46q0 4-5 4H40q-5 0-5-4l-4-46q0-6 5-6z"')
-            : Pt("Chest",'<rect x="33" y="36" width="16" height="22" rx="7"')+Pt("Chest",'<rect x="51" y="36" width="16" height="22" rx="7"')+'<rect x="37" y="61" width="26" height="31" rx="8"'+N)
-    + Pt("Arms",'<ellipse cx="18" cy="68" rx="7" ry="16"')+Pt("Arms",'<ellipse cx="82" cy="68" rx="7" ry="16"')
-    + '<ellipse cx="13" cy="100" rx="5.5" ry="15"'+N+'<ellipse cx="87" cy="100" rx="5.5" ry="15"'+N
-    + (back ? Pt("Hamstrings and glutes",'<rect x="33" y="94" width="34" height="19" rx="9"') : '<rect x="35" y="95" width="30" height="13" rx="6"'+N)
-    + Pt(back?"Hamstrings and glutes":"Quads",'<rect x="33" y="'+(back?116:111)+'" width="15" height="'+(back?46:51)+'" rx="7"')+Pt(back?"Hamstrings and glutes":"Quads",'<rect x="52" y="'+(back?116:111)+'" width="15" height="'+(back?46:51)+'" rx="7"')
-    + Pt("Calves",'<rect x="35" y="166" width="12" height="44" rx="6"')+Pt("Calves",'<rect x="53" y="166" width="12" height="44" rx="6"')
-    + '<text x="50" y="224" text-anchor="middle">'+(back?"BACK":"FRONT")+'</text></svg>';
-  let h = '<section class="card" id="bodyCard"><div class="row"><h2 class="grow">Body map</h2><span class="val">'+ranked.length+' of '+R.length+' ranked</span></div><div class="bodymap">'+fig(0)+fig(1)+'</div>'
-    + '<div class="legend">'+LVN.map((x,i)=>'<span><i style="background:'+LVC[i]+'"></i>'+x+'</span>').join("")+'<span><i style="background:var(--line)"></i>Not logged</span></div>';
-  if (!ranked.length) h += '<div class="note">Log a lifting session on the Train tab and each muscle group lights up with its level. The weakest one goes to the top of the list.</div>';
-  else {
-    const wk = ranked[0];
-    h += '<div class="note"><b>Needs the most attention: '+wk.n+'.</b> '+(ranked.length>1?"It is your lowest-ranked group. ":"")+'You train it on '+wk.when+'. Give those sets your best effort and never skip them.</div><div>'
-      + ranked.map(r => { const l = r.ls.slice().sort((a,b)=>a.sc-b.sc)[0], nm = EX[l.id].n.split(" (")[0];
-          return '<div class="rank"><span class="sw" style="background:'+LVC[r.lv]+'"></span><b>'+r.n+'</b><span class="chip">'+LVN[r.lv]+'</span><span class="d">Stronger than about '+r.pct+'% of lifters. '+nm+': '
-            + (l.reps ? "best "+l.v+" reps"+(l.nextAt?", "+LVN[l.lv+1]+" at "+l.nextAt+" reps.":".") : "est. max "+fmtN(Math.round(l.v))+" lb"+(l.nextAt?", "+LVN[l.lv+1]+" at "+fmtN(Math.ceil(l.nextAt))+" lb.":"."))+'</span></div>'; }).join("")+'</div>';
-  }
-  if (un.length && ranked.length) h += '<div class="small mute">Not ranked yet: '+un.map(r=>r.n).join(", ")+'. Log those lifts to rank them.</div>';
-  h += '<details><summary>How the ranking works</summary><div class="small mute">Each lift you log becomes an estimated one-rep max, then it is compared with the Strength Level standards for men at your bodyweight ('+fmtN(bodyW())+' lb). Those come from millions of lifts people logged there, so you are ranked against people who lift, not everyone. At 21 there is no age adjustment. Log dumbbell lifts as the weight of one dumbbell. Core is not ranked. For the fastest gains, add weight only when every set reaches the top of the rep range: 5 lb on upper body, 10 lb on legs. The Train tab works that out for you. <a href="https://strengthlevel.com/strength-standards/male/lb" target="_blank" rel="noopener">See the standards</a></div></details></section>';
+  const R = bodyRanks(), ranked = R.filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc), weak = ranked.length>1 ? ranked[0] : null;
+  const sel = R.find(r=>r.n===bodySel) || ranked[0] || R[0];
+  const cls = n => { const r = R.find(x=>x.n===n); return "mus"+(r&&r.sc!=null?" l"+r.lv:"")+(weak&&weak.n===n?" weak":"")+(sel.n===n?" sel":""); };
+  const M = (n,sh) => '<g class="'+cls(n)+'" data-a="bodyPick" data-p="'+n+'">'+sh+'</g>';
+  const both = sh => sh+'<g transform="translate(120 0) scale(-1 1)">'+sh+'</g>';
+  const base = '<g class="base"><ellipse cx="60" cy="18" rx="10" ry="12"/><rect x="55" y="27" width="10" height="10" rx="3"/><rect x="37" y="38" width="46" height="76" rx="15"/>'
+    + both('<rect x="19" y="42" width="15" height="48" rx="7.5" transform="rotate(8 26 44)"/><rect x="12" y="86" width="12" height="40" rx="6" transform="rotate(6 18 88)"/><rect x="41" y="104" width="19" height="64" rx="9.5"/><rect x="44" y="164" width="14" height="60" rx="7"/><ellipse cx="50" cy="228" rx="8" ry="4"/>')+'</g>';
+  const delt = both('<ellipse cx="31" cy="49" rx="8.5" ry="10"/>'), arm = both('<ellipse cx="24.5" cy="71" rx="6" ry="13" transform="rotate(8 24.5 71)"/>');
+  const front = base + M("Shoulders",delt) + M("Chest",both('<path d="M42 42h16v18q-9 5-17-1z"/>'))
+    + '<g class="mus core">'+both('<rect x="50" y="65" width="8.5" height="9" rx="3"/><rect x="50" y="76" width="8.5" height="9" rx="3"/><rect x="50" y="87" width="8.5" height="11" rx="3"/>')+'</g>'
+    + M("Arms",arm) + M("Quads",both('<path d="M43 114q-3 24 3 48h11q4-24 1-48z"/>')) + M("Calves",both('<ellipse cx="51" cy="192" rx="5.5" ry="19"/>'));
+  const back = base + M("Shoulders",delt) + M("Back",'<path d="M49 40l11-6 11 6-3 10H52z"/>'+both('<path d="M41 53h17v36q-11-3-15-15z"/>'))
+    + M("Arms",arm) + M("Hamstrings and glutes",both('<ellipse cx="51" cy="107" rx="8.5" ry="9"/><path d="M43 120q-2 22 4 42h10q4-22 1-42z"/>')) + M("Calves",both('<ellipse cx="51" cy="190" rx="6.5" ry="20"/>'));
+  const svg = (inner,lab) => '<svg viewBox="0 0 120 244" role="img" aria-label="'+lab+' of the body, colored by strength level"><defs><filter id="glow'+lab+'" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#glow'+lab+')">'+inner+'</g><rect class="scan" x="4" y="0" width="112" height="2" rx="1"/><text x="60" y="242" text-anchor="middle">'+lab.toUpperCase()+'</text></svg>';
+  const overall = ranked.length ? Math.round(ranked.reduce((a,r)=>a+r.pct,0)/ranked.length) : null, DK = ["#ff8fa0","#ffc23d","#59b8ff","#3fe08a","#b08cff","#ff4760"];
+  const oc = overall==null ? "#3d3946" : DK[overall>=95?5:overall>=80?4:overall>=50?3:overall>=20?2:overall>=5?1:0];
+  let h = '<section class="card bodylab" id="bodyCard"><div class="row"><div class="grow"><div class="eyebrow">Body scan</div><h2>'+(overall==null?"Waiting for your first lift":"Stronger than "+overall+"% of lifters")+'</h2><div class="small mute">'+(overall==null?"Log a session on Train and your muscles light up.":"Average across the "+ranked.length+" muscle groups ranked so far. Tap a muscle.")+'</div></div>'
+    + '<div class="ring" style="background:conic-gradient('+oc+' '+(overall||0)+'%,#ffffff1f 0)"><b>'+(overall==null?"?":overall)+'</b></div></div>'
+    + '<div class="bodymap">'+svg(front,"Front")+svg(back,"Back")+'</div>';
+  const lifts = PARTS.find(p=>p[0]===sel.n)[1].map(id=>EX[id].n.split(" (")[0]);
+  h += '<div class="bsel"><div class="row"><b class="grow" style="font:800 20px/1.1 var(--display)">'+sel.n+'</b>'+(sel.sc!=null?'<span class="chip" style="border-color:'+DK[sel.lv]+';color:'+DK[sel.lv]+'">'+LVN[sel.lv]+'</span>':'<span class="chip" style="border-color:#ffffff44;color:#b9b3c2">Not ranked</span>')+'</div>';
+  if (sel.sc!=null) h += '<div><div class="pbar"><i style="left:'+sel.pct+'%"></i></div><div class="small mute">Stronger than about '+sel.pct+'% of lifters your size.</div></div>'
+    + sel.ls.map(l => '<div class="small"><b>'+EX[l.id].n.split(" (")[0]+'</b>: '+(l.reps ? "best "+l.v+" reps"+(l.nextAt?". "+LVN[l.lv+1]+" at "+l.nextAt+" reps.":".") : "est. max "+fmtN(Math.round(l.v))+" lb"+(l.nextAt?". "+LVN[l.lv+1]+" at "+fmtN(Math.ceil(l.nextAt))+" lb.":"."))+'</div>').join("")
+    + '<div class="small mute">'+(weak&&weak.n===sel.n?"This is your weakest group, so it is flashing. ":"")+'Trained on '+sel.when+'.</div>';
+  else h += '<div class="small mute">Log '+lifts.join(" or ")+' to rank it. Trained on '+sel.when+'.</div>';
+  h += '</div><div class="bchips">'+R.slice().sort((a,b)=>(a.sc==null?9:a.sc)-(b.sc==null?9:b.sc)).map(r=>'<button data-a="bodyPick" data-p="'+r.n+'" class="'+(r.n===sel.n?"on":"")+'"><i style="'+(r.sc!=null?"background:"+DK[r.lv]:"")+'"></i>'+r.n+(r.sc!=null?" · "+r.pct+"%":"")+'</button>').join("")+'</div>'
+    + '<div class="legend">'+LVN.map((x,i)=>'<span><i style="background:'+DK[i]+'"></i>'+x+'</span>').join("")+'</div>'
+    + '<details><summary>How the ranking works</summary><div class="small mute">Each lift you log becomes an estimated one-rep max, then it is compared with the Strength Level standards for men at your bodyweight ('+fmtN(bodyW())+' lb). Those come from millions of lifts people logged there, so you are ranked against people who lift, not everyone. At 21 there is no age adjustment. Log dumbbell lifts as the weight of one dumbbell. Core is not ranked. For the fastest gains, add weight only when every set reaches the top of the rep range: 5 lb on upper body, 10 lb on legs. The Train tab works that out for you. <a href="https://strengthlevel.com/strength-standards/male/lb" target="_blank" rel="noopener">See the standards</a></div></details></section>';
   return h;
 }
 
@@ -833,7 +947,9 @@ function viewToday() {
   const R = routine(cur); let now = new Date().getHours()*60+new Date().getMinutes(); if (now < 180) now += 1440;
   const next = isToday ? R.find(r => r.t>=now-20 && !(d.done&&d.done[r.id])) : null;
   const pts = points(), monK = addDays(cur, -((dt.getDay()+6)%7)), c = coach();
-  let h = '<section class="card hero"><div class="coach">'+rocco(c.mood)+'<div class="bubble"><span class="who">Rocco says</span><b>'+esc(c.head)+'</b>'+esc(c.msg)+'</div></div>'
+  const rm = roccoMood();
+  let h = '<section class="card hero"><div class="coach">'+rocco(rm.m)+'<div class="bubble"><span class="who">Rocco says</span><b>'+esc(c.head)+'</b>'+esc(c.msg)+'</div></div>'
+    + '<div class="moodrow"><span class="pp" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i class="'+(i<=rm.lvl?"on":"")+'"></i>').join("")+'</span><span>'+rm.label+'</span></div>'
     + (c.btn ? '<div class="row">'+cbtn(c.btn,"cta")+(c.alt?cbtn(c.alt,"alt"):"")+'</div>' : '')
     + (c.attn.length ? '<div class="attn" aria-label="Needs attention">'+c.attn.map(x=>'<button data-a="'+x[1]+'"'+x[2]+'>'+esc(x[0])+'</button>').join("")+'</div>' : '')
     + '<div class="row" style="gap:12px"><div class="cell sm'+(justCompleted?" fresh":"")+'"><span class="d">'+dt.getDate()+'</span>'
@@ -864,7 +980,7 @@ function viewToday() {
     + '<div class="row"><span class="small mute grow">Bottle by noon, by 4 pm, by 8 pm, plus a glass at dinner.</span><button class="btn ghost" data-a="waterUndo"'+(w?"":" disabled")+'>Undo</button></div></section>';
   h += '<section class="card"'+(d.weight?' data-fold="weigh"':'')+'><div class="row"><h2 class="grow">Morning weigh-in</h2>'+(d.weight?'<span class="val">'+fmtN(d.weight)+' lb</span>':'')+'</div><div class="row"><input id="wt" type="number" inputmode="decimal" step="0.1" placeholder="lb" value="'+(d.weight||"")+'" aria-label="Weight in pounds"><button class="btn solid" data-a="weight">Save</button></div></section>';
   h += '<section class="card" data-fold="routine"><div class="row"><h2 class="grow">Full routine</h2><span class="val">'+R.filter(r=>d.done&&d.done[r.id]).length+' / '+R.length+'</span></div><ol class="tl">'+R.map(r=>{ const on = d.done&&d.done[r.id]; return '<li class="'+(on?"done":"")+(next&&next.id===r.id?" next":"")+(isToday&&!on&&r.t<now-45?" late":"")+'"><time>'+fmtT(r.t)+'</time><span><span class="txt">'+esc(r.txt)+'</span><br><span class="tag">'+r.tag+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="'+r.id+'" aria-label="Mark done">'+(on?"&#10003;":"")+'</button></li>'; }).join("")+'</ol>'
-    + '<p class="note mute" style="margin:0">'+(PM?"Reminders follow these times.":"Phone reminders come from the PROMISE ME calendar on your phone.")+' Change your wake, class and training times under Progress, Settings.</p></section>';
+    + '<p class="note mute" style="margin:0">'+(PM?"Reminders follow these times.":"Phone reminders come from the PROMISE ME calendar on your phone.")+' Change your wake, class and training times under Gym, Settings.</p></section>';
   return h + challCard;
 }
 
@@ -911,6 +1027,7 @@ function viewTrain() {
       + '<div class="row"><label class="f">Miles<input id="runDist" type="number" inputmode="decimal" step="0.01" value="'+(r.dist||"")+'"></label><label class="f">Minutes<input id="runMin" type="number" inputmode="decimal" step="0.1" value="'+(r.min||"")+'"></label></div>'
       + '<div class="seg" role="group" aria-label="How it felt">'+["Easy","Okay","Hard"].map(x=>'<button data-a="feel" data-v="'+x+'" class="'+(r.feel===x?"on":"")+'">'+x+'</button>').join("")+'</div>'
       + '<div class="row"><span class="small mute grow">'+(pace?"Pace "+Math.floor(pace)+":"+pad(Math.round((pace%1)*60))+" per mile":"Sharp pain means 2 days off. No more than 10% farther each week.")+'</span><button class="btn solid" data-a="run">'+(r.dist||r.min?"Update run":"Log run")+'</button></div>'
+      + (r.sid ? '<div class="small"><span class="chip up">Strava</span> Synced from your Strava run.</div>' : stravaOn() ? '<div class="small mute">Strava is connected. Your run fills in here after you save it there.</div>' : '')
       + '<details><summary>Fascia routine after the run (8-10 min)</summary><ul class="small">'+FASCIA.map(x=>"<li>"+x+"</li>").join("")+'</ul></details></section>';
   }
   if (wo) {
@@ -1058,6 +1175,11 @@ function viewProgress() {
   if (PM) h += '<section class="card" data-fold="phone"><h2>This phone</h2><div class="small mute">Notifications are '+(pushOn()?"on":"off")+'. Your sync code links another device to the same log. Keep it private.</div>'
     + '<div class="row"><input type="text" id="code" value="'+esc(syncCode())+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sync code"><button class="btn ghost" data-a="useCode">Use code</button></div>'
     + '<div class="row">'+(pushOn()?'<button class="btn ghost grow" data-a="pushTest">Send a test</button><button class="btn ghost grow" data-a="pushOff">Turn off</button>':'<button class="btn red grow" data-a="push" id="pushBtn">Turn on notifications</button>')+'</div><div class="small mute" id="pushMsg"></div></section>';
+  if (PM) h += '<section class="card" data-fold="strava"><div class="row"><h2 class="grow">Strava</h2><span class="'+(stravaOn()?"chip up":"val")+'">'+(stravaOn()?"Connected":"Off")+'</span></div>'
+    + (stravaOn() ? '<div class="small mute">Record your run in the Strava app. It lands in your run log here by itself, usually the next time you open this app.</div><div class="row"><button class="btn ghost grow" data-a="stravaNow">Sync now</button><button class="btn ghost grow" data-a="stravaOff">Disconnect</button></div>'
+      : '<ol class="small" style="margin:0;padding-left:18px"><li>Subscribe to Strava and record your runs in its app.</li><li>On a computer open <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a> and create an app. Any name works. Website: https://tunatrading.github.io. Authorization Callback Domain: tunatrading.github.io</li><li>Paste the Client ID and Client Secret it shows you below, then tap Connect and approve.</li></ol>'
+        + '<div class="row"><label class="f">Client ID<input type="text" inputmode="numeric" id="stId" autocomplete="off"></label><label class="f">Client Secret<input type="text" id="stSecret" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><button class="btn red" data-a="stravaConnect">Connect Strava</button>')
+    + '<div class="small mute" id="stMsg">'+(stravaOn()?"":"The secret is sent once to your private server and is not kept on this phone.")+'</div></section>';
   return h;
 }
 
@@ -1104,6 +1226,7 @@ function act(fn) {
   const newBox = Object.keys(b.bx).filter(k=>b.bx[k]&&!a.bx[k]), all5 = newBox.length>0 && Object.values(b.bx).every(Boolean);
   const nb = badges().filter(x=>x.on&&!a.bd.includes(x.id)), gain = b.pts-a.pts;
   justCompleted = all5; render();
+  if (gain>0) { const rc = document.querySelector(".hero .rocco"); if (rc) rc.classList.add("cheer"); }
   newBox.forEach(k => { const el = document.querySelector('.box[data-box="'+k+'"] .tick'); if (el) el.classList.add("pop"); });
   if (all5 && complete(cur)) { confetti(150); buzz([60,40,60,40,180]); toast("X earned. All 5 boxes.", gain); }
   else if (nb.length) { confetti(80); buzz([50,40,120]); toast("Badge unlocked: "+nb[0].n, gain); }
@@ -1194,6 +1317,18 @@ const A = {
   goFood(){ go("food"); }, goTrain(){ go("train"); }, goShop(){ kview = "stock"; go("kitchen"); }, goProgress(){ go("progress"); },
   goNow(){ cur = todayKey(); go("today"); },
   goSetup(){ cur = SETUP_DAY; go("today"); },
+  bodyPick(b){ bodySel = b.dataset.p; render(); },
+  async stravaConnect(){
+    const m = $("stMsg"), id = $("stId").value.trim(), sec = $("stSecret").value.trim();
+    if (!id || !sec) { m.textContent = "Paste both the Client ID and the Client Secret."; return; }
+    m.textContent = "Checking...";
+    try { const r = await pmCall({op:"strava_setup", client_id:id, client_secret:sec});
+      if (!r.ok) { $("stMsg").textContent = "That ID or secret does not look right. Copy them again from Strava."; return; }
+      location.href = "https://www.strava.com/oauth/authorize?client_id="+encodeURIComponent(r.client_id)+"&response_type=code&redirect_uri="+encodeURIComponent(location.origin+location.pathname)+"&approval_prompt=auto&scope=activity:read_all&state="+r.state;
+    } catch(e) { const m2 = $("stMsg"); if (m2) m2.textContent = "Couldn't reach the server."; }
+  },
+  async stravaNow(){ $("stMsg").textContent = "Checking Strava..."; const r = await stravaSync(true); if (r && !r.connected) render(); const m = $("stMsg"); if (m) m.textContent = !r ? "Couldn't reach the server." : r.error ? "Strava refused the request. Disconnect and connect again." : !r.connected ? "Not connected." : r.runs.length+" runs found in the last 3 weeks."; },
+  async stravaOff(){ try { await pmCall({op:"strava_off"}); } catch(e) {} try { localStorage.setItem("promiseme.strava","0"); } catch(e) {} render(); },
   askNo(b){ snooze(b.dataset.id, b.dataset.id==="sleep" ? 9999 : nowMin()+60); render(); },
   askSkip(){ const until = nowMin()+120; questions(nowMin()).forEach(q => snooze(q.id, q.id==="sleep" ? 9999 : until)); render(); },
   askYes(b){
@@ -1329,7 +1464,7 @@ function start(d) {
   const hsh = (location.hash||"").slice(1);
   tab = ["today","train","food","kitchen","progress"].includes(d&&d.tab) ? d.tab : ["today","train","food","kitchen","progress"].includes(hsh) ? hsh : "today";
   if (d && d.cur && /^\d{4}-\d\d-\d\d$/.test(d.cur)) cur = d.cur;
-  render(); initSync();
+  render(); stravaReturn(); initSync();
   if (PM && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
   if (window.claude && window.claude.use) window.claude.use("sample").then(f => { if (f) { sampleFn = f; if (tab==="food" && !/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")) render(); } }).catch(()=>{});
   setInterval(() => { if (tab==="today" && document.visibilityState==="visible" && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")) render(); }, 5*60000);
