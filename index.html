@@ -325,6 +325,26 @@ main.enter>*:nth-child(n+5){animation-delay:.16s}
 @keyframes pkin{from{opacity:0}to{opacity:1}}
 @keyframes pkout{to{opacity:0;transform:scale(1.05)}}
 @keyframes stamp2{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.92) rotate(2deg);opacity:1}100%{transform:none}}
+/* look and text effects borrowed from design reels he saved: mesh gradient, glass bar, bento tiles, marker highlight, strike and replace */
+.hero{background:radial-gradient(120% 90% at 0% 0%,#ff5a6e 0,transparent 55%),radial-gradient(90% 80% at 100% 8%,#ff8a4d66 0,transparent 60%),radial-gradient(110% 100% at 85% 100%,#a3081f 0,transparent 60%),var(--hero)}
+.tabs{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 68%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+main{padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))}
+#timer{position:absolute;left:0;right:0;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:5;margin-bottom:0}
+.mk{background:linear-gradient(#ffe28a,#ffe28a) no-repeat 0 88%/100% 36%;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mk.go{background-size:0% 36%;animation:mk .32s .22s ease-out forwards}
+@keyframes mk{to{background-size:100% 36%}}
+.strike{position:relative;color:var(--mute);font-size:.62em;margin-right:8px;white-space:nowrap}
+.strike::after{content:"";position:absolute;left:-3px;right:-3px;top:54%;height:3px;border-radius:2px;background:var(--marker);transform-origin:left;animation:strike .28s .25s ease-out both}
+@keyframes strike{from{transform:scaleX(0)}}
+.newv{display:inline-block;animation:rise .28s .45s both}
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bento>div{background:var(--paper);border-radius:16px;padding:12px 10px}
+.bento>div:first-child{grid-column:span 2;background:var(--hero);color:#fff}
+.bento>div:first-child .mute{color:#ffffffcc}
+.bento>div:nth-child(4),.bento>div:nth-child(5){grid-column:span 2}
+.bento .num{font-size:24px}
+#peak b{background:linear-gradient(90deg,#fff 0,#ffc23d 50%,#fff 100%) 0 0/200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .3s .7s both,flow 1.8s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -926,7 +946,7 @@ function bodyRanks() {
     const sc = ls.reduce((a,x)=>a+x.sc,0)/ls.length, lv = Math.min(5,Math.floor(sc));
     return {n:p[0], when:p[2], sc:sc, lv:lv, ls:ls, pct:Math.round(sc>=5 ? 95 : LVP[lv]+(LVP[lv+1]-LVP[lv])*(sc-lv))}; });
 }
-let bodySel = "";
+let bodySel = "", lastHead = "";
 function bodyCard() {
   const R = bodyRanks(), ranked = R.filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc), weak = ranked.length>1 ? ranked[0] : null;
   const sel = R.find(r=>r.n===bodySel) || ranked[0] || R[0];
@@ -944,7 +964,7 @@ function bodyCard() {
   const svg = (inner,lab) => '<svg viewBox="0 0 120 244" role="img" aria-label="'+lab+' of the body, colored by strength level"><defs><filter id="glow'+lab+'" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#glow'+lab+')">'+inner+'</g><rect class="scan" x="4" y="0" width="112" height="2" rx="1"/><text x="60" y="242" text-anchor="middle">'+lab.toUpperCase()+'</text></svg>';
   const overall = ranked.length ? Math.round(ranked.reduce((a,r)=>a+r.pct,0)/ranked.length) : null, DK = ["#ff8fa0","#ffc23d","#59b8ff","#3fe08a","#b08cff","#ff4760"];
   const oc = overall==null ? "#3d3946" : DK[overall>=95?5:overall>=80?4:overall>=50?3:overall>=20?2:overall>=5?1:0];
-  let h = '<section class="card bodylab" id="bodyCard"><div class="row"><div class="grow"><div class="eyebrow">Body scan</div><h2>'+(overall==null?"Waiting for your first lift":"Stronger than "+overall+"% of lifters")+'</h2><div class="small mute">'+(overall==null?"Log a session on Train and your muscles light up.":"Average across the "+ranked.length+" muscle groups ranked so far. Tap a muscle.")+'</div></div>'
+  let h = '<section class="card bodylab" id="bodyCard"><div class="row"><div class="grow"><div class="eyebrow" data-scramble>Body scan</div><h2>'+(overall==null?"Waiting for your first lift":"Stronger than "+overall+"% of lifters")+'</h2><div class="small mute">'+(overall==null?"Log a session on Train and your muscles light up.":"Average across the "+ranked.length+" muscle groups ranked so far. Tap a muscle.")+'</div></div>'
     + '<div class="ring" style="background:conic-gradient('+oc+' '+(overall||0)+'%,#ffffff1f 0)"><b'+(overall==null?"":' data-count="'+overall+'"')+'>'+(overall==null?"?":overall)+'</b></div></div>'
     + '<div class="bodymap">'+svg(front,"Front")+svg(back,"Back")+'</div>';
   const lifts = PARTS.find(p=>p[0]===sel.n)[1].map(id=>EX[id].n.split(" (")[0]);
@@ -978,17 +998,18 @@ function viewToday() {
   const R = routine(cur); let now = new Date().getHours()*60+new Date().getMinutes(); if (now < 180) now += 1440;
   const next = isToday ? R.find(r => r.t>=now-20 && !(d.done&&d.done[r.id])) : null;
   const pts = points(), monK = addDays(cur, -((dt.getDay()+6)%7)), c = coach();
-  const rm = roccoMood();
-  let h = '<section class="card hero"><div class="coach">'+rocco(rm.m)+'<div class="bubble"><span class="who">Rocco says</span><b>'+esc(c.head)+'</b>'+esc(c.msg)+'</div></div>'
+  const rm = roccoMood(), headWas = lastHead;
+  let h = '<section class="card hero"><div class="coach">'+rocco(rm.m)+'<div class="bubble"><span class="who">Rocco says</span><b><span class="mk'+(entering||c.head!==headWas?" go":"")+'">'+esc(c.head)+'</span></b>'+esc(c.msg)+'</div></div>'
     + '<div class="moodrow"><span class="pp" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i class="'+(i<=rm.lvl?"on":"")+'"></i>').join("")+'</span><span>'+rm.label+'</span></div>'
     + (c.btn ? '<div class="row">'+cbtn(c.btn,"cta")+(c.alt?cbtn(c.alt,"alt"):"")+'</div>' : '')
     + (c.attn.length ? '<div class="attn" aria-label="Needs attention">'+c.attn.map(x=>'<button data-a="'+x[1]+'"'+x[2]+'>'+esc(x[0])+'</button>').join("")+'</div>' : '')
     + '<div class="row" style="gap:12px"><div class="cell sm'+(justCompleted?" fresh":"")+'"><span class="d">'+dt.getDate()+'</span>'
     + (complete(cur) ? '<svg viewBox="0 0 100 100" aria-label="Day complete"><path d="M16 18 L84 84"/><path d="M84 16 L18 86"/></svg>' : '')
     + '<div class="pips">'+Object.values(bx).map(v=>'<i class="'+(v?"on":"")+'"></i>').join("")+'</div></div>'
-    + '<div class="stats grow"><span class="stat">'+(pre(cur)?"Starts Dec 29":n===5?"X earned":n+" of 5 boxes")+'</span><span class="stat">'+FLAME+st+'-day streak</span><span class="stat">'+fmtN(pts)+' pts</span></div></div>'
+    + '<div class="stats grow"><span class="stat">'+(pre(cur)?"Starts Dec 29":n===5?"X earned":n+" of 5 boxes")+'</span><span class="stat">'+FLAME+st+'-day streak</span><span class="stat"><span data-count="'+pts+'" data-ck="pts">'+fmtN(pts)+'</span>&nbsp;pts</span></div></div>'
     + '<div class="wk" aria-label="This week">'+[0,1,2,3,4,5,6].map(i=>{ const k=addDays(monK,i), c2=complete(k), bn=boxCount(k); return '<span>'+"MTWTFSS"[i]+'<i class="'+(c2?"x":"")+(k===cur?" now":"")+'">'+(!c2&&bn?'<b style="height:'+bn*20+'%"></b>':'')+'</i></span>'; }).join("")+'</div>'
     + '</section>';
+  lastHead = c.head;
   const ch = challenge(monK);
   const challCard = '<section class="card" data-fold="chall"><div class="row"><div class="grow"><div class="eyebrow">This week\'s challenge</div><h2>'+ch.n+'</h2></div><span class="'+(ch.done?"chip up":"val")+'">'+(ch.done?"Won +100":ch.v+" / "+ch.goal)+'</span></div>'+bar(ch.v,ch.goal,ch.done?"ok":"")+'</section>';
   if (PM && !pushOn()) h += '<section class="card"><h2>Turn on reminders</h2>'
@@ -1005,7 +1026,7 @@ function viewToday() {
     + row("goTrain",bx.train,"Training",bx.train?"Done":"Open",'<div class="small mute">'+esc(p.title)+(p.run?": "+esc(p.run):"")+'</div>',"train")
     + '</div><button class="btn ghost" data-a="grace">'+(isGrace(cur)?"Grace day is on. Tap to remove":"Make this a grace day (event, late night)")+'</button></section>';
   const w = d.water||0, fill = i => Math.max(0,Math.min(1,(w-32*i)/32));
-  h += '<section class="card"><div class="row"><h2 class="grow">Water</h2><span class="num">'+w+'<span class="small mute"> / '+t.water+' oz</span></span></div><div class="bottles">'
+  h += '<section class="card"><div class="row"><h2 class="grow">Water</h2><span class="num"><span data-count="'+w+'" data-ck="water">'+w+'</span><span class="small mute"> / '+t.water+' oz</span></span></div><div class="bottles">'
     + [0,1,2].map(i=>'<button class="bottle" data-a="water" data-oz="32" aria-label="Add a 32 ounce bottle"><b data-ak="bt'+i+'" style="height:'+Math.round(fill(i)*100)+'%"></b><span>'+(fill(i)>=1?"32 oz":"+ bottle")+'</span></button>').join("")
     + '<button class="bottle glass" data-a="water" data-oz="8" aria-label="Add an 8 ounce glass"><b data-ak="btg" style="height:'+Math.round(Math.max(0,Math.min(1,(w-96)/8))*100)+'%"></b><span>+ glass</span></button></div>'
     + '<div class="row"><span class="small mute grow">Bottle by noon, by 4 pm, by 8 pm, plus a glass at dinner.</span><button class="btn ghost" data-a="waterUndo"'+(w?"":" disabled")+'>Undo</button></div></section>';
@@ -1025,9 +1046,9 @@ function exRow(k, row) {
 function exCard(k, row, isToday) {
   const id=row[0], sets=row[1], lo=row[2], hi=row[3], e=EX[id], hist=history(id,k), sg=suggest(id,sets,lo,hi,hist);
   const logged = ((S.lifts[k]||{}).ex||{})[id]||[];
-  const target = hi===0 ? sets+" x max" : sets+" x "+lo+(hi>lo?"-"+hi:"");
+  const topW0 = hist.length ? Math.max.apply(null,hist[0].sets.map(x=>x.w||0)) : 0;
   let h = '<section class="card"><div class="row"><h2 class="grow">'+esc(e.n)+'</h2><span class="val">'+sets+' sets</span></div>'
-    + '<div class="nextw"><span class="eyebrow">'+(sg.w==null?"First time. Find your weight":"Lift this today")+'</span><b>'+tgt(sg,lo,hi)+'</b></div>'
+    + '<div class="nextw"><span class="eyebrow">'+(sg.w==null?"First time. Find your weight":"Lift this today")+'</span><b>'+(hist.length && sg.w!=null && (sg.tone==="up"||sg.tone==="down") && topW0!==sg.w ? '<span class="strike">'+fmtW(topW0)+'</span><span class="newv">'+tgt(sg,lo,hi)+'</span>' : tgt(sg,lo,hi))+'</b></div>'
     + '<div><span class="chip '+(sg.tone==="up"?"up":sg.tone==="down"?"down":"sky")+'">'+(sg.tone==="up"?"Go up":sg.tone==="down"?"Back off":sg.tone==="new"?"New":"Hold")+'</span> <span class="small">'+esc(sg.text)+'</span></div>';
   if (hist.length) h += '<div class="small mute">Last time ('+MON[parse(hist[0].k).getMonth()]+" "+parse(hist[0].k).getDate()+'): '+hist[0].sets.map(s=>(s.w?fmtN(s.w)+" x ":"")+s.r).join(", ")+'</div>';
   if (BAR[id] && sg.w>=45) {
@@ -1081,8 +1102,8 @@ let sampleFn = null;
 function viewFood() {
   const d = day(cur), t = targets(cur), f = totals(cur), s = settings(), list = d.food||[];
   const left = Math.max(0,t.kcal-f.k), pl = Math.max(0,t.protein-f.p);
-  let h = miniCoach() + '<section class="card"><div class="row"><div class="grow"><div class="eyebrow">Calories</div><div class="num">'+fmtN(f.k)+'<span class="small mute"> / '+fmtN(t.kcal)+'</span></div>'+bar(f.k,t.kcal,f.k>=t.kcal*0.95?"ok":"")+'</div>'
-    + '<div class="grow"><div class="eyebrow">Protein</div><div class="num">'+f.p+'<span class="small mute"> / '+t.protein+' g</span></div>'+bar(f.p,t.protein,f.p>=t.protein?"ok":"")+'</div></div>'
+  let h = miniCoach() + '<section class="card"><div class="row"><div class="grow"><div class="eyebrow">Calories</div><div class="num"><span data-count="'+f.k+'" data-ck="kcal">'+fmtN(f.k)+'</span><span class="small mute"> / '+fmtN(t.kcal)+'</span></div>'+bar(f.k,t.kcal,f.k>=t.kcal*0.95?"ok":"")+'</div>'
+    + '<div class="grow"><div class="eyebrow">Protein</div><div class="num"><span data-count="'+f.p+'" data-ck="prot">'+f.p+'</span><span class="small mute"> / '+t.protein+' g</span></div>'+bar(f.p,t.protein,f.p>=t.protein?"ok":"")+'</div></div>'
     + '<div class="small mute">'+(left||pl ? "Still to go: "+fmtN(left)+" kcal and "+pl+" g protein."+(left>1000?" The mass shake covers 1,150.":"") : "Both targets met.")+(parse(cur).getDay()===6?" Long-run day: target is 300 higher.":"")+'</div></section>';
   h += mealsCard();
   h += '<section class="card" data-fold="quick"><h2>Quick add</h2><div class="quick">'+FOODS.concat(s.foods||[]).map((x,i)=>'<button data-a="quick" data-i="'+i+'"><b>'+esc(x.n)+'</b><span>'+fmtN(x.k)+' kcal · '+x.p+' g</span></button>').join("")+'</div></section>';
@@ -1175,8 +1196,8 @@ function viewProgress() {
 
   const last7 = [0,1,2,3,4,5,6].map(i=>addDays(t,-i)), logged = last7.filter(k=>(day(k).food||[]).length), avg = f => logged.length ? Math.round(logged.reduce((a,k)=>a+f(k),0)/logged.length) : 0;
   const sets7 = last7.reduce((a,k)=>{ const L=S.lifts[k]; if (L&&L.ex) for (const id in L.ex) a += L.ex[id].filter(x=>x&&x.r>0).length; return a; },0), mi7 = last7.reduce((a,k)=>a+((day(k).run||{}).dist||0),0);
-  const cell = (v,l) => '<div class="grow"><div class="num">'+v+'</div><div class="small mute">'+l+'</div></div>';
-  h += '<section class="card" data-fold="last7"><h2>Last 7 days</h2><div class="row">'+cell(last7.filter(complete).length+" / 7","X days")+cell(fmtN(avg(k=>totals(k).k)),"avg kcal")+cell(avg(k=>totals(k).p)+" g","avg protein")+'</div><div class="row">'+cell(Math.round(last7.reduce((a,k)=>a+(day(k).water||0),0)/7)+" oz","avg water")+cell(sets7,"sets lifted")+cell(fmtN(mi7),"miles run")+'</div>'
+  const cell = (v,l) => '<div><div class="num">'+v+'</div><div class="small mute">'+l+'</div></div>';
+  h += '<section class="card" data-fold="last7"><h2>Last 7 days</h2><div class="bento">'+cell(last7.filter(complete).length+" / 7","X days")+cell(fmtN(avg(k=>totals(k).k)),"avg kcal")+cell(avg(k=>totals(k).p)+" g","avg protein")+cell(Math.round(last7.reduce((a,k)=>a+(day(k).water||0),0)/7)+" oz","avg water")+cell(sets7,"sets lifted")+cell(fmtN(mi7),"miles run")+'</div>'
     + '<div class="small mute">'+(logged.length?"Averages use the "+logged.length+" days you logged food.":"Log food to see your averages.")+'</div></section>';
   const bl = ((S.meta.body||{}).log||[]).slice().sort((a,b)=>a.date<b.date?-1:1), b0 = bl[0], b1 = bl[bl.length-1], dlt = f => b0&&b1&&b0!==b1&&b0[f]&&b1[f] ? " ("+(b1[f]-b0[f]>=0?"+":"")+fmtN(b1[f]-b0[f])+")" : "";
   h += '<section class="card" data-fold="tape"><h2>Tape measure</h2><div class="small mute">Measure every 2 weeks, same time of day. Chest and arms going up with a steady waist is the goal.</div><div class="row">'
@@ -1214,14 +1235,20 @@ function viewProgress() {
   return h;
 }
 
-let prevAk = {}, entering = true;
+let prevAk = {}, prevC = {}, entering = true;
 function render() {
   header(); akN = 0;
   const v = $("view"), top = v.scrollTop;
   v.classList.toggle("enter", entering);
   v.innerHTML = tab==="train" ? viewTrain() : tab==="food" ? viewFood() : tab==="kitchen" ? viewKitchen() : tab==="progress" ? viewProgress() : viewToday();
   foldAll(v); v.scrollTop = top; justCompleted = false;
-  if (entering) v.querySelectorAll("[data-count]").forEach(el => { const to = +el.dataset.count, t0 = performance.now(); (function f(t) { const e = Math.min(1,(t-t0)/600); el.textContent = Math.round(to*(1-Math.pow(1-e,3))); if (e<1 && el.isConnected) requestAnimationFrame(f); })(t0); });
+  v.querySelectorAll("[data-count]").forEach(el => {     // numbers roll from their old value; the body score rolls up from 0 when you arrive
+    const to = +el.dataset.count, ck = el.dataset.ck, k = ck ? cur+ck : "", from = ck ? (prevC[k]!==undefined ? prevC[k] : to) : (entering ? 0 : to), t0 = performance.now();
+    if (ck) prevC[k] = to;
+    if (from!==to) (function f(t) { const e = Math.min(1,(t-t0)/550); el.textContent = fmtN(Math.round(from+(to-from)*(1-Math.pow(1-e,3)))); if (e<1 && el.isConnected) requestAnimationFrame(f); })(t0);
+  });
+  if (entering) v.querySelectorAll("[data-scramble]").forEach(el => { const txt = el.textContent, t0 = performance.now(), A = "ABCDEFGHJKLMNPRSTUVXYZ0123456789";
+    (function f(t) { const e = Math.min(1,(t-t0)/520), n = Math.floor(txt.length*e); el.textContent = txt.slice(0,n)+txt.slice(n).replace(/\S/g,()=>A[Math.floor(Math.random()*A.length)]); if (e<1 && el.isConnected) requestAnimationFrame(f); else el.textContent = txt; })(t0); });
   const nowAk = {};
   v.querySelectorAll("[data-ak]").forEach(el => {     // bars and bottles glide from their old size
     const k = tab+cur+el.dataset.ak, target = el.style.cssText, was = prevAk[k]; nowAk[k] = target;
