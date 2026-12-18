@@ -1267,7 +1267,7 @@ function routine(k) {
     [W,"Wake","Sleep","L","No phone for 30 min"],
     [W+5,"32 oz water","Water","S","One full bottle, pinch of salt, squeeze of lemon"],
     [W+15,"Weigh in + photos","Tracking","S","Front, side, back. Then outside light, skincare + SPF"],
-    [W+25,"1st Step multivitamin","Food","S","1 fl oz (2 tbsp) with breakfast"],
+    [W+25,"1st Step multivitamin","Food","S","1 capful (about 1 fl oz) with breakfast"],
     [W+30,"Breakfast: "+MEALS[mp[0]].n,"Food","M",mac(mp[0])+(sat||sun?". Creatine 4-5 g (1 level tsp)":"")],
     [lunch,"Prepped lunch: "+MEALS[mp[1]].n,"Food","M",mac(mp[1])],
     [lunch+30,"Second bottle done","Water","S","64 oz so far"],
@@ -1278,7 +1278,7 @@ function routine(k) {
     [L-180,(runDay?"Fascia routine":"Posture routine"),"Training","M","About 10 min. Toe spreaders on. Jaw trainer every other day"],
     [L-150,"Orange glasses on","Sleep","S","Lay out tomorrow"],
     [L-90,"Casein shake","Food","S","1 scoop in 12 oz whole milk. Add PB toast if short on calories"],
-    [L-60,"Tart cherry juice + magnesium","Sleep","S","8 oz juice. Magnesium glycinate dose per the label"],
+    [L-60,"Tart cherry juice + magnesium","Sleep","S","8 oz juice, or 2 tbsp concentrate in water. Magnesium glycinate 200 mg"],
     [L-55,"Nightly debrief","Tracking","S",""],
     [L-45,"Phone across the room","Sleep","S","Shower, PM skincare"],
     [L-30,"Read or stretch","Sleep","S","Dim light"],
@@ -1290,7 +1290,7 @@ function routine(k) {
   else {
     it.push([T, p.title, "Training", "M", (p.run ? p.run+". " : "")+(p.type==="run" ? "Starts "+fmtT(T) : fmtT(T)+" to "+fmtT(T+90)+", about 90 min")]);
     if (!sat) it.push([T-60,"Pre-workout: creatine","Food","S","4-5 g (1 level tsp) in water. Snack is optional"]);
-    if (runDay && !sat) it.push([T-150,"Beet juice","Food","S","About 8 oz, run days only"]);
+    if (runDay && !sat) it.push([T-150,"Beet juice","Food","S","One 2.4 oz concentrated shot, or 16 oz regular juice. Run days only"]);
     if (dow===3) it.push([L-200,"Second meal prep batch","Food","M","About 45 min"]);
   }
   return it.map((x,i)=>({t:x[0],txt:x[1],tag:x[2],sz:x[3]||"S",sub:x[4]||"",id:"r"+x[1].slice(0,14).replace(/\W+/g,"")})).sort((a,b)=>a.t-b.t);
