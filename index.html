@@ -74,7 +74,7 @@ main.enter>*:nth-child(n+5){animation-delay:.2s}
 .small{font-size:13px}
 .num{font:800 26px/1 var(--display);font-variant-numeric:tabular-nums}
 .tabs{display:flex;gap:4px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
-.tabs button{flex:1;border:0;background:none;padding:11px 4px;border-radius:999px;font:700 15px/1 var(--display);color:var(--mute);transition:background .2s,color .2s,transform .12s}
+.tabs button{flex:1;border:0;background:none;padding:11px 2px;border-radius:999px;font:700 14px/1 var(--display);color:var(--mute);transition:background .2s,color .2s,transform .12s}
 .tabs button[aria-current="page"]{background:var(--marker);color:#fff}
 .btn{border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:10px 18px;font-weight:600;min-height:44px}
 .btn.solid{background:var(--ink);color:var(--paper)}
@@ -198,6 +198,11 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
 .note{border-left:4px solid var(--sky);padding:2px 0 2px 10px;font-size:14px}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;min-height:44px;font-weight:600}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);font:700 18px/1 var(--display)}
+.qty span{min-width:74px;text-align:center;font:700 15px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.lowrow{color:var(--marker)}
+a{color:var(--sky-ink)}
 .seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -226,6 +231,7 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
     <button data-tab="today">Today</button>
     <button data-tab="train">Train</button>
     <button data-tab="food">Food</button>
+    <button data-tab="kitchen">Kitchen</button>
     <button data-tab="progress">Progress</button>
   </nav>
 </div>
@@ -288,18 +294,57 @@ const RUNS = [
 ];
 const POSTURE = ["Dead hang 3 x 30 s","Chin tucks against wall 2 x 10 (3 s hold)","Wall slides 2 x 10","Doorway chest stretch 2 x 30 s each side","Half-kneeling hip flexor stretch 2 x 30 s each side","Dead bug 2 x 8 each side","Thoracic extension on foam roller 1 min"];
 const FASCIA = ["Slant board calf stretch, knees straight then bent: 2 x 45 s","Tibialis raises, back to wall: 2 x 15-20","Foam roll calves 60 s each, quads and outer thigh 60 s each","Lacrosse ball: glutes, bottom of foot, pec minor, 45 s each","Foam roll lats and upper back 60 s"];
-const FOODS = [
- {n:"Breakfast: 4 eggs, 2 toast, banana, milk",k:750,p:38},
- {n:"Prepped lunch: chicken thigh, rice, veg",k:800,p:50},
- {n:"Mass shake",k:1150,p:62},
- {n:"Dinner: beef or salmon, potatoes, veg",k:700,p:40},
- {n:"Steak-egg-cheese bagel sandwich",k:767,p:70},
- {n:"Greek yogurt, granola, honey",k:350,p:20},
- {n:"Casein shake in whole milk (about)",k:340,p:36},
- {n:"PB toast + 400 ml whole milk (about)",k:500,p:22},
- {n:"Banana",k:105,p:1},
- {n:"Whole milk, 1 cup",k:150,p:8}
+const GUIDE = "https://claude.ai/artifact/3wWgRtrbpG3p2ANfVFZnYi";
+// u = what one serving takes out of your stock
+const MEALS = {
+  bagel:{n:"Steak, egg and cheese bagel sandwich",k:767,p:70,u:{p_bagel:1},r:"bagel"},
+  eggs:{n:"4 eggs, 2 toast, banana, whole milk",k:750,p:38,u:{eggs:4,bread:2,banana:1,milk:0.06}},
+  pancakes:{n:"Banana pancakes + 3 eggs",k:1025,p:45,u:{banana:3,eggs:6,oats:60},r:"pancakes"},
+  hg:{n:"Honey garlic thighs, rice, broccoli",k:800,p:50,u:{p_hg:1},r:"hg"},
+  sheet:{n:"Sheet-pan thighs, rice, potatoes",k:850,p:48,u:{p_sheet:1},r:"sheet"},
+  left:{n:"Leftovers or eat out",k:800,p:40,u:{}},
+  rollup:{n:"Banana roll-up",k:450,p:15,u:{tortilla:1,banana:1,yogurt:3},r:"rollup"},
+  yog:{n:"Greek yogurt, granola, honey",k:350,p:20,u:{yogurt:8,granola:1}},
+  pbt:{n:"PB toast + whole milk",k:500,p:22,u:{bread:2,pb:32,milk:0.1},r:"pbt"},
+  shake:{n:"Mass shake",k:1150,p:62,u:{milk:0.13,oats:100,banana:1,pb:30,whey:1},r:"shake"},
+  pasta:{n:"Beef pasta",k:1200,p:57,u:{p_pasta:1},r:"pasta"},
+  salmon:{n:"Salmon, potatoes, broccoli",k:750,p:45,u:{salmon:1,veg:1},r:"salmon"},
+  bowl:{n:"Beef rice bowl with cheddar and avocado",k:1100,p:53,u:{beef:0.5,avocado:0.5,rice:0.3},r:"bowl"},
+  casein:{n:"Casein shake in whole milk",k:340,p:36,u:{casein:1,milk:0.09}}
+};
+// [breakfast, lunch, pre-workout, dinner] for Sun..Sat; the mass shake and casein are daily
+const MEALPLAN = [["eggs","left","pbt","hg"],["bagel","hg","rollup","pasta"],["bagel","hg","yog","pasta"],["bagel","hg","rollup","pasta"],["bagel","sheet","yog","salmon"],["bagel","sheet","rollup","bowl"],["pancakes","sheet","pbt","salmon"]];
+const RECIPES = {
+  hg:{n:"Honey garlic chicken thighs",by:"foodiligence",makes:"4 portions, Sunday prep",steps:["Cut 3 lb boneless thighs into 1-inch chunks. Toss with 1 tbsp oil, salt, pepper and 3 tbsp cornstarch.","Spread on a lined sheet pan. Bake at 425 F for 20-25 min, flipping once, until 165 F inside and browned.","Sauce: simmer 1/2 cup honey, 1/3 cup soy sauce, 3 tbsp mirin, 8-10 minced garlic cloves, 1 tsp pepper flakes and a splash of water for 3-4 min until thick. Toss the chicken in it.","Portion about 1.5 cups chicken + 1.5 cups rice + broccoli per container."]},
+  bagel:{n:"Steak, egg and cheese bagel sandwiches",by:"thejosephabell",makes:"5 sandwiches, Sunday prep, freezer",steps:["Season 1.5 lb top sirloin with salt, pepper and garlic powder. Sear 3-4 min per side on medium-high to 125 F, rest 5 min, dice.","Cook 5 slices of bacon until crisp. In the same pan cook 5 eggs.","Toast 5 bagels. Build each: egg, steak, a slice of cheddar, bacon, a small drizzle of honey.","Wrap each in foil or parchment, bag and freeze. To eat: unwrap, wrap in a damp paper towel, microwave 2-2.5 min, flipping halfway."]},
+  pasta:{n:"Beef pasta",by:"hanscoolin",makes:"3 portions, Sunday prep",steps:["Boil 12 oz pasta in salted water and drain.","Brown 1.5 lb 80/20 ground beef with salt, pepper and garlic powder. Keep the fat. Add a 24 oz jar of marinara and simmer 10 min.","Mix with the pasta and 2 tbsp olive oil. Split into 3 containers. Add parmesan when you eat it."]},
+  sheet:{n:"Sheet-pan thighs and roasted potatoes",makes:"3 lunches, Wednesday prep",steps:["Oven to 425 F. Start 3 cups dry rice.","Toss 2 lb thighs with olive oil, salt, pepper, garlic powder and paprika. Bake 22-25 min to 165 F.","Cube 3 lb potatoes, toss with olive oil and salt, roast 35-40 min in the same oven, flipping halfway.","Portion 3 lunches (thighs, rice, potatoes). Keep the extra potatoes for the salmon nights."]},
+  shake:{n:"Mass shake",by:"hanscoolin",makes:"90 seconds, 1,150 kcal, 62 g protein",steps:["Blend 500 ml whole milk, 100 g oats, 1 banana, 30 g peanut butter, 1 scoop whey and 1 tbsp honey."]},
+  salmon:{n:"Salmon, potatoes, broccoli",makes:"Cook fresh, 15 min",steps:["Rub a 6-8 oz fillet with olive oil, salt and lemon. Bake at 425 F for 12-15 min.","Reheat the prepped potatoes and microwave a bag of broccoli."]},
+  bowl:{n:"Beef rice bowl",makes:"Cook fresh, 10 min",steps:["Brown 8 oz 80/20 beef with salt, garlic powder and a splash of soy sauce.","Serve over rice with a handful of cheddar and half an avocado."]},
+  pancakes:{n:"Banana oat pancakes",by:"shaun_alisa",makes:"Saturday, before the long run",steps:["Mash 1 banana and slice 2. Mix with 3 eggs and 60 g oats.","Cook in an oiled pan on medium and flip when golden. Top with honey and cinnamon. Eat with 3 more eggs."]},
+  rollup:{n:"Banana roll-up",by:"vikashravurii",makes:"Pre-workout, 3 min",steps:["Spread Greek yogurt on a high-fiber tortilla. Add a banana, honey, cinnamon, crushed vanilla wafers and a few chunks of dark chocolate. Roll it up."]},
+  pbt:{n:"PB toast + milk",by:"hanscoolin",makes:"Late snack, 2 min",steps:["2 slices of bread, 2 tbsp peanut butter, a drizzle of honey, and 12-14 oz whole milk."]}
+};
+const PREP = {
+  sun:{n:"Sunday prep (about 2 hours)",makes:"5 breakfast sandwiches, 4 honey garlic lunches, 3 beef pasta dinners",steps:["Oven to 425 F. Start the rice cooker with 3 cups dry rice.","Chicken thighs into the oven (honey garlic recipe).","While they bake, make the sandwich fillings on the stove.","Start the pasta water and brown the beef.","When the chicken is out, roast the broccoli at 425 F for 20 min.","Portion into containers, label with the day, cool 20 min, then fridge."],use:{thighs:3,sirloin:1.5,bacon:1,eggs:5,bagels:5,beef:1.5,pasta:1,marinara:1,rice:1.3,veg:2},add:{p_bagel:5,p_hg:4,p_pasta:3}},
+  wed:{n:"Wednesday prep (about 1 hour)",makes:"3 lunches for Thursday to Saturday, potatoes for the salmon nights",steps:["Oven to 425 F. Rice cooker with 3 cups dry rice.","Sheet-pan thighs in for 22-25 min.","Potatoes in the same oven for 35-40 min.","Portion 3 lunches. Keep the extra potatoes in one container."],use:{thighs:2,potatoes:3,rice:1.3},add:{p_sheet:3}}
+};
+// [id, name, unit, full amount after a shop, low line, tap step, group]
+const STOCK = [
+  ["p_bagel","Bagel sandwiches (freezer)","",5,1,1,"Prepped meals"],["p_hg","Honey garlic lunches","",4,0,1,"Prepped meals"],["p_pasta","Beef pasta dinners","",3,0,1,"Prepped meals"],["p_sheet","Sheet-pan lunches","",3,0,1,"Prepped meals"],
+  ["thighs","Chicken thighs, boneless","lb",5,1,1,"Protein"],["beef","Ground beef 80/20","lb",2,0.4,0.5,"Protein"],["sirloin","Top sirloin steak","lb",1.5,0,0.5,"Protein"],["salmon","Salmon fillets","",2,0,1,"Protein"],["eggs","Eggs","",18,5,1,"Protein"],["bacon","Bacon","pack",1,0,1,"Protein"],["cheddar","Cheddar","lb",1,0.2,0.25,"Protein"],["yogurt","Greek yogurt","oz",32,8,8,"Protein"],["milk","Whole milk","gal",2,0.4,0.25,"Protein"],
+  ["oats","Old-fashioned oats","g",1190,300,100,"Carbs"],["rice","White rice","lb",5,1.5,0.5,"Carbs"],["pasta","Pasta","box",1,0,1,"Carbs"],["bagels","Bagels","",6,4,1,"Carbs"],["bread","Bread","slices",20,4,2,"Carbs"],["potatoes","Potatoes","lb",5,2.5,1,"Carbs"],["tortilla","High-fiber tortillas","",8,2,1,"Carbs"],["granola","Granola","servings",8,2,1,"Carbs"],
+  ["banana","Bananas","",18,4,1,"Fruit and veg"],["avocado","Avocados","",3,0.5,0.5,"Fruit and veg"],["lemon","Lemons","",7,1,1,"Fruit and veg"],["veg","Frozen broccoli or mixed veg","bags",3,1,1,"Fruit and veg"],
+  ["pb","Peanut butter","g",794,150,50,"Pantry and supplements"],["marinara","Marinara","jar",1,0,1,"Pantry and supplements"],["honey","Honey","bottle",1,0,1,"Pantry and supplements"],["whey","Whey","scoops",30,6,1,"Pantry and supplements"],["casein","Casein","scoops",30,6,1,"Pantry and supplements"],["cherry","Tart cherry juice","bottles",12,3,1,"Pantry and supplements"]
 ];
+const FOODS = [
+ {n:"Banana",k:105,p:1,u:{banana:1}},
+ {n:"Whole milk, 1 cup",k:150,p:8,u:{milk:0.06}},
+ {n:"2 eggs",k:140,p:12,u:{eggs:2}},
+ {n:"Whey scoop in water",k:120,p:24,u:{whey:1}}
+];
+Object.keys(MEALS).reverse().forEach(id => { if (id!=="left") FOODS.unshift(Object.assign({m:id}, MEALS[id])); });
 
 /* ---------- helpers ---------- */
 const pad = n => String(n).padStart(2,"0");
@@ -389,7 +434,9 @@ async function enablePush() {
 /* The phone can't wake the app on a timer, so the next 7 days of reminders are handed to the server. */
 async function uploadSchedule(force) {
   if (!PM || !pushOn()) return;
-  const stamp = todayKey()+J(settings()); let last = ""; try { last = localStorage.getItem("promiseme.sched")||""; } catch(e) {}
+  const names = a => a.slice(0,6).map(it=>it[1]).join(", ")+(a.length>6?" and "+(a.length-6)+" more":"");
+  const low = stockStarted() ? shopping() : [], lowTxt = names(low), urg = stockStarted() ? urgent() : [];
+  const stamp = todayKey()+J(settings())+low.map(it=>it[0]).join(); let last = ""; try { last = localStorage.getItem("promiseme.sched")||""; } catch(e) {}
   if (!force && last===stamp) return;
   const items = [], now = Date.now(), s = settings(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, lunch = mins(s.lunch);
   for (let i=0;i<7;i++) {
@@ -398,17 +445,20 @@ async function uploadSchedule(force) {
     add(lunch+100, "Water check", "The first bottle still isn't logged. Drink up.", "nw1", {type:"water_lt",val:32});
     add(16*60+5, "Water check", "You should be 2 bottles in by now.", "nw2", {type:"water_lt",val:64});
     add(L-210, "Protein check", "You're behind on protein. Dinner plus the casein shake will close it.", "np", {type:"protein_lt",val:Math.round(s.protein*0.6)});
+    const dw = parse(k).getDay();
+    if (dw===6) add(10*60+30, "Grocery run before Sunday prep", low.length ? low.length+" items on your list: "+lowTxt+"." : "Check your stock in the app, then shop for the week.", "ngro");
+    else if (urg.length && i<2) add(18*60, "Running low: "+urg.length+(urg.length>1?" items":" item"), names(urg)+". Open the app for the list.", "nlow");
     add(L-100, "Last call for water", "Finish the 100 oz before lights out to keep the X.", "nw3", {type:"water_lt",val:s.water});
   }
   try { await pmCall({op:"schedule", items:items}); localStorage.setItem("promiseme.sched", stamp); } catch(e) {}
 }
 async function pull() {
   try {
-    const [dq, lq, ms] = await Promise.all([db.collection("days").limit(1000).get(), db.collection("lifts").limit(1000).get(), db.doc("meta/settings").get()]);
+    const [dq, lq, ms] = await Promise.all([db.collection("days").limit(1000).get(), db.collection("lifts").limit(1000).get(), db.collection("meta").limit(50).get()]);
     const remote = { days:{}, lifts:{}, meta:{} };
     dq.docs.forEach(s => remote.days[s.id] = clone(s.data()));
     lq.docs.forEach(s => remote.lifts[s.id] = clone(s.data()));
-    if (ms.exists) remote.meta.settings = clone(ms.data());
+    ms.docs.forEach(s2 => remote.meta[s2.id] = clone(s2.data()));
     for (const c of ["days","lifts","meta"]) for (const id in remote[c]) {
       const path = c+"/"+id;
       S[c][id] = dirty.has(path) ? merge((base[c]||{})[id]||{}, S[c][id]||{}, remote[c][id]) : remote[c][id];
@@ -474,6 +524,16 @@ function trainDone(k) {
   if (p.type==="run") return !!(d.run && (d.run.dist>0 || d.run.min>0));
   return POSTURE.every((_,i) => d.done && d.done["p"+i]);
 }
+/* ---------- food stock ---------- */
+const stockQ = id => { const q = ((S.meta.stock||{}).q||{})[id]; return q>0 ? q : 0; };
+const fmtQ = it => { const q = stockQ(it[0]); return (it[2]==="g" ? Math.round(q) : Math.round(q*100)/100)+(it[2]?" "+it[2]:""); };
+function editStock(fn) { const st = clone(S.meta.stock||{}); st.q = st.q||{}; fn(st.q); for (const k in st.q) st.q[k] = Math.max(0, Math.round(st.q[k]*100)/100); S.meta.stock = st; save("meta/stock"); }
+const useStock = (u, sign) => { if (u && Object.keys(u).length) editStock(q => { for (const k in u) q[k] = (q[k]||0) - sign*u[k]; }); };
+const shopping = () => STOCK.filter(it => it[6]!=="Prepped meals" && stockQ(it[0])<=it[4]);
+// daily staples trigger a nudge right away; prep ingredients wait for the Saturday shop
+const DAILY = ["eggs","milk","banana","oats","bread","yogurt","pb","whey","casein","tortilla","granola","cherry"];
+const urgent = () => shopping().filter(it => DAILY.includes(it[0]));
+const stockStarted = () => !!(S.meta.stock && S.meta.stock.q);
 /* Grace days (New Year's, events, travel): the sleep box is waived and the day can't break a streak. */
 const GRACE_DEFAULT = ["2027-01-01"];
 const isGrace = k => { const g = day(k).grace; return g===true || (g===undefined && GRACE_DEFAULT.includes(k)); };
@@ -545,6 +605,7 @@ function suggest(exId, sets, lo, hi, hist) {
   if (reps[0]<lo-1 && e.inc) { const nw = w-e.inc; return {w:nw,tone:"down",text:"First set fell well under "+lo+". Drop to "+fmtW(nw)+"."}; }
   return {w:w,tone:"hold",reps:reps,text:"Stay at "+fmtW(w)+". Beat "+reps.join(", ")+" reps."};
 }
+const BAR = {squat:1,rdl:1,bench:1};
 const e1rm = s => s.w>0 ? s.w*(1+s.r/30) : 0;
 
 /* ---------- views ---------- */
@@ -577,6 +638,10 @@ function viewToday() {
     + '<div class="wk" aria-label="This week">'+[0,1,2,3,4,5,6].map(i=>{ const k=addDays(monK,i), c=complete(k), bn=boxCount(k); return '<span>'+"MTWTFSS"[i]+'<i class="'+(c?"x":"")+(k===cur?" now":"")+'">'+(!c&&bn?'<b style="height:'+bn*20+'%"></b>':'')+'</i></span>'; }).join("")+'</div>'
     + (next?'<div class="nextup"><b>'+fmtT(next.t)+'</b><span>'+esc(next.txt.split(".")[0])+'</span></div>':'')
     + '</section>';
+  const ch = challenge(monK);
+  h += '<section class="card"><div class="row"><div class="grow"><div class="eyebrow">This week\'s challenge</div><h2>'+ch.n+'</h2></div><span class="'+(ch.done?"chip up":"val")+'">'+(ch.done?"Won +100":ch.v+" / "+ch.goal)+'</span></div>'+bar(ch.v,ch.goal,ch.done?"ok":"")+'</section>';
+  const shopN = stockStarted() ? (dt.getDay()===6||dt.getDay()===0 ? shopping() : urgent()) : [];
+  if (shopN.length) h += '<section class="card"><div class="row"><div class="grow"><h2>Grocery run needed</h2><div class="small mute">'+shopN.length+' low: '+esc(shopN.slice(0,4).map(it=>it[1]).join(", "))+(shopN.length>4?" and more":"")+'</div></div><button class="btn red" data-a="goShop">List</button></div></section>';
   if (PM && !pushOn()) h += '<section class="card"><h2>Turn on reminders</h2>'
     + (!("PushManager" in window) ? '<div class="small">'+(standalone()?"This phone's software is too old for app notifications. Update to iOS 16.4 or newer.":"First add this app to your Home Screen: tap Share, then Add to Home Screen. Open it from the new icon and this button will work.")+'</div>'
       : '<div class="small mute">Get a push for each step of your routine, plus a nudge when water or protein falls behind.</div><button class="btn red" data-a="push" id="pushBtn">Turn on notifications</button>')
@@ -607,6 +672,11 @@ function exCard(k, row, isToday) {
   let h = '<section class="card"><div class="row"><h2 class="grow">'+esc(e.n)+'</h2><span class="val">'+target+'</span></div>'
     + '<div><span class="chip '+(sg.tone==="up"?"up":sg.tone==="down"?"down":"sky")+'">'+(sg.tone==="up"?"Go up":sg.tone==="down"?"Back off":sg.tone==="new"?"New":"Hold")+'</span> <span class="small">'+esc(sg.text)+'</span></div>';
   if (hist.length) h += '<div class="small mute">Last time ('+MON[parse(hist[0].k).getMonth()]+" "+parse(hist[0].k).getDate()+'): '+hist[0].sets.map(s=>(s.w?fmtN(s.w)+" x ":"")+s.r).join(", ")+'</div>';
+  if (BAR[id] && sg.w>=45) {
+    const side = (sg.w-45)/2, pl = []; let rem = side; [45,35,25,10,5,2.5].forEach(x => { while (rem>=x-0.001) { pl.push(x); rem -= x; } });
+    const r5 = x => Math.max(45, Math.round(sg.w*x/5)*5);
+    h += '<div class="small mute">'+(pl.length?"Per side on a 45 lb bar: "+pl.join(" + ")+". ":"Just the bar. ")+(sg.w>=65?"Warm-up: bar x 10, "+r5(0.5)+" x 5, "+r5(0.75)+" x 3.":"")+'</div>';
+  }
   if (e.bw) h += '<div class="small mute">Weight: 0 is bodyweight. Use a minus for machine assist, like -40.</div>';
   h += '<div class="sets">';
   for (let i=0;i<Math.max(sets,logged.length);i++) {
@@ -663,6 +733,53 @@ function viewFood() {
   return h;
 }
 
+let kview = "meals";
+function mealRow(time, id) {
+  const m = MEALS[id], logged = (day(cur).food||[]).some(f=>f.m===id);
+  const pre = Object.keys(m.u||{}).find(x=>x.indexOf("p_")===0), left = pre ? stockQ(pre) : null;
+  const short = stockStarted() ? Object.keys(m.u||{}).filter(x=>stockQ(x)<m.u[x]).map(x=>(STOCK.find(it=>it[0]===x)||[0,x])[1]) : [];
+  return '<li style="align-items:flex-start"><span class="grow"><span class="tag mute small">'+time+'</span><br><b>'+esc(m.n)+'</b><br><span class="small mute">about '+fmtN(m.k)+' kcal · '+m.p+' g protein'+(left!=null&&stockStarted()?' · '+left+' prepped':'')+'</span>'
+    + (short.length?'<br><span class="small lowrow">Short on: '+esc(short.join(", "))+'</span>':'')
+    + (m.r?'<br><button class="btn ghost small" style="min-height:34px;padding:4px 12px;margin-top:6px" data-a="recipe" data-r="'+m.r+'">Recipe</button>':'')+'</span>'
+    + '<button class="btn '+(logged?"ghost":"red")+'" data-a="logMeal" data-m="'+id+'"'+(logged?" disabled":"")+'>'+(logged?"Logged":"Log")+'</button></li>';
+}
+function recipeCard(id, open) {
+  const r = RECIPES[id];
+  return '<details id="rc_'+id+'"'+(open?" open":"")+'><summary>'+esc(r.n)+'</summary><div class="small mute">'+esc(r.makes)+'</div><ol class="small">'+r.steps.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ol>'
+    + (r.by?'<div class="small">From your saves: <a href="https://www.instagram.com/'+r.by+'/" target="_blank" rel="noopener">@'+r.by+' on Instagram</a></div>':'')+'</details>';
+}
+let openRecipe = "";
+function viewKitchen() {
+  const s = settings(), dow = parse(cur).getDay(), mp = MEALPLAN[dow], W = mins(s.wake), T = dow===6 ? W+60 : mins(s.train), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, shop = shopping();
+  let h = '<div class="seg">'+[["meals","Meals"],["prep","Prep + recipes"],["stock","Stock"+(shop.length&&stockStarted()?" ("+shop.length+")":"")]].map(x=>'<button data-a="kview" data-v="'+x[0]+'" class="'+(kview===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>';
+  if (kview==="meals") {
+    h += '<section class="card"><h2>'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><ul class="log">'
+      + mealRow(fmtT(W+30)+" · Breakfast", mp[0]) + mealRow(fmtT(mins(s.lunch))+" · Lunch", mp[1]) + mealRow(fmtT(dow===6||dow===0?16*60:T-60)+" · Pre-workout", mp[2])
+      + mealRow(fmtT(T+105)+" · After training", "shake") + mealRow(fmtT(Math.max(T+180,19*60))+" · Dinner", mp[3]) + mealRow(fmtT(L-90)+" · Before bed", "casein")
+      + '</ul><div class="small mute">Logging a meal adds it to your calories and protein and takes the ingredients out of your stock.</div></section>';
+    h += '<section class="card"><div class="small">The full guide with the grocery list and both prep days: <a href="'+GUIDE+'" target="_blank" rel="noopener">Meal prep and shopping guide</a></div></section>';
+  } else if (kview==="prep") {
+    const d = day(cur);
+    ["sun","wed"].forEach(pk => { const P = PREP[pk], done = d.done&&d.done["prep_"+pk];
+      h += '<section class="card"><h2>'+P.n+'</h2><div class="small mute">Makes '+P.makes+'.</div><ol class="tl">'+P.steps.map((x,i)=>{ const on=d.done&&d.done[pk+i]; return '<li class="'+(on?"done":"")+'" style="grid-template-columns:1fr 32px"><span class="txt">'+x+'</span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="'+pk+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
+        + '<button class="btn '+(done?"ghost":"red")+'" data-a="prepDone" data-p="'+pk+'"'+(done?" disabled":"")+'>'+(done?"Prep counted for this day":"Prep done: update my stock")+'</button></section>'; });
+    h += '<section class="card"><h2>Recipes</h2>'+Object.keys(RECIPES).map(id=>recipeCard(id, openRecipe===id)).join("")+'<div class="small">Everything in one place: <a href="'+GUIDE+'" target="_blank" rel="noopener">Meal prep and shopping guide</a></div></section>';
+  } else {
+    if (!stockStarted()) h += '<section class="card"><h2>Start your stock</h2><div class="small mute">After your first grocery run, tap the button. From then on, logging meals and prep days keeps the counts current, and the shopping list builds itself.</div><button class="btn red" data-a="shopAll">I did the full weekly shop</button></section>';
+    else {
+      h += '<section class="card"><div class="row"><h2 class="grow">Shopping list</h2><span class="val">'+shop.length+' items</span></div>'
+        + (shop.length ? '<ul class="log">'+shop.map(it=>'<li><span class="grow"><b>'+esc(it[1])+'</b><br><span class="small mute">'+(stockQ(it[0])>0?fmtQ(it)+" left":"Out")+' · buy '+it[3]+(it[2]?" "+it[2]:"")+' · <a href="https://www.walmart.com/search?q='+encodeURIComponent(it[1])+'" target="_blank" rel="noopener">find</a></span></span><button class="btn ghost" data-a="bought" data-id="'+it[0]+'">Got it</button></li>').join("")+'</ul>' : '<div class="small mute">Nothing is low. You are stocked for the plan.</div>')
+        + '<div class="row"><button class="btn ghost grow" data-a="copyShop"'+(shop.length?"":" disabled")+'>Copy list</button><button class="btn solid grow" data-a="shopAll">Did the full weekly shop</button></div><div class="small mute" id="shopMsg">Shop Saturday or Sunday morning, before Sunday prep.</div></section>';
+    }
+    let g = "";
+    STOCK.forEach(it => { if (it[6]!==g) { if (g) h += '</ul></section>'; g = it[6]; h += '<section class="card"><h2>'+g+'</h2><ul class="log">'; }
+      const low = stockStarted() && stockQ(it[0])<=it[4];
+      h += '<li><span class="grow'+(low?" lowrow":"")+'">'+esc(it[1])+(low?' <span class="chip down">'+(stockQ(it[0])>0?"Low":"Out")+'</span>':'')+'</span><span class="qty"><button data-a="stock" data-id="'+it[0]+'" data-d="-1" aria-label="Less">&minus;</button><span>'+fmtQ(it)+'</span><button data-a="stock" data-id="'+it[0]+'" data-d="1" aria-label="More">+</button></span></li>'; });
+    h += '</ul></section>';
+  }
+  return h;
+}
+
 function weightChart(pts) {
   const W=320,H=130,l=34,r=8,t=10,b=22, ws=pts.map(p=>p.w), lo=Math.floor(Math.min.apply(null,ws)-1), hi=Math.ceil(Math.max.apply(null,ws)+1);
   const x0=parse(pts[0].k), span=Math.max(1,daysBetween(x0,parse(pts[pts.length-1].k)));
@@ -684,12 +801,22 @@ function viewProgress() {
   let h = '<section class="card"><h2>Bodyweight</h2>';
   if (wts.length) {
     h += '<div class="row"><div class="grow"><div class="eyebrow">7-day average</div><div class="num">'+(a1!=null?fmtN(a1)+" lb":"No weigh-ins this week")+'</div></div><div class="grow"><div class="eyebrow">Change vs last week</div><div class="num">'+(delta!=null?(delta>=0?"+":"")+fmtN(delta)+" lb":"Needs 2 weeks")+'</div></div></div>';
-    if (delta!=null) h += '<div class="small"><span class="chip '+(delta>=0.25&&delta<=1?"up":"down")+'">'+(delta<0.25?"Eat more":delta>1?"Slow down":"On pace")+'</span> '+(delta<0.25?"Under the +0.5 lb a week target. Add about 200 kcal a day.":delta>1?"Faster than +0.5 lb a week. Hold calories steady.":"Right around +0.5 lb a week.")+'</div>';
+    if (delta!=null) h += '<div class="small"><span class="chip '+(delta>=0.25&&delta<=1?"up":"down")+'">'+(delta<0.25?"Eat more":delta>1?"Slow down":"On pace")+'</span> '+(delta<0.25?"Under the +0.5 lb a week target. ":delta>1?"Faster than +0.5 lb a week. Hold calories steady.":"Right around +0.5 lb a week.")+'</div>';
+    if (delta!=null && delta<0.25) h += '<button class="btn red" data-a="bumpKcal">Raise my calorie target to '+fmtN(s.kcal+200)+'</button>';
     h += wts.length>1 ? weightChart(wts.slice(-60)) : '<div class="small mute">One weigh-in so far. The trend line shows up after the second.</div>';
     h += '<div class="small mute">Dots are weigh-ins. The red line is the 7-day average.</div>';
   } else h += '<div class="small mute">Weigh in each morning on the Today tab. The trend and weekly change show here.</div>';
   h += '</section>';
 
+  const last7 = [0,1,2,3,4,5,6].map(i=>addDays(t,-i)), logged = last7.filter(k=>(day(k).food||[]).length), avg = f => logged.length ? Math.round(logged.reduce((a,k)=>a+f(k),0)/logged.length) : 0;
+  const sets7 = last7.reduce((a,k)=>{ const L=S.lifts[k]; if (L&&L.ex) for (const id in L.ex) a += L.ex[id].filter(x=>x&&x.r>0).length; return a; },0), mi7 = last7.reduce((a,k)=>a+((day(k).run||{}).dist||0),0);
+  const cell = (v,l) => '<div class="grow"><div class="num">'+v+'</div><div class="small mute">'+l+'</div></div>';
+  h += '<section class="card"><h2>Last 7 days</h2><div class="row">'+cell(last7.filter(complete).length+" / 7","X days")+cell(fmtN(avg(k=>totals(k).k)),"avg kcal")+cell(avg(k=>totals(k).p)+" g","avg protein")+'</div><div class="row">'+cell(Math.round(last7.reduce((a,k)=>a+(day(k).water||0),0)/7)+" oz","avg water")+cell(sets7,"sets lifted")+cell(fmtN(mi7),"miles run")+'</div>'
+    + '<div class="small mute">'+(logged.length?"Averages use the "+logged.length+" days you logged food.":"Log food to see your averages.")+'</div></section>';
+  const bl = ((S.meta.body||{}).log||[]).slice().sort((a,b)=>a.date<b.date?-1:1), b0 = bl[0], b1 = bl[bl.length-1], dlt = f => b0&&b1&&b0!==b1&&b0[f]&&b1[f] ? " ("+(b1[f]-b0[f]>=0?"+":"")+fmtN(b1[f]-b0[f])+")" : "";
+  h += '<section class="card"><h2>Tape measure</h2><div class="small mute">Measure every 2 weeks, same time of day. Chest and arms going up with a steady waist is the goal.</div><div class="row">'
+    + [["mChest","Chest","chest"],["mArm","Arm","arm"],["mWaist","Waist","waist"]].map(x=>'<label class="f">'+x[1]+' (in)'+dlt(x[2])+'<input type="number" inputmode="decimal" step="0.1" id="'+x[0]+'" placeholder="'+(b1&&b1[x[2]]?b1[x[2]]:"")+'"></label>').join("")
+    + '</div><div class="row"><span class="small mute grow">'+(b1?"Last measured "+MON[parse(b1.date).getMonth()]+" "+parse(b1.date).getDate()+".":"No measurements yet.")+'</span><button class="btn solid" data-a="measure">Save</button></div></section>';
   const first = new Date(dt.getFullYear(),dt.getMonth(),1), nd = new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate(), raceK = key(RACE);
   let cells = ""; for (let i=0;i<(first.getDay()+6)%7;i++) cells += "<span></span>";
   let xs=0; for (let i=1;i<=nd;i++) { const k=key(new Date(dt.getFullYear(),dt.getMonth(),i)), c=complete(k), n=boxCount(k); if (c) xs++; cells += '<button data-a="pick" data-k="'+k+'" class="'+(c?"x1 ":"")+(k===t?"today ":"")+(k===raceK?"race":"")+'" aria-label="'+MON[dt.getMonth()]+" "+i+(c?", complete":"")+(isGrace(k)?", grace day":"")+'">'+i+(!c&&isGrace(k)?"<small>grace</small>":!c&&n&&k<=t?"<small>"+n+"/5</small>":"")+'</button>'; }
@@ -722,7 +849,7 @@ function render() {
   header(); akN = 0;
   const v = $("view"), top = v.scrollTop;
   v.classList.toggle("enter", entering);
-  v.innerHTML = tab==="train" ? viewTrain() : tab==="food" ? viewFood() : tab==="progress" ? viewProgress() : viewToday();
+  v.innerHTML = tab==="train" ? viewTrain() : tab==="food" ? viewFood() : tab==="kitchen" ? viewKitchen() : tab==="progress" ? viewProgress() : viewToday();
   v.scrollTop = top; justCompleted = false;
   const nowAk = {};
   v.querySelectorAll("[data-ak]").forEach(el => {     // bars and bottles glide from their old size
@@ -769,6 +896,19 @@ function act(fn) {
   actMsg = "";
 }
 
+/* ---------- weekly challenges: a fresh target every Monday, 100 bonus points ---------- */
+const weekDays = monK => [0,1,2,3,4,5,6].map(i=>addDays(monK,i));
+const CHALL = [
+  {n:"5 X days this week",goal:5,f:ds=>ds.filter(complete).length},
+  {n:"21 bottles this week",goal:21,f:ds=>Math.floor(ds.reduce((a,k)=>a+(day(k).water||0),0)/32)},
+  {n:"Hit protein every day",goal:7,f:ds=>ds.filter(k=>boxes(k).protein).length},
+  {n:"Every session done",goal:7,f:ds=>ds.filter(trainDone).length}
+];
+function challenge(monK) {
+  const w = Math.max(0, Math.round(daysBetween(PLAN_START,parse(monK))/7)), c = CHALL[((w%4)+4)%4], v = Math.min(c.goal, c.f(weekDays(monK)));
+  return {n:c.n, goal:c.goal, v:v, done:v>=c.goal};
+}
+const mondayOf = k => addDays(k, -((parse(k).getDay()+6)%7));
 /* ---------- points, levels, badges ---------- */
 const LEVELS = [[0,"Rookie"],[300,"Starter"],[1000,"Regular"],[2500,"Varsity"],[5000,"Captain"],[8000,"All-Conference"],[12000,"Legend"],[16000,"Race Ready"]];
 const allKeys = () => [...new Set(Object.keys(S.days).concat(Object.keys(S.lifts)))].sort();
@@ -780,6 +920,8 @@ function points() {
     if (d.run && (d.run.dist>0||d.run.min>0)) p += 20;
     if (L && L.ex) for (const id in L.ex) p += L.ex[id].filter(x=>x&&x.r>0).length*2;
   }
+  const ks = allKeys();
+  if (ks.length) for (let m = mondayOf(ks[0]), g = 0; m<=todayKey() && g<300; m = addDays(m,7), g++) if (challenge(m).done) p += 100;
   return p;
 }
 function level(p) {
@@ -796,6 +938,7 @@ function badges() {
   const up = Object.keys(EX).some(id => { const h = history(id,"9999"); return h.length>1 && topW(h[0])>topW(h[h.length-1]); });
   const wDays = ks.filter(k=>boxes(k).water).length, pDays = ks.filter(k=>boxes(k).protein).length, rr = day(key(RACE)).run;
   return [
+    {id:"d1",n:"Day one",d:"Log your first thing",on:ks.length>=1},
     {id:"x1",n:"First X",d:"All 5 boxes in a day",on:xs.length>=1},
     {id:"s3",n:"3 in a row",d:"3-day streak",on:best>=3},
     {id:"s7",n:"Full week",d:"7-day streak",on:best>=7},
@@ -807,12 +950,14 @@ function badges() {
     {id:"r5",n:"5 miler",d:"5 miles in one run",on:maxRun>=5},
     {id:"h7",n:"Hydrated",d:"100 oz on 7 days",on:wDays>=7},
     {id:"p7",n:"Protein week",d:"Protein hit on 7 days",on:pDays>=7},
+    {id:"ch",n:"Challenger",d:"Win a weekly challenge",on:ks.length>0&&(()=>{ for (let m=mondayOf(ks[0]),g=0;m<=todayKey()&&g<300;m=addDays(m,7),g++) if (challenge(m).done) return true; return false; })()},
+    {id:"prep",n:"Prep boss",d:"Finish a prep day",on:ks.some(k=>{ const d=day(k).done||{}; return d.prep_sun||d.prep_wed; })},
     {id:"race",n:"Tar Heel 10",d:"Finish the race",on:!!(rr&&rr.dist>=9.5)}
   ];
 }
 /* One flat list for other tools to import: every entry has a date and an id that never changes. */
 function exportData() {
-  const out = {app:"promise-me", version:1, exported:new Date().toISOString(), settings:settings(), entries:[]}, E = out.entries;
+  const out = {app:"promise-me", version:1, exported:new Date().toISOString(), settings:settings(), stock:STOCK.map(it=>({id:it[0],name:it[1],unit:it[2],qty:stockQ(it[0]),low_at:it[4]})), measurements:((S.meta.body||{}).log||[]), entries:[]}, E = out.entries;
   for (const k of allKeys()) {
     const d = day(k), L = S.lifts[k], b = boxes(k);
     if (d.weight>0) E.push({id:k+":weight",date:k,type:"weight",lb:d.weight});
@@ -829,7 +974,7 @@ const val = id => { const el=$(id); return el ? (el.value!==""?el.value:el.place
 /* ---------- actions ---------- */
 const A = {
   noop(){},
-  goFood(){ go("food"); }, goTrain(){ go("train"); },
+  goFood(){ go("food"); }, goTrain(){ go("train"); }, goShop(){ kview = "stock"; go("kitchen"); },
   pick(b){ cur = b.dataset.k; go("today"); },
   sleep(){ if (isGrace(cur)) { toast("Grace day. Sleep is already waived."); return; } act(()=>editDay(cur,d=>d.sleep=!d.sleep)); },
   grace(){ const on = !isGrace(cur); actMsg = "Grace day set"; act(()=>editDay(cur,d=>{ d.grace = on; })); if (!on) toast("Grace day removed"); },
@@ -854,14 +999,22 @@ const A = {
   manual(){ act(()=>editDay(cur,d=>d.trainManual=!d.trainManual)); },
   feel(b){ act(()=>editDay(cur,d=>{ d.run=Object.assign({},d.run,{feel:b.dataset.v}); const a=num($("runDist").value), m=num($("runMin").value); if (a>0) d.run.dist=a; if (m>0) d.run.min=m; })); },
   run(){ const a=num($("runDist").value), m=num($("runMin").value); if (!(a>0)&&!(m>0)) { $("runDist").focus(); return; } act(()=>editDay(cur,d=>{ d.run=Object.assign({},d.run); if (a>0) d.run.dist=a; else delete d.run.dist; if (m>0) d.run.min=m; else delete d.run.min; })); },
-  quick(b){ const x=FOODS.concat(settings().foods||[])[+b.dataset.i]; if (x) addFood(x.n,x.k,x.p); },
+  quick(b){ const x=FOODS.concat(settings().foods||[])[+b.dataset.i]; if (x) addFood(x.n,x.k,x.p,x.u,x.m); },
+  kview(b){ kview = b.dataset.v; entering = true; render(); },
+  logMeal(b){ const m = MEALS[b.dataset.m]; if (m) addFood(m.n,m.k,m.p,m.u,b.dataset.m); },
+  recipe(b){ openRecipe = b.dataset.r; kview = "prep"; render(); const el = $("rc_"+openRecipe); if (el) el.scrollIntoView({block:"center"}); },
+  stock(b){ const it = STOCK.find(x=>x[0]===b.dataset.id); editStock(q => { q[it[0]] = (q[it[0]]||0) + (+b.dataset.d)*it[5]; }); render(); uploadSchedule(); },
+  bought(b){ const it = STOCK.find(x=>x[0]===b.dataset.id); editStock(q => { q[it[0]] = Math.max(q[it[0]]||0, 0) + it[3]; }); toast("Restocked: "+it[1]); render(); uploadSchedule(); },
+  shopAll(){ editStock(q => { STOCK.forEach(it => { if (it[6]!=="Prepped meals") q[it[0]] = Math.max(q[it[0]]||0, it[3]); else q[it[0]] = q[it[0]]||0; }); }); toast("Stocked up. Shopping list cleared."); confetti(30); render(); uploadSchedule(); },
+  async copyShop(){ const txt = shopping().map(it=>"- "+it[1]+": "+it[3]+(it[2]?" "+it[2]:"")).join("\n"); try { await navigator.clipboard.writeText(txt); $("shopMsg").textContent = "Copied. Paste it into Notes or a text."; } catch(e) { $("shopMsg").textContent = "Copying was blocked here."; } },
+  prepDone(b){ const P = PREP[b.dataset.p]; editStock(q => { for (const k in P.use) q[k] = (q[k]||0) - P.use[k]; for (const k in P.add) q[k] = (q[k]||0) + P.add[k]; }); actMsg = "Prep done"; act(()=>editDay(cur,d=>{ d.done = d.done||{}; d.done["prep_"+b.dataset.p] = true; })); confetti(50); uploadSchedule(); },
   addFood(){
     const n=$("fn").value.trim(), k=num($("fk").value)||0, p=num($("fp").value)||0;
     if (!n || (!k&&!p)) { (n?$("fk"):$("fn")).focus(); return; }
     if ($("fsave").checked) { const s=clone(S.meta.settings||{}); s.foods=(s.foods||[]).concat({n:n,k:Math.round(k),p:Math.round(p)}); S.meta.settings=s; save("meta/settings"); }
     addFood(n,k,p);
   },
-  delFood(b){ act(()=>editDay(cur,d=>{ d.food=(d.food||[]).filter(x=>x.id!==b.dataset.id); })); },
+  delFood(b){ const f = (day(cur).food||[]).find(x=>x.id===b.dataset.id); if (f && f.u) useStock(f.u,-1); act(()=>editDay(cur,d=>{ d.food=(d.food||[]).filter(x=>x.id!==b.dataset.id); })); },
   delSaved(b){ const s=clone(S.meta.settings||{}); (s.foods||[]).splice(+b.dataset.i,1); S.meta.settings=s; save("meta/settings"); render(); },
   async estimate(){
     const q=$("est").value.trim(), msg=$("estMsg"), btn=$("estBtn"); if (!q) { $("est").focus(); return; }
@@ -881,6 +1034,9 @@ const A = {
     t("sWake","wake"); t("sLunch","lunch"); t("sTrain","train"); t("sLights","lights"); n("sKcal","kcal"); n("sProt","protein"); n("sWater","water");
     S.meta.settings=s; save("meta/settings"); render(); $("setMsg").textContent="Saved. The routine on Today uses the new times."; uploadSchedule();
   },
+  bumpKcal(){ const st=clone(S.meta.settings||{}); st.kcal = settings().kcal+200; S.meta.settings=st; save("meta/settings"); toast("Calorie target is now "+fmtN(st.kcal)); render(); },
+  measure(){ const c=num($("mChest").value), a=num($("mArm").value), w=num($("mWaist").value); if (!(c>0||a>0||w>0)) { $("mChest").focus(); return; }
+    const b=clone(S.meta.body||{}); b.log=(b.log||[]).filter(x=>x.date!==todayKey()); const e={id:"body:"+todayKey(),date:todayKey()}; if (c>0) e.chest=c; if (a>0) e.arm=a; if (w>0) e.waist=w; b.log.push(e); S.meta.body=b; save("meta/body"); toast("Measurements saved"); render(); },
   async push(){
     const m = $("pushMsg"), b = $("pushBtn"); if (b) b.disabled = true; if (m) m.textContent = "Setting up...";
     try { await enablePush(); render(); toast("Notifications on. Test sent."); confetti(40); }
@@ -892,7 +1048,12 @@ const A = {
     localStorage.setItem("promiseme.code", v); localStorage.removeItem("promiseme.push"); localStorage.removeItem("promiseme.sched"); S = {days:{},lifts:{},meta:{}}; dirty = new Set(); base = clone(S); persist(); synced = false; render(); pull().then(()=>toast("Linked. Turn notifications on again for this phone.")); },
   async copy(){ try { await navigator.clipboard.writeText(JSON.stringify(exportData(),null,1)); $("setMsg").textContent="Copied. Paste it somewhere safe."; } catch(e) { $("setMsg").textContent="Copying was blocked here. Your data is still saved."; } }
 };
-function addFood(n,k,p) { actMsg = "Added "+String(n).split(":")[0].slice(0,28); act(()=>editDay(cur,d=>{ d.food=(d.food||[]).concat({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:String(n).slice(0,80),k:Math.round(k),p:Math.round(p)}); })); }
+function addFood(n,k,p,u,m) {
+  if (u && stockStarted()) useStock(u,1);
+  actMsg = "Added "+String(n).split(":")[0].slice(0,28);
+  act(()=>editDay(cur,d=>{ const f = {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:String(n).slice(0,80),k:Math.round(k),p:Math.round(p)}; if (m) f.m = m; if (u && stockStarted()) f.u = u; d.food=(d.food||[]).concat(f); }));
+  uploadSchedule();
+}
 
 $("view").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b); });
 $("view").addEventListener("change", e => { if (e.target.dataset.c==="swap") act(()=>editDay(cur,d=>{ if (e.target.value) d.wo=e.target.value; else delete d.wo; })); });
@@ -924,7 +1085,7 @@ $("timerSkip").addEventListener("click", stopTimer);
 /* ---------- start ---------- */
 function start(d) {
   const hsh = (location.hash||"").slice(1);
-  tab = ["today","train","food","progress"].includes(d&&d.tab) ? d.tab : ["today","train","food","progress"].includes(hsh) ? hsh : "today";
+  tab = ["today","train","food","kitchen","progress"].includes(d&&d.tab) ? d.tab : ["today","train","food","kitchen","progress"].includes(hsh) ? hsh : "today";
   if (d && d.cur && /^\d{4}-\d\d-\d\d$/.test(d.cur)) cur = d.cur;
   render(); initSync();
   if (PM && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});

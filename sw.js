@@ -1,5 +1,5 @@
 // Promise Me service worker: shows pushes and keeps the app opening offline.
-const CACHE = "promise-me-v1";
+const CACHE = "promise-me-v2";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "icon-192.png"])).catch(() => {})); });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
