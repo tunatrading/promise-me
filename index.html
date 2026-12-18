@@ -204,6 +204,47 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
 .lowrow{color:var(--marker)}
 a{color:var(--sky-ink)}
 .seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.coach{display:flex;gap:10px;align-items:flex-end}
+.rocco{width:96px;height:auto;flex:none;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.rocco .blink{animation:blink 4.6s infinite;transform-origin:60px 57px}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bubble{flex:1;min-width:0;background:#fff;color:#2a1a1d;border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:15px;line-height:1.35;animation:rise .4s .1s both}
+.bubble b{display:block;font:800 20px/1.15 var(--display);margin-bottom:3px}
+.bubble .who{font:700 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#d40f2c;margin-bottom:5px;display:block}
+.hero .btn.cta{background:#fff;border-color:#fff;color:#d40f2c;font-weight:800;flex:1}
+.hero .btn.alt{background:none;border-color:#ffffff88;color:#fff}
+.attn{display:flex;gap:6px;flex-wrap:wrap}
+.attn button{border:0;background:#ffffff24;color:#fff;border-radius:999px;padding:8px 11px;font:600 13px/1 var(--body)}
+.cell.sm{width:60px;height:60px;border-radius:12px;box-shadow:0 4px 0 #0000002a}
+.cell.sm .d{font-size:22px;top:6px;left:8px}
+.cell.sm .w{display:none}
+.cell.sm .pips{left:7px;right:7px;bottom:7px;gap:2px}
+.cell.sm .pips i{height:5px}
+.mini{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:18px;padding:8px 12px 8px 8px;box-shadow:var(--shadow);border:0;text-align:left;width:100%;font-size:14px;line-height:1.3;color:var(--ink)}
+.mini .rocco{width:46px;animation:none}
+.mini b{font-family:var(--display)}
+.fold{display:block}
+.fold>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:0}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary>*:first-child{flex:1;min-width:0}
+.fold>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);transition:transform .2s;flex:none;margin:0 4px 4px 2px}
+.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.fbody{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.exrow{display:flex;align-items:center;gap:12px;background:var(--card);border:0;border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);text-align:left;width:100%;color:var(--ink)}
+.exrow b{font:700 16px/1.2 var(--display);display:block}
+.exrow .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:#fff}
+.exrow.done .dot{background:var(--good);border-color:var(--good)}
+.nextw{background:color-mix(in srgb,var(--marker) 8%,var(--card));border-radius:14px;padding:10px 12px}
+.nextw b{font:800 26px/1.1 var(--display);display:block;margin-top:3px}
+.bodymap{display:flex;gap:8px;justify-content:center}
+.bodymap svg{width:44%;max-width:160px;height:auto}
+.bodymap text{font:700 9px var(--body);fill:var(--mute);letter-spacing:.08em}
+.legend{display:flex;gap:6px 10px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.rank{display:grid;grid-template-columns:12px 1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rank .sw{width:12px;height:12px;border-radius:4px}
+.rank .d{grid-column:2/4;font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -608,6 +649,131 @@ function suggest(exId, sets, lo, hi, hist) {
 const BAR = {squat:1,rdl:1,bench:1};
 const e1rm = s => s.w>0 ? s.w*(1+s.r/30) : 0;
 
+/* ---------- Rocco the raccoon: one clear "do this now" ---------- */
+function rocco(mood) {
+  const eyes = mood==="happy" ? '<path d="M35 59q7-8 14 0M71 59q7-8 14 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'
+    : '<g class="blink"><circle cx="42" cy="57" r="8" fill="#fff"/><circle cx="78" cy="57" r="8" fill="#fff"/><circle cx="43" cy="58" r="4.8" fill="#17161a"/><circle cx="77" cy="58" r="4.8" fill="#17161a"/><circle cx="44.8" cy="56" r="1.7" fill="#fff"/><circle cx="78.8" cy="56" r="1.7" fill="#fff"/></g>'
+      + (mood==="worried" ? '<path d="M31 46l13-6M89 46l-13-6" stroke="#17161a" stroke-width="3" stroke-linecap="round"/>' : '');
+  const mouth = mood==="happy" ? '<path d="M52 80q8 11 16 0z" fill="#8a2334"/>' : mood==="worried" ? '<path d="M54 86q6-5 12 0" fill="none" stroke="#17161a" stroke-width="2.4" stroke-linecap="round"/>' : '<path d="M53 81q7 6 14 0" fill="none" stroke="#17161a" stroke-width="2.4" stroke-linecap="round"/>';
+  return '<svg class="rocco" viewBox="0 0 120 108" role="img" aria-label="Rocco the raccoon">'
+    + '<path d="M12 42L17 7l28 17z" fill="#6f727b"/><path d="M108 42L103 7 75 24z" fill="#6f727b"/><path d="M20 30l2-14 13 8z" fill="#f4c6cd"/><path d="M100 30l-2-14-13 8z" fill="#f4c6cd"/>'
+    + '<path d="M60 15c30 0 51 18 51 44 0 8-7 13-11 20-8 15-22 25-40 25S28 94 20 79c-4-7-11-12-11-20 0-26 21-44 51-44z" fill="#a3a7b0"/>'
+    + '<path d="M16 54q20-20 44-10 24-10 44 10l-8 8H24z" fill="#eef0f3"/>'
+    + '<path d="M17 63c2-12 14-18 28-16 8 1 13 6 15 10 2-4 7-9 15-10 14-2 26 4 28 16-6 10-18 12-28 10-8-2-13-6-15-10-2 4-7 8-15 10-10 2-22 0-28-10z" fill="#2b2a30"/>'
+    + '<path d="M54 16h12l-2 26h-8z" fill="#6f727b"/>'
+    + '<ellipse cx="60" cy="81" rx="19" ry="15" fill="#fff"/><ellipse cx="60" cy="72" rx="6.5" ry="4.8" fill="#17161a"/><circle cx="27" cy="78" r="5.5" fill="#f4a9b4" opacity=".75"/><circle cx="93" cy="78" r="5.5" fill="#f4a9b4" opacity=".75"/>'
+    + eyes + mouth + '</svg>';
+}
+const nowMin = () => { let n = new Date().getHours()*60+new Date().getMinutes(); if (n<180) n += 1440; return n; };
+function coach() {
+  const t = todayKey(), d = day(cur), tg = targets(cur), f = totals(cur), bx = boxes(cur), n = boxCount(cur), p = plan(cur), s = settings(), dt = parse(cur);
+  const dayName = DOW[dt.getDay()]+" "+MON[dt.getMonth()]+" "+dt.getDate();
+  if (cur<t) return {mood:n===5?"happy":"ok", head:n===5?"X earned":n+" of 5 boxes", msg:"You are looking at "+dayName+". "+(n===5?"That one is in the books.":"You can still fill in anything you forgot to log."), btn:["Back to today","goNow"], attn:[]};
+  if (cur>t) return {mood:"ok", head:p.title, msg:dayName+" is still ahead. "+(isGrace(cur)?"It is set as a grace day.":"Got an event that night? Set a grace day below."), btn:["Back to today","goNow"], attn:[]};
+  const now = nowMin(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, T = dt.getDay()===6 ? W+60 : mins(s.train);
+  const w = d.water||0, wNeed = now>=20*60 ? 96 : now>=16*60 ? 64 : now>=12*60 ? 32 : 0;
+  const pLeft = Math.max(0,tg.protein-f.p), kLeft = Math.max(0,Math.round(tg.kcal*0.95)-f.k), frac = Math.max(0,Math.min(1,(now-W)/(L-W)));
+  const st = streak(), y = addDays(t,-1), missedY = parse(y)>=PLAN_START && !complete(y) && !isGrace(y);
+  const attn = [], water = ["+ 32 oz bottle","coachWater",""];
+  let c;
+  const due = routine(cur).filter(r => !(d.done&&d.done[r.id]) && r.t<=now+10 && r.t>=now-90 && !(r.tag==="Training" && r.t===T && bx.train) && !(r.tag==="Water" && bx.water)).pop();
+  if (n===5) c = {mood:"happy", head:"X earned!", msg:"All five boxes are done. Go mark the wall calendar. See you in the morning.", btn:["See my progress","goProgress"]};
+  else if (!d.weight && now<W+300) c = {head:"Step on the scale", msg:"Weigh in first, before food or water. It takes ten seconds.", btn:["Weigh in","focusWt"]};
+  else if (due) {
+    const parts = due.txt.split(". "), id = ' data-id="'+due.id+'"';
+    c = {head:parts[0], msg:"Due "+fmtT(due.t)+"."+(parts.length>1?" "+parts.slice(1).join(". "):"")};
+    if (due.tag==="Training" && due.t===T) c.btn = ["Open workout","goTrain"];
+    else if (due.tag==="Food") { c.btn = ["Log it","coachFood",id]; c.alt = ["Done","step",id]; }
+    else if (due.tag==="Water") { c.btn = ["+ 32 oz bottle","coachWater",id]; c.alt = ["Done","step",id]; }
+    else c.btn = ["Done","step",id];
+  }
+  else if (w<wNeed) c = {head:"Drink up", msg:"You are "+(wNeed-w)+" oz behind on water. Finish a bottle now.", btn:water, isWater:1};
+  else if (!bx.train && now>=T-20) c = {head:p.title, msg:(p.run?p.run+". ":"")+(p.type==="lift"?"Your target weights are ready.":p.type==="rest"?"Ten minutes of posture work ticks the box.":"Lace up."), btn:["Open workout","goTrain"]};
+  else if (now>L-240 && (pLeft>0||kLeft>0)) c = {head:"Close out your food", msg:"Still "+(pLeft?pLeft+" g protein":"")+(pLeft&&kLeft?" and ":"")+(kLeft?fmtN(kLeft)+" kcal":"")+" to go."+(kLeft>900?" The mass shake covers most of it.":" Casein shake and PB toast will do it."), btn:["Open food","goFood"], isFood:1};
+  else if (!bx.sleep && now<W+600) c = {head:"Did you sleep on time?", msg:"If lights were out on time last night with 8 hours in bed, tick the sleep box.", btn:["Yes, tick sleep","sleep"]};
+  else { const nx = routine(cur).find(r => r.t>now+10 && !(d.done&&d.done[r.id]));
+    c = {head:"You are on track", msg:(missedY?"Yesterday was missed. Never miss twice. ":"")+(nx?"Next up at "+fmtT(nx.t)+": "+nx.txt.split(". ")[0]+".":"Nothing left on the list. Check your five boxes."), btn:["See today's plan","showRoutine"]}; }
+  if (now>L-180 && n<5 && st>0) c.msg += " Your "+st+"-day streak is on the line.";
+  if (w<wNeed && !c.isWater) attn.push(["Water: "+(wNeed-w)+" oz behind","coachWater",""]);
+  if (!c.isFood && pLeft>0 && f.p<tg.protein*frac-30) attn.push(["Protein: "+pLeft+" g to go","goFood",""]);
+  const shopN = stockStarted() ? (dt.getDay()===6||dt.getDay()===0 ? shopping() : urgent()) : [];
+  if (shopN.length) attn.push(["Groceries: "+shopN.length+" low","goShop",""]);
+  const weak = bodyRanks().filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc);
+  if (weak.length>1) attn.push(["Weakest: "+weak[0].n,"goProgress",""]);
+  c.attn = attn.slice(0,3);
+  c.mood = c.mood || (now>L-180 && n<5 ? "worried" : "ok");
+  return c;
+}
+const cbtn = (b,cls) => '<button class="btn '+cls+'" data-a="'+b[1]+'"'+(b[2]||"")+'>'+esc(b[0])+'</button>';
+function miniCoach() { const c = coach(); return '<button class="mini" data-a="goNow">'+rocco(c.mood)+'<span class="grow"><b>'+esc(c.head)+'</b><br><span class="mute">'+esc(c.msg.length>84?c.msg.slice(0,82).replace(/\s+\S*$/,"")+"...":c.msg)+'</span></span></button>'; }
+
+/* ---------- sections that fold away; open or closed is remembered on this device ---------- */
+let UI = {}; try { UI = JSON.parse(localStorage.getItem("promiseme.ui")||"{}")||{}; } catch(e) {}
+function foldAll(v) {
+  v.querySelectorAll("section[data-fold]").forEach(sec => {
+    const id = sec.dataset.fold, d = document.createElement("details"), sm = document.createElement("summary"), body = document.createElement("div");
+    d.className = "card fold"; d.dataset.sec = id; body.className = "fbody";
+    sm.append(sec.firstElementChild); while (sec.firstChild) body.append(sec.firstChild);
+    d.append(sm, body); d.open = UI[id]!==undefined ? !!UI[id] : sec.hasAttribute("data-open");
+    sec.replaceWith(d);
+  });
+}
+function openFold(id) { const d = document.querySelector('details[data-sec="'+id+'"]'); if (d) d.open = true; return d; }
+
+/* ---------- body map: each muscle group ranked against strength standards ----------
+   One-rep-max standards for a 150 lb man from strengthlevel.com (Beginner, Novice, Intermediate,
+   Advanced, Elite = stronger than 5, 20, 50, 80, 95% of lifters there), scaled to his bodyweight.
+   Dumbbell lifts are per dumbbell. Pull-ups are bodyweight reps. */
+const STD = {bench:[99,137,183,236,292], incdb:[38,54,74,96,121], dbsp:[31,45,63,83,105], lat:[9,18,32,49,69], dbrow:[33,54,81,113,149], pulldown:[89,124,166,215,268],
+  curl:[17,26,38,51,66], hammer:[18,30,45,63,83], pushdown:[30,55,88,130,176], squat:[132,184,247,320,399], rdl:[115,168,235,313,397], calf:[84,162,271,408,564]};
+const PULLUP = [1,7,14,22,31];
+const PARTS = [["Chest",["bench","incdb"],"Upper A and Upper B"],["Shoulders",["dbsp","lat"],"Upper A, with raises on Upper B and Friday"],["Back",["pulldown","dbrow","pullup"],"Upper A and Upper B"],["Arms",["curl","hammer","pushdown"],"Upper B and the Friday pump"],["Quads",["squat"],"Lower"],["Hamstrings and glutes",["rdl"],"Lower"],["Calves",["calf"],"Lower"]];
+const LVN = ["Untrained","Beginner","Novice","Intermediate","Advanced","Elite"], LVP = [0,5,20,50,80,95], LVC = ["#e58a96","#f2a900","#4b9cd3","#1c8348","#7b4bd3","#d40f2c"];
+function bodyW() { const ks = Object.keys(S.days).filter(k=>S.days[k].weight>0).sort(); return ks.length ? S.days[ks[ks.length-1]].weight : 148; }
+function liftScore(id) {
+  const hst = history(id,"9999").slice(0,2); if (!hst.length) return null;
+  let th, v;
+  if (id==="pullup") { const bw = [].concat.apply([],hst.map(h=>h.sets)).filter(x=>!x.w); if (!bw.length) return null; v = Math.max.apply(null,bw.map(x=>x.r)); th = PULLUP; }
+  else { if (!STD[id]) return null; v = Math.max.apply(null,hst.map(h=>Math.max.apply(null,h.sets.map(e1rm)))); if (!(v>0)) return null; const k = bodyW()/150; th = STD[id].map(x=>x*k); }
+  let sc; if (v<th[0]) sc = v/th[0]; else if (v>=th[4]) sc = 5; else { let i = 0; while (v>=th[i+1]) i++; sc = i+1+(v-th[i])/(th[i+1]-th[i]); }
+  const lv = Math.min(5,Math.floor(sc));
+  return {id:id, v:v, sc:sc, lv:lv, nextAt: lv<5 ? th[lv] : null, reps:id==="pullup"};
+}
+function bodyRanks() {
+  return PARTS.map(p => { const ls = p[1].map(liftScore).filter(Boolean); if (!ls.length) return {n:p[0],when:p[2]};
+    const sc = ls.reduce((a,x)=>a+x.sc,0)/ls.length, lv = Math.min(5,Math.floor(sc));
+    return {n:p[0], when:p[2], sc:sc, lv:lv, ls:ls, pct:Math.round(sc>=5 ? 95 : LVP[lv]+(LVP[lv+1]-LVP[lv])*(sc-lv))}; });
+}
+function bodyCard() {
+  const R = bodyRanks(), ranked = R.filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc), un = R.filter(r=>r.sc==null);
+  const col = n => { const r = R.find(x=>x.n===n); return r&&r.sc!=null ? LVC[r.lv] : "var(--line)"; };
+  const N = ' fill="var(--line)" opacity=".5"/>', Pt = (n,sh) => sh+' fill="'+col(n)+'"/>';
+  const fig = back => '<svg viewBox="0 0 100 226" role="img" aria-label="'+(back?"Back":"Front")+' of the body, colored by strength level">'
+    + '<circle cx="50" cy="15" r="11"'+N+'<rect x="45" y="24" width="10" height="10" rx="3"'+N
+    + Pt("Shoulders",'<ellipse cx="26" cy="43" rx="11" ry="9"')+Pt("Shoulders",'<ellipse cx="74" cy="43" rx="11" ry="9"')
+    + (back ? Pt("Back",'<path d="M36 35h28q5 0 5 6l-4 46q0 4-5 4H40q-5 0-5-4l-4-46q0-6 5-6z"')
+            : Pt("Chest",'<rect x="33" y="36" width="16" height="22" rx="7"')+Pt("Chest",'<rect x="51" y="36" width="16" height="22" rx="7"')+'<rect x="37" y="61" width="26" height="31" rx="8"'+N)
+    + Pt("Arms",'<ellipse cx="18" cy="68" rx="7" ry="16"')+Pt("Arms",'<ellipse cx="82" cy="68" rx="7" ry="16"')
+    + '<ellipse cx="13" cy="100" rx="5.5" ry="15"'+N+'<ellipse cx="87" cy="100" rx="5.5" ry="15"'+N
+    + (back ? Pt("Hamstrings and glutes",'<rect x="33" y="94" width="34" height="19" rx="9"') : '<rect x="35" y="95" width="30" height="13" rx="6"'+N)
+    + Pt(back?"Hamstrings and glutes":"Quads",'<rect x="33" y="'+(back?116:111)+'" width="15" height="'+(back?46:51)+'" rx="7"')+Pt(back?"Hamstrings and glutes":"Quads",'<rect x="52" y="'+(back?116:111)+'" width="15" height="'+(back?46:51)+'" rx="7"')
+    + Pt("Calves",'<rect x="35" y="166" width="12" height="44" rx="6"')+Pt("Calves",'<rect x="53" y="166" width="12" height="44" rx="6"')
+    + '<text x="50" y="224" text-anchor="middle">'+(back?"BACK":"FRONT")+'</text></svg>';
+  let h = '<section class="card" id="bodyCard"><div class="row"><h2 class="grow">Body map</h2><span class="val">'+ranked.length+' of '+R.length+' ranked</span></div><div class="bodymap">'+fig(0)+fig(1)+'</div>'
+    + '<div class="legend">'+LVN.map((x,i)=>'<span><i style="background:'+LVC[i]+'"></i>'+x+'</span>').join("")+'<span><i style="background:var(--line)"></i>Not logged</span></div>';
+  if (!ranked.length) h += '<div class="note">Log a lifting session on the Train tab and each muscle group lights up with its level. The weakest one goes to the top of the list.</div>';
+  else {
+    const wk = ranked[0];
+    h += '<div class="note"><b>Needs the most attention: '+wk.n+'.</b> '+(ranked.length>1?"It is your lowest-ranked group. ":"")+'You train it on '+wk.when+'. Give those sets your best effort and never skip them.</div><div>'
+      + ranked.map(r => { const l = r.ls.slice().sort((a,b)=>a.sc-b.sc)[0], nm = EX[l.id].n.split(" (")[0];
+          return '<div class="rank"><span class="sw" style="background:'+LVC[r.lv]+'"></span><b>'+r.n+'</b><span class="chip">'+LVN[r.lv]+'</span><span class="d">Stronger than about '+r.pct+'% of lifters. '+nm+': '
+            + (l.reps ? "best "+l.v+" reps"+(l.nextAt?", "+LVN[l.lv+1]+" at "+l.nextAt+" reps.":".") : "est. max "+fmtN(Math.round(l.v))+" lb"+(l.nextAt?", "+LVN[l.lv+1]+" at "+fmtN(Math.ceil(l.nextAt))+" lb.":"."))+'</span></div>'; }).join("")+'</div>';
+  }
+  if (un.length && ranked.length) h += '<div class="small mute">Not ranked yet: '+un.map(r=>r.n).join(", ")+'. Log those lifts to rank them.</div>';
+  h += '<details><summary>How the ranking works</summary><div class="small mute">Each lift you log becomes an estimated one-rep max, then it is compared with the Strength Level standards for men at your bodyweight ('+fmtN(bodyW())+' lb). Those come from millions of lifts people logged there, so you are ranked against people who lift, not everyone. At 21 there is no age adjustment. Log dumbbell lifts as the weight of one dumbbell. Core is not ranked. For the fastest gains, add weight only when every set reaches the top of the rep range: 5 lb on upper body, 10 lb on legs. The Train tab works that out for you. <a href="https://strengthlevel.com/strength-standards/male/lb" target="_blank" rel="noopener">See the standards</a></div></details></section>';
+  return h;
+}
+
 /* ---------- views ---------- */
 function header() {
   const d = parse(cur), w = weekOf(cur), t = todayKey();
@@ -626,22 +792,18 @@ function viewToday() {
   const st = streak(), y = addDays(todayKey(),-1), missedY = isToday && parse(y)>=PLAN_START && !complete(y);
   const R = routine(cur); let now = new Date().getHours()*60+new Date().getMinutes(); if (now < 180) now += 1440;
   const next = isToday ? R.find(r => r.t>=now-20 && !(d.done&&d.done[r.id])) : null;
-  const pts = points(), lv = level(pts), monK = addDays(cur, -((dt.getDay()+6)%7)), Lr = mins(settings().lights), Lm = Lr<=mins(settings().wake) ? Lr+1440 : Lr;
-  const missing = Object.keys(bx).filter(x=>!bx[x]).map(x=>BOXN[x]);
-  const sub = n===5 ? "All five met. Go mark the wall calendar." : isToday && now>Lm-180 ? (st?"Your "+st+"-day streak is on the line. ":"")+"Still open: "+missing.join(", ")+"." : missedY ? "Yesterday was missed. Never miss twice." : n>=3 ? "Close. "+(5-n)+" to go for the X." : "All 5 or no X.";
-  let h = '<section class="card hero"><div class="row" style="gap:16px"><div class="cell'+(justCompleted?" fresh":"")+'"><span class="d">'+dt.getDate()+'</span><span class="w">'+DOW[dt.getDay()]+'</span>'
+  const pts = points(), monK = addDays(cur, -((dt.getDay()+6)%7)), c = coach();
+  let h = '<section class="card hero"><div class="coach">'+rocco(c.mood)+'<div class="bubble"><span class="who">Rocco says</span><b>'+esc(c.head)+'</b>'+esc(c.msg)+'</div></div>'
+    + (c.btn ? '<div class="row">'+cbtn(c.btn,"cta")+(c.alt?cbtn(c.alt,"alt"):"")+'</div>' : '')
+    + (c.attn.length ? '<div class="attn" aria-label="Needs attention">'+c.attn.map(x=>'<button data-a="'+x[1]+'"'+x[2]+'>'+esc(x[0])+'</button>').join("")+'</div>' : '')
+    + '<div class="row" style="gap:12px"><div class="cell sm'+(justCompleted?" fresh":"")+'"><span class="d">'+dt.getDate()+'</span>'
     + (n===5 ? '<svg viewBox="0 0 100 100" aria-label="Day complete"><path d="M16 18 L84 84"/><path d="M84 16 L18 86"/></svg>' : '')
     + '<div class="pips">'+Object.values(bx).map(v=>'<i class="'+(v?"on":"")+'"></i>').join("")+'</div></div>'
-    + '<div class="grow"><h2>'+(n===5?"X earned":n+" of 5 boxes")+'</h2><div class="sub">'+sub+'</div>'
-    + '<div class="stats" style="margin-top:10px"><span class="stat">'+FLAME+st+'-day streak</span><span class="stat">'+fmtN(pts)+' pts</span></div></div></div>'
-    + '<div class="lvl"><div class="row small"><b class="grow">'+lv.name+'</b><span>'+(lv.next?fmtN(lv.need)+" pts to "+lv.next:"Top level")+'</span></div><div class="bar"><b data-ak="lvl" style="width:'+Math.round(lv.frac*100)+'%"></b></div></div>'
-    + '<div class="wk" aria-label="This week">'+[0,1,2,3,4,5,6].map(i=>{ const k=addDays(monK,i), c=complete(k), bn=boxCount(k); return '<span>'+"MTWTFSS"[i]+'<i class="'+(c?"x":"")+(k===cur?" now":"")+'">'+(!c&&bn?'<b style="height:'+bn*20+'%"></b>':'')+'</i></span>'; }).join("")+'</div>'
-    + (next?'<div class="nextup"><b>'+fmtT(next.t)+'</b><span>'+esc(next.txt.split(".")[0])+'</span></div>':'')
+    + '<div class="stats grow"><span class="stat">'+(n===5?"X earned":n+" of 5 boxes")+'</span><span class="stat">'+FLAME+st+'-day streak</span><span class="stat">'+fmtN(pts)+' pts</span></div></div>'
+    + '<div class="wk" aria-label="This week">'+[0,1,2,3,4,5,6].map(i=>{ const k=addDays(monK,i), c2=complete(k), bn=boxCount(k); return '<span>'+"MTWTFSS"[i]+'<i class="'+(c2?"x":"")+(k===cur?" now":"")+'">'+(!c2&&bn?'<b style="height:'+bn*20+'%"></b>':'')+'</i></span>'; }).join("")+'</div>'
     + '</section>';
   const ch = challenge(monK);
-  h += '<section class="card"><div class="row"><div class="grow"><div class="eyebrow">This week\'s challenge</div><h2>'+ch.n+'</h2></div><span class="'+(ch.done?"chip up":"val")+'">'+(ch.done?"Won +100":ch.v+" / "+ch.goal)+'</span></div>'+bar(ch.v,ch.goal,ch.done?"ok":"")+'</section>';
-  const shopN = stockStarted() ? (dt.getDay()===6||dt.getDay()===0 ? shopping() : urgent()) : [];
-  if (shopN.length) h += '<section class="card"><div class="row"><div class="grow"><h2>Grocery run needed</h2><div class="small mute">'+shopN.length+' low: '+esc(shopN.slice(0,4).map(it=>it[1]).join(", "))+(shopN.length>4?" and more":"")+'</div></div><button class="btn red" data-a="goShop">List</button></div></section>';
+  const challCard = '<section class="card" data-fold="chall"><div class="row"><div class="grow"><div class="eyebrow">This week\'s challenge</div><h2>'+ch.n+'</h2></div><span class="'+(ch.done?"chip up":"val")+'">'+(ch.done?"Won +100":ch.v+" / "+ch.goal)+'</span></div>'+bar(ch.v,ch.goal,ch.done?"ok":"")+'</section>';
   if (PM && !pushOn()) h += '<section class="card"><h2>Turn on reminders</h2>'
     + (!("PushManager" in window) ? '<div class="small">'+(standalone()?"This phone's software is too old for app notifications. Update to iOS 16.4 or newer.":"First add this app to your Home Screen: tap Share, then Add to Home Screen. Open it from the new icon and this button will work.")+'</div>'
       : '<div class="small mute">Get a push for each step of your routine, plus a nudge when water or protein falls behind.</div><button class="btn red" data-a="push" id="pushBtn">Turn on notifications</button>')
@@ -659,17 +821,25 @@ function viewToday() {
     + [0,1,2].map(i=>'<button class="bottle" data-a="water" data-oz="32" aria-label="Add a 32 ounce bottle"><b data-ak="bt'+i+'" style="height:'+Math.round(fill(i)*100)+'%"></b><span>'+(fill(i)>=1?"32 oz":"+ bottle")+'</span></button>').join("")
     + '<button class="bottle glass" data-a="water" data-oz="8" aria-label="Add an 8 ounce glass"><b data-ak="btg" style="height:'+Math.round(Math.max(0,Math.min(1,(w-96)/8))*100)+'%"></b><span>+ glass</span></button></div>'
     + '<div class="row"><span class="small mute grow">Bottle by noon, by 4 pm, by 8 pm, plus a glass at dinner.</span><button class="btn ghost" data-a="waterUndo"'+(w?"":" disabled")+'>Undo</button></div></section>';
-  h += '<section class="card"><h2>Morning weigh-in</h2><div class="row"><input id="wt" type="number" inputmode="decimal" step="0.1" placeholder="lb" value="'+(d.weight||"")+'" aria-label="Weight in pounds"><button class="btn solid" data-a="weight">Save</button></div></section>';
-  h += '<section class="card"><h2>Routine</h2><ol class="tl">'+R.map(r=>{ const on = d.done&&d.done[r.id]; return '<li class="'+(on?"done":"")+(next&&next.id===r.id?" next":"")+(isToday&&!on&&r.t<now-45?" late":"")+'"><time>'+fmtT(r.t)+'</time><span><span class="txt">'+esc(r.txt)+'</span><br><span class="tag">'+r.tag+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="'+r.id+'" aria-label="Mark done">'+(on?"&#10003;":"")+'</button></li>'; }).join("")+'</ol>'
+  h += '<section class="card"'+(d.weight?' data-fold="weigh"':'')+'><div class="row"><h2 class="grow">Morning weigh-in</h2>'+(d.weight?'<span class="val">'+fmtN(d.weight)+' lb</span>':'')+'</div><div class="row"><input id="wt" type="number" inputmode="decimal" step="0.1" placeholder="lb" value="'+(d.weight||"")+'" aria-label="Weight in pounds"><button class="btn solid" data-a="weight">Save</button></div></section>';
+  h += '<section class="card" data-fold="routine"><div class="row"><h2 class="grow">Full routine</h2><span class="val">'+R.filter(r=>d.done&&d.done[r.id]).length+' / '+R.length+'</span></div><ol class="tl">'+R.map(r=>{ const on = d.done&&d.done[r.id]; return '<li class="'+(on?"done":"")+(next&&next.id===r.id?" next":"")+(isToday&&!on&&r.t<now-45?" late":"")+'"><time>'+fmtT(r.t)+'</time><span><span class="txt">'+esc(r.txt)+'</span><br><span class="tag">'+r.tag+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="'+r.id+'" aria-label="Mark done">'+(on?"&#10003;":"")+'</button></li>'; }).join("")+'</ol>'
     + '<p class="note mute" style="margin:0">'+(PM?"Reminders follow these times.":"Phone reminders come from the PROMISE ME calendar on your phone.")+' Change your wake, class and training times under Progress, Settings.</p></section>';
-  return h;
+  return h + challCard;
 }
 
+const tgt = (sg,lo,hi) => (sg.w==null ? "" : sg.w===0 ? "Bodyweight x " : fmtW(sg.w)+" x ")+(hi===0 ? "max reps" : lo+(hi>lo?"-"+hi:"")+" reps");
+let openEx = "";
+function exRow(k, row) {
+  const id=row[0], sets=row[1], e=EX[id], logged=(((S.lifts[k]||{}).ex||{})[id]||[]).filter(x=>x&&x.r>0), done = logged.length>=sets, sg = suggest(id,sets,row[2],row[3],history(id,k));
+  return '<button class="exrow'+(done?" done":"")+'" data-a="openEx" data-ex="'+id+'"><span class="dot">'+(done?"&#10003;":"")+'</span><span class="grow"><b>'+esc(e.n)+'</b><span class="small mute">'
+    + (done ? logged.map(x=>(x.w?fmtN(x.w)+" x ":"")+x.r).join(", ") : (logged.length?logged.length+" of "+sets+" sets done. ":"")+"Target: "+tgt(sg,row[2],row[3]))+'</span></span>'+(!done&&sg.tone==="up"?'<span class="chip up">Go up</span>':'')+'</button>';
+}
 function exCard(k, row, isToday) {
   const id=row[0], sets=row[1], lo=row[2], hi=row[3], e=EX[id], hist=history(id,k), sg=suggest(id,sets,lo,hi,hist);
   const logged = ((S.lifts[k]||{}).ex||{})[id]||[];
   const target = hi===0 ? sets+" x max" : sets+" x "+lo+(hi>lo?"-"+hi:"");
-  let h = '<section class="card"><div class="row"><h2 class="grow">'+esc(e.n)+'</h2><span class="val">'+target+'</span></div>'
+  let h = '<section class="card"><div class="row"><h2 class="grow">'+esc(e.n)+'</h2><span class="val">'+sets+' sets</span></div>'
+    + '<div class="nextw"><span class="eyebrow">'+(sg.w==null?"First time. Find your weight":"Lift this today")+'</span><b>'+tgt(sg,lo,hi)+'</b></div>'
     + '<div><span class="chip '+(sg.tone==="up"?"up":sg.tone==="down"?"down":"sky")+'">'+(sg.tone==="up"?"Go up":sg.tone==="down"?"Back off":sg.tone==="new"?"New":"Hold")+'</span> <span class="small">'+esc(sg.text)+'</span></div>';
   if (hist.length) h += '<div class="small mute">Last time ('+MON[parse(hist[0].k).getMonth()]+" "+parse(hist[0].k).getDate()+'): '+hist[0].sets.map(s=>(s.w?fmtN(s.w)+" x ":"")+s.r).join(", ")+'</div>';
   if (BAR[id] && sg.w>=45) {
@@ -691,8 +861,9 @@ function exCard(k, row, isToday) {
 }
 function viewTrain() {
   const d = day(cur), p = plan(cur), L = S.lifts[cur]||{}, done = trainDone(cur);
-  let h = '<section class="card"><div class="row"><div class="grow"><h2>'+esc(p.title)+'</h2><div class="small mute">'+(p.workout&&p.type==="lift"?esc(WORKOUTS[p.workout].sub):esc(p.sub||"Posture routine counts as today's training."))+'</div></div>'+(done?'<span class="chip up">Box ticked</span>':'')+'</div>'
-    + '<label class="f">Doing something else today?<select id="wo" data-c="swap"><option value="">Follow the plan</option>'+["upperA","lower","upperB","pump"].map(x=>'<option value="'+x+'"'+(d.wo===x?" selected":"")+'>'+WORKOUTS[x].n+'</option>').join("")+'<option value="posture"'+(d.wo==="posture"?" selected":"")+'>Posture routine only</option></select></label></section>';
+  const wo = p.workout ? WORKOUTS[p.workout] : null, isDone = r => ((L.ex||{})[r[0]]||[]).filter(x=>x&&x.r>0).length>=r[1], nDone = wo ? wo.ex.filter(isDone).length : 0;
+  let h = miniCoach() + '<section class="card"><div class="row"><div class="grow"><h2>'+esc(p.title)+'</h2><div class="small mute">'+(p.workout&&p.type==="lift"?esc(WORKOUTS[p.workout].sub):esc(p.sub||"Posture routine counts as today's training."))+'</div></div>'+(done?'<span class="chip up">Box ticked</span>':wo?'<span class="val">'+nDone+' / '+wo.ex.length+'</span>':'')+'</div>'
+    + (wo ? bar(nDone,wo.ex.length,nDone===wo.ex.length?"ok":"") : '')+'</section>';
   if (p.type==="run") {
     const r = d.run||{}, pace = r.dist>0&&r.min>0 ? r.min/r.dist : 0;
     h += '<section class="card"><div class="row"><h2 class="grow">Run</h2><span class="chip sky">Week '+Math.min(Math.max(p.week,1),16)+'</span></div><div class="num">'+esc(p.run)+'</div>'
@@ -701,18 +872,19 @@ function viewTrain() {
       + '<div class="row"><span class="small mute grow">'+(pace?"Pace "+Math.floor(pace)+":"+pad(Math.round((pace%1)*60))+" per mile":"Sharp pain means 2 days off. No more than 10% farther each week.")+'</span><button class="btn solid" data-a="run">'+(r.dist||r.min?"Update run":"Log run")+'</button></div>'
       + '<details><summary>Fascia routine after the run (8-10 min)</summary><ul class="small">'+FASCIA.map(x=>"<li>"+x+"</li>").join("")+'</ul></details></section>';
   }
-  if (p.workout) {
-    const wo = WORKOUTS[p.workout];
+  if (wo) {
     if (p.type==="run") h += '<h2 style="margin-top:6px">'+wo.n+'</h2>';
-    h += wo.ex.map(r=>exCard(cur,r)).join("");
-    const nsets = Object.values(L.ex||{}).reduce((a,s)=>a+s.filter(x=>x&&x.r>0).length,0);
-    h += '<section class="card"><div class="small mute">Stop 1-2 reps short of failure. Rest 2-3 min on big lifts, 60-90 s on the rest. '+nsets+' sets logged.</div>'
+    const curEx = openEx && wo.ex.some(r=>r[0]===openEx) ? openEx : (wo.ex.find(r=>!isDone(r))||[])[0];
+    h += wo.ex.map(r => r[0]===curEx ? exCard(cur,r) : exRow(cur,r)).join("");
+    const nsets = Object.values(L.ex||{}).reduce((a,x)=>a+x.filter(y=>y&&y.r>0).length,0);
+    h += '<section class="card"><div class="small mute">One exercise opens at a time. Tap another to jump to it. Stop 1-2 reps short of failure. Rest 2-3 min on big lifts, 60-90 s on the rest. '+nsets+' sets logged.</div>'
       + (p.type==="lift" ? '<button class="btn '+(L.finished?"ghost":"red")+'" data-a="finish">'+(L.finished?"Workout finished. Tap to reopen":"Finish workout")+'</button>' : '')+'</section>';
   }
   if (p.type==="rest" || parse(cur).getDay()===2) {
     h += '<section class="card"><h2>Posture routine (10 min)</h2><ol class="tl">'+POSTURE.map((x,i)=>{ const on=d.done&&d.done["p"+i]; return '<li class="'+(on?"done":"")+'" style="grid-template-columns:1fr 30px"><span class="txt">'+x+'</span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="p'+i+'" aria-label="Mark done">'+(on?"&#10003;":"")+'</button></li>'; }).join("")+'</ol></section>';
   }
-  h += '<section class="card"><div class="small mute">Missed the gym? A 10-15 minute home workout still counts as a backup.</div><button class="btn ghost" data-a="manual">'+(d.trainManual?"Backup counted. Tap to undo":"Count a backup workout as today's training")+'</button></section>';
+  h += '<section class="card" data-fold="trainopt"><h2>Change today\'s plan</h2><label class="f">Doing something else today?<select id="wo" data-c="swap"><option value="">Follow the plan</option>'+["upperA","lower","upperB","pump"].map(x=>'<option value="'+x+'"'+(d.wo===x?" selected":"")+'>'+WORKOUTS[x].n+'</option>').join("")+'<option value="posture"'+(d.wo==="posture"?" selected":"")+'>Posture routine only</option></select></label>'
+    + '<div class="small mute">Missed the gym? A 10-15 minute home workout still counts as a backup.</div><button class="btn ghost" data-a="manual">'+(d.trainManual?"Backup counted. Tap to undo":"Count a backup workout as today's training")+'</button></section>';
   return h;
 }
 
@@ -720,20 +892,21 @@ let sampleFn = null;
 function viewFood() {
   const d = day(cur), t = targets(cur), f = totals(cur), s = settings(), list = d.food||[];
   const left = Math.max(0,t.kcal-f.k), pl = Math.max(0,t.protein-f.p);
-  let h = '<section class="card"><div class="row"><div class="grow"><div class="eyebrow">Calories</div><div class="num">'+fmtN(f.k)+'<span class="small mute"> / '+fmtN(t.kcal)+'</span></div>'+bar(f.k,t.kcal,f.k>=t.kcal*0.95?"ok":"")+'</div>'
+  let h = miniCoach() + '<section class="card"><div class="row"><div class="grow"><div class="eyebrow">Calories</div><div class="num">'+fmtN(f.k)+'<span class="small mute"> / '+fmtN(t.kcal)+'</span></div>'+bar(f.k,t.kcal,f.k>=t.kcal*0.95?"ok":"")+'</div>'
     + '<div class="grow"><div class="eyebrow">Protein</div><div class="num">'+f.p+'<span class="small mute"> / '+t.protein+' g</span></div>'+bar(f.p,t.protein,f.p>=t.protein?"ok":"")+'</div></div>'
     + '<div class="small mute">'+(left||pl ? "Still to go: "+fmtN(left)+" kcal and "+pl+" g protein."+(left>1000?" The mass shake covers 1,150.":"") : "Both targets met.")+(parse(cur).getDay()===6?" Long-run day: target is 300 higher.":"")+'</div></section>';
-  h += '<section class="card"><h2>Quick add</h2><div class="quick">'+FOODS.concat(s.foods||[]).map((x,i)=>'<button data-a="quick" data-i="'+i+'"><b>'+esc(x.n)+'</b><span>'+fmtN(x.k)+' kcal · '+x.p+' g</span></button>').join("")+'</div></section>';
-  h += '<section class="card"><h2>Something else</h2>'
+  h += mealsCard();
+  h += '<section class="card" data-fold="quick"><h2>Quick add</h2><div class="quick">'+FOODS.concat(s.foods||[]).map((x,i)=>'<button data-a="quick" data-i="'+i+'"><b>'+esc(x.n)+'</b><span>'+fmtN(x.k)+' kcal · '+x.p+' g</span></button>').join("")+'</div></section>';
+  h += '<section class="card" data-fold="other"><h2>Something else</h2>'
     + (sampleFn ? '<div class="row"><input id="est" type="text" placeholder="Describe it: 2 slices pizza and a Coke" aria-label="Describe the food"><button class="btn" data-a="estimate" id="estBtn">Estimate</button></div><div class="small mute" id="estMsg">Claude fills in a rough estimate. Check it, then add.</div>' : '')
     + '<label class="f">Name<input id="fn" type="text" autocomplete="off"></label><div class="row"><label class="f">Calories<input id="fk" type="number" inputmode="numeric"></label><label class="f">Protein (g)<input id="fp" type="number" inputmode="numeric"></label></div>'
     + '<div class="row"><label class="row small grow"><input type="checkbox" id="fsave" style="width:20px;height:20px"> Keep as a quick add</label><button class="btn solid" data-a="addFood">Add</button></div></section>';
-  h += '<section class="card"><h2>Eaten '+(cur===todayKey()?"today":"this day")+'</h2>'+(list.length?'<ul class="log">'+list.map(x=>'<li><span class="grow">'+esc(x.n)+'<br><span class="small mute">'+fmtN(x.k)+' kcal · '+x.p+' g protein</span></span><button class="x" data-a="delFood" data-id="'+x.id+'" aria-label="Remove">&#10005;</button></li>').join("")+'</ul>':'<div class="mute small">Nothing logged yet. Tap a quick add above as you eat.</div>')+'</section>';
+  h += '<section class="card"><h2>Eaten '+(cur===todayKey()?"today":"this day")+'</h2>'+(list.length?'<ul class="log">'+list.map(x=>'<li><span class="grow">'+esc(x.n)+'<br><span class="small mute">'+fmtN(x.k)+' kcal · '+x.p+' g protein</span></span><button class="x" data-a="delFood" data-id="'+x.id+'" aria-label="Remove">&#10005;</button></li>').join("")+'</ul>':'<div class="mute small">Nothing logged yet. Tap Log on a meal above as you eat.</div>')+'</section>';
   if ((s.foods||[]).length) h += '<section class="card"><details><summary>Your saved quick adds</summary><ul class="log">'+s.foods.map((x,i)=>'<li><span class="grow">'+esc(x.n)+'</span><button class="x" data-a="delSaved" data-i="'+i+'" aria-label="Remove">&#10005;</button></li>').join("")+'</ul></details></section>';
   return h;
 }
 
-let kview = "meals";
+let kview = "prep";
 function mealRow(time, id) {
   const m = MEALS[id], logged = (day(cur).food||[]).some(f=>f.m===id);
   const pre = Object.keys(m.u||{}).find(x=>x.indexOf("p_")===0), left = pre ? stockQ(pre) : null;
@@ -748,17 +921,20 @@ function recipeCard(id, open) {
   return '<details id="rc_'+id+'"'+(open?" open":"")+'><summary>'+esc(r.n)+'</summary><div class="small mute">'+esc(r.makes)+'</div><ol class="small">'+r.steps.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ol>'
     + (r.by?'<div class="small">From your saves: <a href="https://www.instagram.com/'+r.by+'/" target="_blank" rel="noopener">@'+r.by+' on Instagram</a></div>':'')+'</details>';
 }
-let openRecipe = "";
-function viewKitchen() {
-  const s = settings(), dow = parse(cur).getDay(), mp = MEALPLAN[dow], W = mins(s.wake), T = dow===6 ? W+60 : mins(s.train), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, shop = shopping();
-  let h = '<div class="seg">'+[["meals","Meals"],["prep","Prep + recipes"],["stock","Stock"+(shop.length&&stockStarted()?" ("+shop.length+")":"")]].map(x=>'<button data-a="kview" data-v="'+x[0]+'" class="'+(kview===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>';
-  if (kview==="meals") {
+function mealsCard() {
+  const s = settings(), dow = parse(cur).getDay(), mp = MEALPLAN[dow], W = mins(s.wake), T = dow===6 ? W+60 : mins(s.train), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr;
+  let h = "";
     h += '<section class="card"><h2>'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><ul class="log">'
       + mealRow(fmtT(W+30)+" · Breakfast", mp[0]) + mealRow(fmtT(mins(s.lunch))+" · Lunch", mp[1]) + mealRow(fmtT(dow===6||dow===0?16*60:T-60)+" · Pre-workout", mp[2])
       + mealRow(fmtT(T+105)+" · After training", "shake") + mealRow(fmtT(Math.max(T+180,19*60))+" · Dinner", mp[3]) + mealRow(fmtT(L-90)+" · Before bed", "casein")
-      + '</ul><div class="small mute">Logging a meal adds it to your calories and protein and takes the ingredients out of your stock.</div></section>';
-    h += '<section class="card"><div class="small">The full guide with the grocery list and both prep days: <a href="'+GUIDE+'" target="_blank" rel="noopener">Meal prep and shopping guide</a></div></section>';
-  } else if (kview==="prep") {
+      + '</ul><div class="small mute">Tap Log as you eat each one. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></div></section>';
+  return h;
+}
+let openRecipe = "";
+function viewKitchen() {
+  const shop = shopping();
+  let h = miniCoach() + '<div class="seg">'+[["prep","Prep + recipes"],["stock","Stock"+(shop.length&&stockStarted()?" ("+shop.length+")":"")]].map(x=>'<button data-a="kview" data-v="'+x[0]+'" class="'+(kview===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>';
+  if (kview!=="stock") {
     const d = day(cur);
     ["sun","wed"].forEach(pk => { const P = PREP[pk], done = d.done&&d.done["prep_"+pk];
       h += '<section class="card"><h2>'+P.n+'</h2><div class="small mute">Makes '+P.makes+'.</div><ol class="tl">'+P.steps.map((x,i)=>{ const on=d.done&&d.done[pk+i]; return '<li class="'+(on?"done":"")+'" style="grid-template-columns:1fr 32px"><span class="txt">'+x+'</span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="'+pk+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
@@ -798,7 +974,7 @@ function viewProgress() {
   const wts = Object.keys(S.days).filter(k=>S.days[k].weight>0).sort().map(k=>({k,w:S.days[k].weight}));
   const avgOf = (endK) => { const seg=wts.filter(p=>p.k<=endK&&p.k>addDays(endK,-7)); return seg.length?seg.reduce((a,p)=>a+p.w,0)/seg.length:null; };
   const a1 = avgOf(t), a0 = avgOf(addDays(t,-7)), delta = a1!=null&&a0!=null ? a1-a0 : null;
-  let h = '<section class="card"><h2>Bodyweight</h2>';
+  let h = miniCoach() + bodyCard() + '<section class="card"><h2>Bodyweight</h2>';
   if (wts.length) {
     h += '<div class="row"><div class="grow"><div class="eyebrow">7-day average</div><div class="num">'+(a1!=null?fmtN(a1)+" lb":"No weigh-ins this week")+'</div></div><div class="grow"><div class="eyebrow">Change vs last week</div><div class="num">'+(delta!=null?(delta>=0?"+":"")+fmtN(delta)+" lb":"Needs 2 weeks")+'</div></div></div>';
     if (delta!=null) h += '<div class="small"><span class="chip '+(delta>=0.25&&delta<=1?"up":"down")+'">'+(delta<0.25?"Eat more":delta>1?"Slow down":"On pace")+'</span> '+(delta<0.25?"Under the +0.5 lb a week target. ":delta>1?"Faster than +0.5 lb a week. Hold calories steady.":"Right around +0.5 lb a week.")+'</div>';
@@ -811,10 +987,10 @@ function viewProgress() {
   const last7 = [0,1,2,3,4,5,6].map(i=>addDays(t,-i)), logged = last7.filter(k=>(day(k).food||[]).length), avg = f => logged.length ? Math.round(logged.reduce((a,k)=>a+f(k),0)/logged.length) : 0;
   const sets7 = last7.reduce((a,k)=>{ const L=S.lifts[k]; if (L&&L.ex) for (const id in L.ex) a += L.ex[id].filter(x=>x&&x.r>0).length; return a; },0), mi7 = last7.reduce((a,k)=>a+((day(k).run||{}).dist||0),0);
   const cell = (v,l) => '<div class="grow"><div class="num">'+v+'</div><div class="small mute">'+l+'</div></div>';
-  h += '<section class="card"><h2>Last 7 days</h2><div class="row">'+cell(last7.filter(complete).length+" / 7","X days")+cell(fmtN(avg(k=>totals(k).k)),"avg kcal")+cell(avg(k=>totals(k).p)+" g","avg protein")+'</div><div class="row">'+cell(Math.round(last7.reduce((a,k)=>a+(day(k).water||0),0)/7)+" oz","avg water")+cell(sets7,"sets lifted")+cell(fmtN(mi7),"miles run")+'</div>'
+  h += '<section class="card" data-fold="last7"><h2>Last 7 days</h2><div class="row">'+cell(last7.filter(complete).length+" / 7","X days")+cell(fmtN(avg(k=>totals(k).k)),"avg kcal")+cell(avg(k=>totals(k).p)+" g","avg protein")+'</div><div class="row">'+cell(Math.round(last7.reduce((a,k)=>a+(day(k).water||0),0)/7)+" oz","avg water")+cell(sets7,"sets lifted")+cell(fmtN(mi7),"miles run")+'</div>'
     + '<div class="small mute">'+(logged.length?"Averages use the "+logged.length+" days you logged food.":"Log food to see your averages.")+'</div></section>';
   const bl = ((S.meta.body||{}).log||[]).slice().sort((a,b)=>a.date<b.date?-1:1), b0 = bl[0], b1 = bl[bl.length-1], dlt = f => b0&&b1&&b0!==b1&&b0[f]&&b1[f] ? " ("+(b1[f]-b0[f]>=0?"+":"")+fmtN(b1[f]-b0[f])+")" : "";
-  h += '<section class="card"><h2>Tape measure</h2><div class="small mute">Measure every 2 weeks, same time of day. Chest and arms going up with a steady waist is the goal.</div><div class="row">'
+  h += '<section class="card" data-fold="tape"><h2>Tape measure</h2><div class="small mute">Measure every 2 weeks, same time of day. Chest and arms going up with a steady waist is the goal.</div><div class="row">'
     + [["mChest","Chest","chest"],["mArm","Arm","arm"],["mWaist","Waist","waist"]].map(x=>'<label class="f">'+x[1]+' (in)'+dlt(x[2])+'<input type="number" inputmode="decimal" step="0.1" id="'+x[0]+'" placeholder="'+(b1&&b1[x[2]]?b1[x[2]]:"")+'"></label>').join("")
     + '</div><div class="row"><span class="small mute grow">'+(b1?"Last measured "+MON[parse(b1.date).getMonth()]+" "+parse(b1.date).getDate()+".":"No measurements yet.")+'</span><button class="btn solid" data-a="measure">Save</button></div></section>';
   const first = new Date(dt.getFullYear(),dt.getMonth(),1), nd = new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate(), raceK = key(RACE);
@@ -823,22 +999,22 @@ function viewProgress() {
   h += '<section class="card"><div class="row"><h2 class="grow">'+MON[dt.getMonth()]+" "+dt.getFullYear()+'</h2><span class="val">'+xs+' X · '+streak()+'-day streak</span></div><div class="cal">'+["M","T","W","T","F","S","S"].map(x=>'<span class="h">'+x+'</span>').join("")+cells+'</div><div class="small mute">Tap a day to open it. Open a future day to set a grace day ahead of an event.</div></section>';
 
   const pts = points(), lv = level(pts), bd = badges();
-  h += '<section class="card"><div class="row"><h2 class="grow">'+lv.name+'</h2><span class="val">'+fmtN(pts)+' pts</span></div>'+bar(lv.frac*100,100,"")+'<div class="small mute">'+(lv.next?fmtN(lv.need)+" points to "+lv.next+". ":"")+'A box is 10, a full X day adds 50, a run is 20, each set is 2.</div>'
+  h += '<section class="card" data-fold="level"><div class="row"><h2 class="grow">Level: '+lv.name+'</h2><span class="val">'+fmtN(pts)+' pts</span></div>'+bar(lv.frac*100,100,"")+'<div class="small mute">'+(lv.next?fmtN(lv.need)+" points to "+lv.next+". ":"")+'A box is 10, a full X day adds 50, a run is 20, each set is 2.</div>'
     + '<div class="badges">'+bd.map(b=>'<div class="badge'+(b.on?" on":"")+'"><b>'+b.n+'</b><span>'+b.d+'</span></div>').join("")+'</div><div class="small mute">'+bd.filter(b=>b.on).length+' of '+bd.length+' badges earned.</div></section>';
   const monK = addDays(cur, -((dt.getDay()+6)%7)), groups = {Chest:0,Back:0,Shoulders:0,Arms:0,Legs:0}; let miles=0, longest=0;
   for (let i=0;i<7;i++) { const k=addDays(monK,i), L=S.lifts[k], r=day(k).run; if (L&&L.ex) for (const id in L.ex) if (EX[id]&&groups[EX[id].g]!=null) groups[EX[id].g]+=L.ex[id].filter(x=>x&&x.r>0).length; if (r&&r.dist>0) { miles+=r.dist; longest=Math.max(longest,r.dist); } }
-  h += '<section class="card"><h2>This week</h2><div class="small mute">Hard sets per muscle group. Around 10 a week each is the growth zone for now.</div>'+Object.keys(groups).map(g=>'<div class="row"><span style="width:86px">'+g+'</span><div class="grow">'+bar(groups[g],10,groups[g]>=10?"ok":"")+'</div><span class="val" style="width:28px;text-align:right">'+groups[g]+'</span></div>').join("")
+  h += '<section class="card" data-fold="week"><h2>Sets and miles this week</h2><div class="small mute">Hard sets per muscle group. Around 10 a week each is the growth zone for now.</div>'+Object.keys(groups).map(g=>'<div class="row"><span style="width:86px">'+g+'</span><div class="grow">'+bar(groups[g],10,groups[g]>=10?"ok":"")+'</div><span class="val" style="width:28px;text-align:right">'+groups[g]+'</span></div>').join("")
     + '<div class="row"><span class="grow">Miles run</span><span class="val">'+fmtN(miles)+'</span></div><div class="row"><span class="grow">Longest run</span><span class="val">'+fmtN(longest)+' mi</span></div></section>';
 
   const rows = Object.keys(EX).map(id => { const hst = history(id,"9999"); if (!hst.length) return null; const best = h0 => Math.max.apply(null,h0.sets.map(e1rm)); const topSet = hst[0].sets.reduce((a,x)=>e1rm(x)>e1rm(a)||(!a.w&&x.r>a.r)?x:a,hst[0].sets[0]); const firstB = best(hst[hst.length-1]), lastB = best(hst[0]); return {n:EX[id].n, top:(topSet.w?fmtN(topSet.w)+" x ":"")+topSet.r, e:lastB, ch: firstB>0?lastB-firstB:null, c:hst.length}; }).filter(Boolean);
-  h += '<section class="card"><h2>Lifts</h2>'+(rows.length?'<div class="scroll"><table><tr><th>Lift</th><th class="r">Last best</th><th class="r">Est. max</th><th class="r">Since start</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.n)+'</td><td class="r">'+r.top+'</td><td class="r">'+(r.e?fmtN(Math.round(r.e)):"")+'</td><td class="r">'+(r.ch!=null&&r.c>1?(r.ch>=0?"+":"")+fmtN(Math.round(r.ch)):"")+'</td></tr>').join("")+'</table></div><div class="small mute">Estimated max is a one-rep estimate from your best set, in pounds.</div>':'<div class="small mute">Log a lifting session on the Train tab. Each lift shows its best set and how far it has moved since your first session.</div>')+'</section>';
+  h += '<section class="card" data-fold="lifts"><h2>Every lift</h2>'+(rows.length?'<div class="scroll"><table><tr><th>Lift</th><th class="r">Last best</th><th class="r">Est. max</th><th class="r">Since start</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.n)+'</td><td class="r">'+r.top+'</td><td class="r">'+(r.e?fmtN(Math.round(r.e)):"")+'</td><td class="r">'+(r.ch!=null&&r.c>1?(r.ch>=0?"+":"")+fmtN(Math.round(r.ch)):"")+'</td></tr>').join("")+'</table></div><div class="small mute">Estimated max is a one-rep estimate from your best set, in pounds.</div>':'<div class="small mute">Log a lifting session on the Train tab. Each lift shows its best set and how far it has moved since your first session.</div>')+'</section>';
 
-  h += '<section class="card"><h2>Settings</h2><div class="small mute">When class times change, move these and the routine re-times itself. Saturday long runs stay an hour after waking.</div>'
+  h += '<section class="card" data-fold="settings"><h2>Settings</h2><div class="small mute">When class times change, move these and the routine re-times itself. Saturday long runs stay an hour after waking.</div>'
     + '<div class="row"><label class="f">Wake<input type="time" id="sWake" value="'+s.wake+'"></label><label class="f">Lunch<input type="time" id="sLunch" value="'+s.lunch+'"></label></div>'
     + '<div class="row"><label class="f">Training<input type="time" id="sTrain" value="'+s.train+'"></label><label class="f">Lights out<input type="time" id="sLights" value="'+s.lights+'"></label></div>'
     + '<div class="row"><label class="f">Calories<input type="number" inputmode="numeric" id="sKcal" value="'+s.kcal+'"></label><label class="f">Protein g<input type="number" inputmode="numeric" id="sProt" value="'+s.protein+'"></label><label class="f">Water oz<input type="number" inputmode="numeric" id="sWater" value="'+s.water+'"></label></div>'
     + '<div class="row"><button class="btn ghost grow" data-a="copy">Copy all my data</button><button class="btn solid grow" data-a="saveSettings">Save settings</button></div><div class="small mute" id="setMsg"></div></section>';
-  if (PM) h += '<section class="card"><h2>This phone</h2><div class="small mute">Notifications are '+(pushOn()?"on":"off")+'. Your sync code links another device to the same log. Keep it private.</div>'
+  if (PM) h += '<section class="card" data-fold="phone"><h2>This phone</h2><div class="small mute">Notifications are '+(pushOn()?"on":"off")+'. Your sync code links another device to the same log. Keep it private.</div>'
     + '<div class="row"><input type="text" id="code" value="'+esc(syncCode())+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sync code"><button class="btn ghost" data-a="useCode">Use code</button></div>'
     + '<div class="row">'+(pushOn()?'<button class="btn ghost grow" data-a="pushTest">Send a test</button><button class="btn ghost grow" data-a="pushOff">Turn off</button>':'<button class="btn red grow" data-a="push" id="pushBtn">Turn on notifications</button>')+'</div><div class="small mute" id="pushMsg"></div></section>';
   return h;
@@ -850,7 +1026,7 @@ function render() {
   const v = $("view"), top = v.scrollTop;
   v.classList.toggle("enter", entering);
   v.innerHTML = tab==="train" ? viewTrain() : tab==="food" ? viewFood() : tab==="kitchen" ? viewKitchen() : tab==="progress" ? viewProgress() : viewToday();
-  v.scrollTop = top; justCompleted = false;
+  foldAll(v); v.scrollTop = top; justCompleted = false;
   const nowAk = {};
   v.querySelectorAll("[data-ak]").forEach(el => {     // bars and bottles glide from their old size
     const k = tab+cur+el.dataset.ak, target = el.style.cssText, was = prevAk[k]; nowAk[k] = target;
@@ -974,7 +1150,13 @@ const val = id => { const el=$(id); return el ? (el.value!==""?el.value:el.place
 /* ---------- actions ---------- */
 const A = {
   noop(){},
-  goFood(){ go("food"); }, goTrain(){ go("train"); }, goShop(){ kview = "stock"; go("kitchen"); },
+  goFood(){ go("food"); }, goTrain(){ go("train"); }, goShop(){ kview = "stock"; go("kitchen"); }, goProgress(){ go("progress"); },
+  goNow(){ cur = todayKey(); go("today"); },
+  focusWt(){ const el = $("wt"); if (el) { el.scrollIntoView({block:"center"}); el.focus(); } },
+  showRoutine(){ const d = openFold("routine"); if (d) { UI.routine = true; const nx = d.querySelector("li.next") || d; nx.scrollIntoView({block:"center"}); } },
+  coachFood(b){ const id = b.dataset.id; editDay(cur,d=>{ d.done=d.done||{}; d.done[id]=true; }); go("food"); },
+  coachWater(b){ const id = b.dataset.id; act(()=>editDay(cur,d=>{ d.wlog=(d.wlog||[]).concat(32); d.water=(d.water||0)+32; if (id) { d.done=d.done||{}; d.done[id]=true; } })); },
+  openEx(b){ openEx = b.dataset.ex; render(); },
   pick(b){ cur = b.dataset.k; go("today"); },
   sleep(){ if (isGrace(cur)) { toast("Grace day. Sleep is already waived."); return; } act(()=>editDay(cur,d=>d.sleep=!d.sleep)); },
   grace(){ const on = !isGrace(cur); actMsg = "Grace day set"; act(()=>editDay(cur,d=>{ d.grace = on; })); if (!on) toast("Grace day removed"); },
@@ -984,7 +1166,7 @@ const A = {
   step(b){ const id=b.dataset.id; actMsg="Done"; act(()=>editDay(cur,d=>{ d.done=d.done||{}; if (d.done[id]) delete d.done[id]; else d.done[id]=true; })); },
   set(b){
     const id=b.dataset.ex, i=+b.dataset.i, cur0=(((S.lifts[cur]||{}).ex||{})[id]||[])[i];
-    if (cur0 && cur0.r>0) { act(()=>editLift(cur,L=>{ L.ex[id][i]=null; })); return; }
+    if (cur0 && cur0.r>0) { openEx = id; act(()=>editLift(cur,L=>{ L.ex[id][i]=null; })); return; }
     const r=num(val("r_"+id+"_"+i)), w=num(val("w_"+id+"_"+i));
     if (!(r>0)) { const el=$("r_"+id+"_"+i); if (el) el.focus(); return; }
     let bestBefore = 0, had = false;
@@ -992,6 +1174,8 @@ const A = {
     const isPR = had && w>0 && e1rm({w:w,r:r})>bestBefore+0.01;
     actMsg = isPR ? "New best: "+EX[id].n.split(" (")[0] : "Set logged";
     act(()=>editLift(cur,L=>{ const a=L.ex[id]||[]; while (a.length<i) a.push(null); a[i]={w:w||0,r:Math.round(r)}; L.ex[id]=a; L.workout=plan(cur).workout; }));
+    const wrow = ((WORKOUTS[plan(cur).workout]||{ex:[]}).ex.find(x=>x[0]===id)||[]), cnt = (((S.lifts[cur]||{}).ex||{})[id]||[]).filter(x=>x&&x.r>0).length;
+    if (cnt>=(wrow[1]||0)) { openEx = ""; render(); } else openEx = id;
     if (isPR) { confetti(60); buzz([40,30,90]); }
     startTimer(b.dataset.big==="1"?150:75, EX[id].n);
   },
@@ -1002,7 +1186,7 @@ const A = {
   quick(b){ const x=FOODS.concat(settings().foods||[])[+b.dataset.i]; if (x) addFood(x.n,x.k,x.p,x.u,x.m); },
   kview(b){ kview = b.dataset.v; entering = true; render(); },
   logMeal(b){ const m = MEALS[b.dataset.m]; if (m) addFood(m.n,m.k,m.p,m.u,b.dataset.m); },
-  recipe(b){ openRecipe = b.dataset.r; kview = "prep"; render(); const el = $("rc_"+openRecipe); if (el) el.scrollIntoView({block:"center"}); },
+  recipe(b){ openRecipe = b.dataset.r; kview = "prep"; go("kitchen"); const el = $("rc_"+openRecipe); if (el) el.scrollIntoView({block:"center"}); },
   stock(b){ const it = STOCK.find(x=>x[0]===b.dataset.id); editStock(q => { q[it[0]] = (q[it[0]]||0) + (+b.dataset.d)*it[5]; }); render(); uploadSchedule(); },
   bought(b){ const it = STOCK.find(x=>x[0]===b.dataset.id); editStock(q => { q[it[0]] = Math.max(q[it[0]]||0, 0) + it[3]; }); toast("Restocked: "+it[1]); render(); uploadSchedule(); },
   shopAll(){ editStock(q => { STOCK.forEach(it => { if (it[6]!=="Prepped meals") q[it[0]] = Math.max(q[it[0]]||0, it[3]); else q[it[0]] = q[it[0]]||0; }); }); toast("Stocked up. Shopping list cleared."); confetti(30); render(); uploadSchedule(); },
@@ -1056,6 +1240,7 @@ function addFood(n,k,p,u,m) {
 }
 
 $("view").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b); });
+$("view").addEventListener("click", e => { const sm = e.target.closest("summary"), d = sm && sm.parentNode; if (d && d.dataset.sec) setTimeout(() => { UI[d.dataset.sec] = d.open; try { localStorage.setItem("promiseme.ui", JSON.stringify(UI)); } catch(e2) {} }, 0); });
 $("view").addEventListener("change", e => { if (e.target.dataset.c==="swap") act(()=>editDay(cur,d=>{ if (e.target.value) d.wo=e.target.value; else delete d.wo; })); });
 document.querySelector(".tabs").addEventListener("click", e => { const b=e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
 $("prevDay").addEventListener("click", () => { cur = addDays(cur,-1); render(); });
