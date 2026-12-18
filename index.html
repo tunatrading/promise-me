@@ -823,6 +823,11 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
 .g-waist{display:flex;align-items:center;gap:14px}.g-waist svg{flex:1;height:44px}.g-tape{flex-wrap:wrap}.g-tape .f{flex:1 1 40%}
 .t-idea{border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 0 28px color-mix(in srgb,var(--gold) 18%,transparent)}.t-idea h2{font-size:20px;margin:0}.t-ik{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--mute)}.t-ik b{font:800 22px/1 var(--display);color:var(--ink)}.t-ik b+b,.t-ik b:nth-of-type(2){margin-left:12px}
 .t-new2{font:700 10px/1 var(--body);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#0b0a0d;background:var(--gold);border-radius:6px;padding:3px 5px;vertical-align:middle}
+.t-tl .t-sub{display:block;font-size:12px;line-height:1.3;color:var(--mute);margin-top:2px}
+.tl.t-tl li{grid-template-columns:64px 20px 1fr 34px}.t-tl li::before{left:81px}.t-tl li.szL time{font-size:14px}
+.t-tl li.szS{padding:5px 0}.t-tl li.szS .txt{font-size:13.5px;color:#ffffffc9}.t-tl li.szS .t-node{width:8px;height:8px;border-width:1.5px}.t-tl li.szS time{font-size:12px;font-weight:600;color:#ffffff80}
+.t-tl li.szM{padding:11px 0}.t-tl li.szM .txt{font:700 15.5px/1.25 var(--display)}.t-tl li.szM .t-node{width:14px;height:14px}
+.t-tl li.szL{padding:14px 0}.t-tl li.szL .txt{font:800 19px/1.2 var(--display)}.t-tl li.szL .t-node{width:20px;height:20px;border-width:3px;box-shadow:0 0 12px #ffffff40}.t-tl li.szL time{color:#fff}
 /* === END-SCREEN-CSS === */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -1106,7 +1111,7 @@ async function uploadSchedule(force) {
     const k = addDays(todayKey(),i), t0 = parse(k).getTime(), add = (m,title,body,tag,cond) => { const at = t0+m*60000; if (at>now+30000) items.push({at:new Date(at).toISOString(), title:title, body:body, tag:k+tag, day:k, cond:cond||null}); };
     if (k===SETUP_DAY) { add(10*60, "Setup day", "Grocery shop, meal prep and getting organized. Open the app for the list.", "nsetup"); add(17*60, "Setup check", "Rocco has a few things left on the setup list.", "nsetup2"); }
     if (pre(k)) continue;
-    routine(k).forEach(r => { const parts = r.txt.split(". "); add(r.t, parts[0].slice(0,70), parts.length>1 ? parts.slice(1).join(". ") : r.tag==="Training" ? "Open the app for today's weights." : r.tag==="All" ? "All 5 or no X." : "", r.id); });
+    routine(k).forEach(r => { const parts = r.sub ? [r.txt, r.sub] : [r.txt]; add(r.t, parts[0].slice(0,70), parts.length>1 ? parts.slice(1).join(". ") : r.tag==="Training" ? "Open the app for today's weights." : r.tag==="All" ? "All 5 or no X." : "", r.id); });
     add(lunch+100, "Water check", "The first bottle still isn't logged. Drink up.", "nw1", {type:"water_lt",val:32});
     add(16*60+5, "Water check", "You should be 2 bottles in by now.", "nw2", {type:"water_lt",val:64});
     add(L-210, "Protein check", "You're behind on protein. Dinner plus the casein shake will close it.", "np", {type:"protein_lt",val:Math.round(s.protein*0.6)});
@@ -1256,36 +1261,39 @@ function routine(k) {
   const W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, lunch = mins(s.lunch);
   const sat = dow===6, sun = dow===0, runDay = p.type==="run";
   const T = sat ? W+60 : mins(s.train);
+  const mp = mealPlan(k), mac = id => "About "+fmtN(MEALS[id].k)+" kcal, "+MEALS[id].p+" g protein";
+  // [time, title, tag, size (L anchors the day, M is a main block, S is a quick thing), detail]
   const it = [
-    [W,"Wake. No phone for 30 min","Sleep"],
-    [W+5,"32 oz water with a pinch of salt and lemon","Water"],
-    [W+15,"Weigh in, progress photos (front, side, back), outside light, skincare + SPF","Tracking"],
-    [W+30,"1st Step liquid multivitamin. Breakfast: 4 eggs, 2 toast, banana, whole milk"+(sat||sun?". Creatine 4-5 g":""),"Food"],
-    [lunch,"Prepped lunch","Food"],
-    [lunch+30,"Second bottle done","Water"],
-    [L-540,"Last caffeine","Sleep"],
-    [16*60+30,"Start third bottle, done by 9 pm","Water"],
-    [T+105,"Mass shake, optional top-up if you are behind on calories","Food"],
-    [Math.max(T+180,19*60),"Dinner: beef or salmon, potatoes, veg. Glass of water","Food"],
-    [L-180,(runDay?"Fascia routine":"Posture routine")+". Toe spreaders on. Jaw trainer every other day","Training"],
-    [L-150,"Orange glasses on. Lay out tomorrow","Sleep"],
-    [L-90,"Casein shake in whole milk (add PB toast if short on calories)","Food"],
-    [L-60,"Tart cherry juice + magnesium glycinate","Sleep"],
-    [L-55,"Nightly debrief","Tracking"],
-    [L-45,"Phone across the room. Shower, PM skincare","Sleep"],
-    [L-30,"Read or stretch, dim light","Sleep"],
-    [L-5,"Check the 5 boxes. X the calendar","All"],
-    [L,"Lights out. Room at 65-68 F","Sleep"]
+    [W,"Wake","Sleep","L","No phone for 30 min"],
+    [W+5,"32 oz water","Water","S","One full bottle, pinch of salt, squeeze of lemon"],
+    [W+15,"Weigh in + photos","Tracking","S","Front, side, back. Then outside light, skincare + SPF"],
+    [W+25,"1st Step multivitamin","Food","S","1 fl oz (2 tbsp) with breakfast"],
+    [W+30,"Breakfast: "+MEALS[mp[0]].n,"Food","M",mac(mp[0])+(sat||sun?". Creatine 4-5 g (1 level tsp)":"")],
+    [lunch,"Prepped lunch: "+MEALS[mp[1]].n,"Food","M",mac(mp[1])],
+    [lunch+30,"Second bottle done","Water","S","64 oz so far"],
+    [L-540,"Last caffeine","Sleep","S",""],
+    [16*60+30,"Start third bottle","Water","S","32 oz, done by 9 pm"],
+    [T+105,"Mass shake","Food","S","Optional top-up, only if you are behind on calories"],
+    [Math.max(T+180,19*60),"Dinner: "+MEALS[mp[3]].n,"Food","M",mac(mp[3])+". Glass of water (8 oz)"],
+    [L-180,(runDay?"Fascia routine":"Posture routine"),"Training","M","About 10 min. Toe spreaders on. Jaw trainer every other day"],
+    [L-150,"Orange glasses on","Sleep","S","Lay out tomorrow"],
+    [L-90,"Casein shake","Food","S","1 scoop in 12 oz whole milk. Add PB toast if short on calories"],
+    [L-60,"Tart cherry juice + magnesium","Sleep","S","8 oz juice. Magnesium glycinate dose per the label"],
+    [L-55,"Nightly debrief","Tracking","S",""],
+    [L-45,"Phone across the room","Sleep","S","Shower, PM skincare"],
+    [L-30,"Read or stretch","Sleep","S","Dim light"],
+    [L-5,"Check the 5 boxes","All","S","X the calendar"],
+    [L,"Lights out","Sleep","L","Room at 65-68 F"]
   ];
-  if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+20,"Measure day: waist, chest, arms, thighs. Save them on Gym, Tape measure","Tracking"]);
-  if (sun) it.push([14*60,"Meal prep (90 min), groceries, weekly weigh-in average, plan the week","Food"]);
+  if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+20,"Measure day","Tracking","S","Waist, chest, arms, thighs. Save them on Gym, Tape measure"]);
+  if (sun) it.push([14*60,"Meal prep","Food","M","About 90 min. Then groceries, weekly weigh-in average, plan the week"]);
   else {
-    it.push([T, p.title+(p.run?": "+p.run:""), "Training"]);
-    if (!sat) it.push([T-60,"Pre-workout: creatine 4-5 g. Snack is optional","Food"]);
-    if (runDay && !sat) it.push([T-150,"Beet juice (run day)","Food"]);
-    if (dow===3) it.push([L-200,"Small second meal prep batch","Food"]);
+    it.push([T, p.title, "Training", "M", (p.run ? p.run+". " : "")+(p.type==="run" ? "Starts "+fmtT(T) : fmtT(T)+" to "+fmtT(T+90)+", about 90 min")]);
+    if (!sat) it.push([T-60,"Pre-workout: creatine","Food","S","4-5 g (1 level tsp) in water. Snack is optional"]);
+    if (runDay && !sat) it.push([T-150,"Beet juice","Food","S","About 8 oz, run days only"]);
+    if (dow===3) it.push([L-200,"Second meal prep batch","Food","M","About 45 min"]);
   }
-  return it.map((x,i)=>({t:x[0],txt:x[1],tag:x[2],id:"r"+x[1].slice(0,14).replace(/\W+/g,"")})).sort((a,b)=>a.t-b.t);
+  return it.map((x,i)=>({t:x[0],txt:x[1],tag:x[2],sz:x[3]||"S",sub:x[4]||"",id:"r"+x[1].slice(0,14).replace(/\W+/g,"")})).sort((a,b)=>a.t-b.t);
 }
 
 /* ---------- progressive overload ---------- */
@@ -1670,7 +1678,7 @@ function viewToday() {
   /* routine timeline */
   const doneIds = R.filter(r=>d.done&&d.done[r.id]).map(r=>r.id), frR = tFresh("r", doneIds);
   h += '<section class="card" data-fold="routine"><div class="row">'+ring(tPct(doneIds.length,R.length),"var(--good)",46,5,"","rt")+'<div class="grow"><div class="eyebrow">'+(next?"Next at "+fmtT(next.t):"Timeline")+'</div><h2>Full routine</h2></div><span class="val">'+doneIds.length+' / '+R.length+'</span></div><ol class="tl t-tl">'
-    + R.map(r=>{ const on = doneIds.includes(r.id); return '<li class="'+(on?"done":"")+(next&&next.id===r.id?" next":"")+(isToday&&!on&&r.t<now-45?" late":"")+'"><time>'+fmtT(r.t)+'</time><i class="t-node"></i><span><span class="txt">'+esc(r.txt)+'</span><br><span class="tag" style="--c:'+(T_TAG[r.tag]||"")+'">'+r.tag+'</span></span>'+tChk(on, r.id, frR.includes(r.id))+'</li>'; }).join("")+'</ol>'
+    + R.map(r=>{ const on = doneIds.includes(r.id); return '<li class="sz'+r.sz+(on?" done":"")+(next&&next.id===r.id?" next":"")+(isToday&&!on&&r.t<now-45?" late":"")+'"><time>'+fmtT(r.t)+'</time><i class="t-node"></i><span><span class="txt">'+esc(r.txt)+'</span>'+(r.sub?'<span class="t-sub">'+esc(r.sub)+'</span>':'')+'</span>'+tChk(on, r.id, frR.includes(r.id))+'</li>'; }).join("")+'</ol>'
     + '<p class="t-hint">'+(PM?"Reminders follow these times.":"Phone reminders come from the PROMISE ME calendar on your phone.")+' Change your wake, class and training times under Gym, Settings.</p></section>';
   /* weekly challenge */
   const ch = challenge(monK), cl = Math.max(0,ch.goal-ch.v);
