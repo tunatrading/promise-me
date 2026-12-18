@@ -280,7 +280,10 @@ a{color:var(--sky-ink)}
 <script>
 "use strict";
 /* ---------- plan data (from the PROMISE ME plan files) ---------- */
-const PLAN_START = new Date(2026, 11, 21);   // Week 1, Monday
+const PLAN_START = new Date(2026, 11, 21);   // Week 1 of the 16-week run plan, Monday
+const START = new Date(2026, 11, 29);        // eating, lifting and the daily X start here (his call, Dec 18)
+const SETUP_DAY = "2026-12-28";              // grocery shop and housekeeping the day before
+const SETUP = ["Do the full grocery shop. The list is on Kitchen, Stock","Sunday meal prep batch. Steps are on Kitchen, Prep","Set your wake, lunch, class and training times in Progress, Settings","Turn on notifications and send yourself a test","Starting numbers: weigh in, tape measure, front, side and back photos","Set out supplements, shaker and your 32 oz bottle","Pack the gym bag and read through Tuesday's Upper A workout","Hang the wall sheets and the calendar"];
 const RACE = new Date(2027, 3, 10);          // Tar Heel 10 Miler
 const DEFAULTS = { wake:"08:00", lunch:"12:30", train:"17:00", lights:"00:00", kcal:3000, protein:150, water:100, foods:[] };
 
@@ -482,6 +485,8 @@ async function uploadSchedule(force) {
   const items = [], now = Date.now(), s = settings(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, lunch = mins(s.lunch);
   for (let i=0;i<7;i++) {
     const k = addDays(todayKey(),i), t0 = parse(k).getTime(), add = (m,title,body,tag,cond) => { const at = t0+m*60000; if (at>now+30000) items.push({at:new Date(at).toISOString(), title:title, body:body, tag:k+tag, day:k, cond:cond||null}); };
+    if (k===SETUP_DAY) { add(10*60, "Setup day", "Grocery shop, meal prep and getting organized. Open the app for the list.", "nsetup"); add(17*60, "Setup check", "Rocco has a few things left on the setup list.", "nsetup2"); }
+    if (pre(k)) continue;
     routine(k).forEach(r => { const parts = r.txt.split(". "); add(r.t, parts[0].slice(0,70), parts.length>1 ? parts.slice(1).join(". ") : r.tag==="Training" ? "Open the app for today's weights." : r.tag==="All" ? "All 5 or no X." : "", r.id); });
     add(lunch+100, "Water check", "The first bottle still isn't logged. Drink up.", "nw1", {type:"water_lt",val:32});
     add(16*60+5, "Water check", "You should be 2 bottles in by now.", "nw2", {type:"water_lt",val:64});
@@ -550,6 +555,7 @@ function plan(k) {
   else if (dow===5) p = w===16 ? {type:"rest",title:"Rest. Race tomorrow"} : {type:"run",workout:"pump",title:"Quality run + pump",run:run(1),sub:"The one hard run of the week."};
   else if (dow===6) p = {type:"run",title: w===16?"Race day":"Long run",run:run(2),sub: w===16?"Start slow for 2 miles, walk the steepest hill if needed, race the last 2.":"Slow. Eat 300 kcal extra today.",long:1};
   else p = {type:"rest",title:"Rest, posture, meal prep"};
+  if (k==="2026-12-29") p = {type:"lift",workout:"upperA",title:"Upper A",sub:"First gym day. Monday's session moved here."};
   const o = day(k).wo;
   if (o && WORKOUTS[o]) p = {type:"lift",workout:o,title:WORKOUTS[o].n,swapped:1};
   else if (o==="posture") p = {type:"rest",title:"Posture routine",swapped:1};
@@ -583,7 +589,8 @@ function boxes(k) {
   return { protein:f.p>=t.protein, kcal:f.k>=t.kcal*0.95, water:(d.water||0)>=t.water, sleep:!!d.sleep || isGrace(k), train:trainDone(k) };
 }
 const boxCount = k => Object.values(boxes(k)).filter(Boolean).length;
-const complete = k => boxCount(k)===5;
+const pre = k => parse(k)<START;
+const complete = k => !pre(k) && boxCount(k)===5;
 function streak() { let n=0, k=todayKey(), guard=0; if (complete(k)) n++; k=addDays(k,-1); while ((complete(k) || isGrace(k)) && guard++<2000) { if (complete(k)) n++; k=addDays(k,-1); } return n; }
 
 function routine(k) {
@@ -669,16 +676,24 @@ function coach() {
   const t = todayKey(), d = day(cur), tg = targets(cur), f = totals(cur), bx = boxes(cur), n = boxCount(cur), p = plan(cur), s = settings(), dt = parse(cur);
   const dayName = DOW[dt.getDay()]+" "+MON[dt.getMonth()]+" "+dt.getDate();
   if (cur<t) return {mood:n===5?"happy":"ok", head:n===5?"X earned":n+" of 5 boxes", msg:"You are looking at "+dayName+". "+(n===5?"That one is in the books.":"You can still fill in anything you forgot to log."), btn:["Back to today","goNow"], attn:[]};
-  if (cur>t) return {mood:"ok", head:p.title, msg:dayName+" is still ahead. "+(isGrace(cur)?"It is set as a grace day.":"Got an event that night? Set a grace day below."), btn:["Back to today","goNow"], attn:[]};
+  if (cur>t && cur!==SETUP_DAY) return {mood:"ok", head:p.title, msg:dayName+" is still ahead. "+(isGrace(cur)?"It is set as a grace day.":"Got an event that night? Set a grace day below."), btn:["Back to today","goNow"], attn:[]};
+  if (cur===SETUP_DAY) { const left = SETUP.map((x,i)=>i).filter(i=>!(d.done&&d.done["s"+i]));
+    return left.length ? {mood:"ok", head:"Setup day: "+(SETUP.length-left.length)+" of "+SETUP.length, msg:"Did you do this yet? "+SETUP[left[0]]+".", btn:["Yes, done","step",' data-id="s'+left[0]+'"'], alt:left[0]===0?["Open list","goShop"]:null, attn:[]}
+      : {mood:"happy", head:"You are set", msg:"Everything is ready. Eating and lifting start tomorrow. Lights out on time tonight.", attn:[]}; }
+  if (pre(cur)) { const dl = daysBetween(parse(cur),START);
+    return {mood:"ok", head:"Kickoff is Tue Dec 29", msg:dl+(dl===1?" day":" days")+" to go. Eating and lifting start then. Mon Dec 28 is setup day for groceries and getting organized. Until then your runs still count, and you can log anything for practice.", btn:["See the setup list","goSetup"], attn:[]}; }
   const now = nowMin(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, T = dt.getDay()===6 ? W+60 : mins(s.train);
   const w = d.water||0, wNeed = now>=20*60 ? 96 : now>=16*60 ? 64 : now>=12*60 ? 32 : 0;
   const pLeft = Math.max(0,tg.protein-f.p), kLeft = Math.max(0,Math.round(tg.kcal*0.95)-f.k), frac = Math.max(0,Math.min(1,(now-W)/(L-W)));
-  const st = streak(), y = addDays(t,-1), missedY = parse(y)>=PLAN_START && !complete(y) && !isGrace(y);
+  const st = streak(), y = addDays(t,-1), missedY = parse(y)>=START && !complete(y) && !isGrace(y);
   const attn = [], water = ["+ 32 oz bottle","coachWater",""];
   let c;
-  const due = routine(cur).filter(r => !(d.done&&d.done[r.id]) && r.t<=now+10 && r.t>=now-90 && !(r.tag==="Training" && r.t===T && bx.train) && !(r.tag==="Water" && bx.water)).pop();
-  if (n===5) c = {mood:"happy", head:"X earned!", msg:"All five boxes are done. Go mark the wall calendar. See you in the morning.", btn:["See my progress","goProgress"]};
+  const ask = questions(now);
+  const due = routine(cur).filter(r => !(d.done&&d.done[r.id]) && r.t<=now+10 && r.t>=now-20 && !(r.tag==="Training" && r.t===T && bx.train) && !(r.tag==="Water" && bx.water)).pop();
+  if (complete(cur)) c = {mood:"happy", head:"X earned!", msg:"All five boxes are done. Go mark the wall calendar. See you in the morning.", btn:["See my progress","goProgress"]};
   else if (!d.weight && now<W+300) c = {head:"Step on the scale", msg:"Weigh in first, before food or water. It takes ten seconds.", btn:["Weigh in","focusWt"]};
+  else if (ask.length) { const q = ask[0];
+    c = {head:q.q, msg:"Quick check"+(ask.length>1?", "+ask.length+" things I could not see you do":"")+". "+q.sub, btn:[q.yes,"askYes",' data-id="'+q.id+'"'], alt:["Not yet","askNo",' data-id="'+q.id+'"'], isAsk:1}; }
   else if (due) {
     const parts = due.txt.split(". "), id = ' data-id="'+due.id+'"';
     c = {head:parts[0], msg:"Due "+fmtT(due.t)+"."+(parts.length>1?" "+parts.slice(1).join(". "):"")};
@@ -700,9 +715,34 @@ function coach() {
   if (shopN.length) attn.push(["Groceries: "+shopN.length+" low","goShop",""]);
   const weak = bodyRanks().filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc);
   if (weak.length>1) attn.push(["Weakest: "+weak[0].n,"goProgress",""]);
+  if (c.isAsk && ask.length>1) attn.unshift(["Skip the check-in","askSkip",""]);
   c.attn = attn.slice(0,3);
   c.mood = c.mood || (now>L-180 && n<5 ? "worried" : "ok");
   return c;
+}
+/* Check-in: Rocco asks about steps whose time has passed with nothing logged. "Yes" ticks the step
+   and logs what it implies (the meal, the water, the sleep box). "Not yet" asks again in an hour. */
+let SNZ = {}; try { SNZ = JSON.parse(localStorage.getItem("promiseme.snz")||"{}")||{}; } catch(e) {}
+if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}};
+const snooze = (id,until) => { SNZ.u[id] = until; try { localStorage.setItem("promiseme.snz", JSON.stringify(SNZ)); } catch(e) {} };
+function stepMeal(r, k) { const mp = MEALPLAN[parse(k).getDay()], t = r.txt;
+  return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch/.test(t) ? mp[1] : /^Pre-workout/.test(t) ? mp[2] : /^Mass shake/.test(t) ? "shake" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
+function stepWater(r) { return /^32 oz water/.test(r.txt) ? 32 : /^Second bottle/.test(r.txt) ? 64 : null; }
+function questions(now) {
+  const k = todayKey(); if (cur!==k || pre(k)) return [];
+  const d = day(k), bx = boxes(k), p = plan(k), s = settings(), T = parse(k).getDay()===6 ? mins(s.wake)+60 : mins(s.train), out = [];
+  const ok = id => !(SNZ.u[id]>now);
+  if (!bx.sleep && now>=mins(s.wake)+20 && ok("sleep")) out.push({id:"sleep", q:"Did you sleep on time?", sub:"Lights out on time last night with 8 hours in bed.", yes:"Yes"});
+  routine(k).forEach(r => {
+    if ((d.done&&d.done[r.id]) || r.t>now-20 || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake/.test(r.txt)) return;
+    const m = stepMeal(r,k), wz = stepWater(r), head = r.txt.split(". ")[0];
+    if (m) { if ((d.food||[]).some(f=>f.m===m)) return; out.push({id:r.id, q:"Did you eat this?", sub:MEALS[m].n+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
+    else if (wz) { if ((d.water||0)>=wz) return; out.push({id:r.id, q:"Did you drink it?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
+    else if (r.tag==="Water") { if (bx.water) return; out.push({id:r.id, q:"Did you do this?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes"}); }
+    else if (r.tag==="Training" && r.t===T) { if (bx.train) return; out.push({id:r.id, q:"Did you train?", sub:p.title+(p.run?": "+p.run:"")+" ("+fmtT(r.t)+").", yes:p.type==="rest"?"Yes":"Yes, log it"}); }
+    else out.push({id:r.id, q:"Did you do this?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes"});
+  });
+  return out;
 }
 const cbtn = (b,cls) => '<button class="btn '+cls+'" data-a="'+b[1]+'"'+(b[2]||"")+'>'+esc(b[0])+'</button>';
 function miniCoach() { const c = coach(); return '<button class="mini" data-a="goNow">'+rocco(c.mood)+'<span class="grow"><b>'+esc(c.head)+'</b><br><span class="mute">'+esc(c.msg.length>84?c.msg.slice(0,82).replace(/\s+\S*$/,"")+"...":c.msg)+'</span></span></button>'; }
@@ -789,7 +829,7 @@ const bar = (v,max,cls) => '<div class="bar"><b data-ak="b'+(akN++)+'" class="'+
 
 function viewToday() {
   const d = day(cur), dt = parse(cur), t = targets(cur), f = totals(cur), bx = boxes(cur), n = boxCount(cur), p = plan(cur), isToday = cur===todayKey();
-  const st = streak(), y = addDays(todayKey(),-1), missedY = isToday && parse(y)>=PLAN_START && !complete(y);
+  const st = streak(), y = addDays(todayKey(),-1), missedY = isToday && parse(y)>=START && !complete(y);
   const R = routine(cur); let now = new Date().getHours()*60+new Date().getMinutes(); if (now < 180) now += 1440;
   const next = isToday ? R.find(r => r.t>=now-20 && !(d.done&&d.done[r.id])) : null;
   const pts = points(), monK = addDays(cur, -((dt.getDay()+6)%7)), c = coach();
@@ -797,9 +837,9 @@ function viewToday() {
     + (c.btn ? '<div class="row">'+cbtn(c.btn,"cta")+(c.alt?cbtn(c.alt,"alt"):"")+'</div>' : '')
     + (c.attn.length ? '<div class="attn" aria-label="Needs attention">'+c.attn.map(x=>'<button data-a="'+x[1]+'"'+x[2]+'>'+esc(x[0])+'</button>').join("")+'</div>' : '')
     + '<div class="row" style="gap:12px"><div class="cell sm'+(justCompleted?" fresh":"")+'"><span class="d">'+dt.getDate()+'</span>'
-    + (n===5 ? '<svg viewBox="0 0 100 100" aria-label="Day complete"><path d="M16 18 L84 84"/><path d="M84 16 L18 86"/></svg>' : '')
+    + (complete(cur) ? '<svg viewBox="0 0 100 100" aria-label="Day complete"><path d="M16 18 L84 84"/><path d="M84 16 L18 86"/></svg>' : '')
     + '<div class="pips">'+Object.values(bx).map(v=>'<i class="'+(v?"on":"")+'"></i>').join("")+'</div></div>'
-    + '<div class="stats grow"><span class="stat">'+(n===5?"X earned":n+" of 5 boxes")+'</span><span class="stat">'+FLAME+st+'-day streak</span><span class="stat">'+fmtN(pts)+' pts</span></div></div>'
+    + '<div class="stats grow"><span class="stat">'+(pre(cur)?"Starts Dec 29":n===5?"X earned":n+" of 5 boxes")+'</span><span class="stat">'+FLAME+st+'-day streak</span><span class="stat">'+fmtN(pts)+' pts</span></div></div>'
     + '<div class="wk" aria-label="This week">'+[0,1,2,3,4,5,6].map(i=>{ const k=addDays(monK,i), c2=complete(k), bn=boxCount(k); return '<span>'+"MTWTFSS"[i]+'<i class="'+(c2?"x":"")+(k===cur?" now":"")+'">'+(!c2&&bn?'<b style="height:'+bn*20+'%"></b>':'')+'</i></span>'; }).join("")+'</div>'
     + '</section>';
   const ch = challenge(monK);
@@ -808,8 +848,9 @@ function viewToday() {
     + (!("PushManager" in window) ? '<div class="small">'+(standalone()?"This phone's software is too old for app notifications. Update to iOS 16.4 or newer.":"First add this app to your Home Screen: tap Share, then Add to Home Screen. Open it from the new icon and this button will work.")+'</div>'
       : '<div class="small mute">Get a push for each step of your routine, plus a nudge when water or protein falls behind.</div><button class="btn red" data-a="push" id="pushBtn">Turn on notifications</button>')
     + '<div class="small mute" id="pushMsg"></div></section>';
+  if (cur===SETUP_DAY) h += '<section class="card"><div class="row"><h2 class="grow">Setup day</h2><span class="val">'+SETUP.filter((x,i)=>d.done&&d.done["s"+i]).length+' / '+SETUP.length+'</span></div><div class="small mute">Get everything in place today so tomorrow is just following the plan.</div><ol class="tl">'+SETUP.map((x,i)=>{ const on=d.done&&d.done["s"+i]; return '<li class="'+(on?"done":"")+'" style="grid-template-columns:1fr 32px"><span class="txt">'+x+'</span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="s'+i+'" aria-label="Mark done">'+(on?"&#10003;":"")+'</button></li>'; }).join("")+'</ol></section>';
   const row = (a,on,name,val,extra,bk) => '<button class="box" data-a="'+a+'" data-box="'+bk+'"><span class="tick'+(on?" on":"")+'">'+(on?"X":"")+'</span><span><b>'+name+'</b>'+(extra||"")+'</span><span class="val">'+val+'</span></button>';
-  h += '<section class="card"><h2>The five boxes</h2><div>'
+  h += '<section class="card"><h2>The five boxes</h2>'+(pre(cur)?'<div class="small mute">Practice mode. The boxes start counting toward your X and streak on Tue Dec 29.</div>':'')+'<div>'
     + row("goFood",bx.protein,"Protein",f.p+" / "+t.protein+" g",bar(f.p,t.protein,bx.protein?"ok":""),"protein")
     + row("goFood",bx.kcal,"Calories",fmtN(f.k)+" / "+fmtN(t.kcal),bar(f.k,t.kcal,bx.kcal?"ok":""),"kcal")
     + row("noop",bx.water,"Water",(d.water||0)+" / "+t.water+" oz",bar(d.water||0,t.water,bx.water?"ok":"sky"),"water")
@@ -1064,7 +1105,7 @@ function act(fn) {
   const nb = badges().filter(x=>x.on&&!a.bd.includes(x.id)), gain = b.pts-a.pts;
   justCompleted = all5; render();
   newBox.forEach(k => { const el = document.querySelector('.box[data-box="'+k+'"] .tick'); if (el) el.classList.add("pop"); });
-  if (all5) { confetti(150); buzz([60,40,60,40,180]); toast("X earned. All 5 boxes.", gain); }
+  if (all5 && complete(cur)) { confetti(150); buzz([60,40,60,40,180]); toast("X earned. All 5 boxes.", gain); }
   else if (nb.length) { confetti(80); buzz([50,40,120]); toast("Badge unlocked: "+nb[0].n, gain); }
   else if (b.lv>a.lv) { confetti(80); buzz([50,40,120]); toast("Level up: "+level(b.pts).name, gain); }
   else if (newBox.length) { confetti(26); buzz(40); toast(BOXN[newBox[0]]+" box ticked", gain); }
@@ -1152,6 +1193,22 @@ const A = {
   noop(){},
   goFood(){ go("food"); }, goTrain(){ go("train"); }, goShop(){ kview = "stock"; go("kitchen"); }, goProgress(){ go("progress"); },
   goNow(){ cur = todayKey(); go("today"); },
+  goSetup(){ cur = SETUP_DAY; go("today"); },
+  askNo(b){ snooze(b.dataset.id, b.dataset.id==="sleep" ? 9999 : nowMin()+60); render(); },
+  askSkip(){ const until = nowMin()+120; questions(nowMin()).forEach(q => snooze(q.id, q.id==="sleep" ? 9999 : until)); render(); },
+  askYes(b){
+    const id = b.dataset.id, k = todayKey();
+    if (id==="sleep") { actMsg = "Sleep box ticked"; act(()=>editDay(k,d=>{ d.sleep = true; })); return; }
+    const r = routine(k).find(x=>x.id===id); if (!r) { render(); return; }
+    const m = stepMeal(r,k), wz = stepWater(r), p = plan(k), tick = d => { d.done = d.done||{}; d.done[id] = true; };
+    if (r.tag==="Training" && p.type!=="rest" && r.txt.indexOf(p.title)===0) { editDay(k,tick); go("train"); return; }
+    if (m && stockStarted() && MEALS[m].u) useStock(MEALS[m].u,1);
+    actMsg = m ? "Logged "+MEALS[m].n.slice(0,24) : wz ? "Water logged" : "Checked off";
+    act(()=>editDay(k,d=>{ tick(d);
+      if (m) { const M = MEALS[m], f = {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:M.n,k:M.k,p:M.p,m:m}; if (M.u && stockStarted()) f.u = M.u; d.food = (d.food||[]).concat(f); }
+      if (wz && (d.water||0)<wz) { const add = wz-(d.water||0); d.wlog = (d.wlog||[]).concat(add); d.water = wz; } }));
+    uploadSchedule();
+  },
   focusWt(){ const el = $("wt"); if (el) { el.scrollIntoView({block:"center"}); el.focus(); } },
   showRoutine(){ const d = openFold("routine"); if (d) { UI.routine = true; const nx = d.querySelector("li.next") || d; nx.scrollIntoView({block:"center"}); } },
   coachFood(b){ const id = b.dataset.id; editDay(cur,d=>{ d.done=d.done||{}; d.done[id]=true; }); go("food"); },
