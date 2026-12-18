@@ -1730,7 +1730,7 @@ function mealRow(time, id) {
   return '<li class="t-meal'+(logged?" on":"")+'"><span><span class="t-mt">'+esc(time)+'</span><b>'+esc(m.n)+'</b><span class="small mute">about '+fmtN(m.k)+' kcal · '+m.p+' g protein'+(left!=null&&stockStarted()?' · '+left+' prepped':'')+'</span>'
     + (short.length?'<span class="small lowrow">Short on: '+esc(short.join(", "))+'</span>':'')
     + (m.r?'<button class="btn ghost t-rb" data-a="recipe" data-r="'+m.r+'">Recipe</button>':'')+'</span>'
-    + '<button class="'+(logged?"t-logged":"btn red")+'" data-a="logMeal" data-m="'+id+'"'+(logged?" disabled":"")+'>'+(logged?T_CHECK+"Logged":"Log")+'</button></li>';
+    + '<button class="'+(logged?"t-logged":"btn red")+'" data-a="logMeal" data-m="'+id+'"'+(logged?' aria-pressed="true" title="Tap to unlog"':"")+'>'+(logged?T_CHECK+"Logged":"Log")+'</button></li>';
 }
 function recipeCard(id, open) {
   const r = RECIPES[id];
@@ -1743,7 +1743,7 @@ function mealsCard() {
   return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / 6</span></div><ul class="t-meals">'
       + mealRow("Breakfast · "+fmtT(W+30), mp[0]) + mealRow("Lunch · "+fmtT(mins(s.lunch)), mp[1]) + mealRow("Pre-workout · "+fmtT(dow===6||dow===0?16*60:T-60), mp[2])
       + mealRow("After training · "+fmtT(T+105), "shake") + mealRow("Dinner · "+fmtT(Math.max(T+180,19*60)), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
-      + '</ul><p class="t-hint">Tap Log as you eat each one. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
+      + '</ul><p class="t-hint">Tap Log as you eat each one. Tap Logged to undo it. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
 }
 let openRecipe = "";
 function viewKitchen() {
@@ -2084,7 +2084,10 @@ const A = {
   run(){ const a=num($("runDist").value), m=num($("runMin").value); if (!(a>0)&&!(m>0)) { $("runDist").focus(); return; } act(()=>editDay(cur,d=>{ d.run=Object.assign({},d.run); if (a>0) d.run.dist=a; else delete d.run.dist; if (m>0) d.run.min=m; else delete d.run.min; })); },
   quick(b){ const x=FOODS.concat(settings().foods||[])[+b.dataset.i]; if (x) addFood(x.n,x.k,x.p,x.u,x.m); },
   kview(b){ kview = b.dataset.v; entering = true; render(); },
-  logMeal(b){ const m = MEALS[b.dataset.m]; if (m) addFood(m.n,m.k,m.p,m.u,b.dataset.m); },
+  logMeal(b){ const id = b.dataset.m, m = MEALS[id]; if (!m) return;
+    const f = (day(cur).food||[]).find(x=>x.m===id);
+    if (f) { if (f.u) useStock(f.u,-1); actMsg = "Unlogged "+String(m.n).slice(0,28); act(()=>editDay(cur,d=>{ d.food=(d.food||[]).filter(x=>x.id!==f.id); })); uploadSchedule(); }
+    else addFood(m.n,m.k,m.p,m.u,id); },
   recipe(b){ openRecipe = b.dataset.r; kview = "prep"; go("kitchen"); const el = $("rc_"+openRecipe); if (el) el.scrollIntoView({block:"center"}); },
   stock(b){ const it = STOCK.find(x=>x[0]===b.dataset.id); editStock(q => { q[it[0]] = (q[it[0]]||0) + (+b.dataset.d)*it[5]; }); render(); uploadSchedule(); },
   bought(b){ const it = STOCK.find(x=>x[0]===b.dataset.id); editStock(q => { q[it[0]] = Math.max(q[it[0]]||0, 0) + it[3]; }); toast("Restocked: "+it[1]); render(); uploadSchedule(); },
