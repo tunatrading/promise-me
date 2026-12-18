@@ -341,7 +341,7 @@ main{background:radial-gradient(circle,#ffffff12 1px,transparent 1.2px) 0 0/18px
 .tabs button.home[aria-current="page"]{background:linear-gradient(160deg,#ff5468,#e0122f 60%,#a80a22);box-shadow:0 0 0 3px #ff3b4e,0 8px 26px #ff3b4e99}
 #timer{bottom:calc(100px + env(safe-area-inset-bottom,0px));background:#f6f3f8;color:#0b0a0d;margin:0 12px}
 #timer button{border-color:#0b0a0d;color:#0b0a0d}
-#toast{background:#f6f3f8;color:#0b0a0d}
+#toast{background:#f6f3f8;color:#0b0a0d;z-index:40;top:calc(96px + env(safe-area-inset-top,0px))}
 .btn{border-color:#ffffff38;background:#ffffff0f}
 .btn.solid{background:var(--ink);color:#0b0a0d;border-color:var(--ink)}
 .btn.red{background:linear-gradient(160deg,#ff5468,#e0122f);border-color:transparent;box-shadow:0 6px 20px #ff3b4e59}
@@ -808,6 +808,14 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
 .g-d{font-weight:700;color:var(--mute)}
 .g-d.up{color:var(--good)}.g-d.dn{color:var(--warn)}
 
+.fold>summary{padding:16px;margin:-16px;min-height:24px}
+.fold[open]>summary{margin-bottom:-8px}
+.tip{margin:0}.tip>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--body);color:var(--mute);padding:8px 12px;border-radius:999px;border:1px solid var(--line);min-height:34px;cursor:pointer}
+.tip>summary::-webkit-details-marker{display:none}.tip>summary::before{content:"i";display:grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;font:700 10px/1 var(--body)}
+.tip[open]>summary{margin-bottom:8px}
+.t-msg.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t-msg{cursor:pointer}
+.t-tile .small.mute{display:none}
 /* === END-SCREEN-CSS === */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -1078,8 +1086,10 @@ async function pull() {
     const a = document.activeElement;
     if (!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render();
     flush();
-  } catch(e) { setSync("Saved on this device. Sync will retry."); }
+  } catch(e) { setSync("Saved on this device. Sync will retry."); clearTimeout(pullRetry); pullRetry = setTimeout(pull, 30000); }
 }
+let pullRetry = 0;
+window.addEventListener("online", () => { if (db && !synced) pull(); });
 async function flush() {
   if (!db || !synced || flushing || !dirty.size) return;
   flushing = true; setSync("Saving...");
@@ -1135,10 +1145,13 @@ async function initSync() {
 }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
-  if (db) { if (dirty.size) flush(); else pull(); }
+  if (db) { if (dirty.size && synced) flush(); else pull(); }
   stravaSync();
-  if (cur !== todayKey() && Date.now()-lastTouch > 4*3600e3) { cur = todayKey(); render(); }
+  const tk = todayKey();
+  if (tk !== seenToday) { if (cur === seenToday) cur = tk; seenToday = tk; render(); }
+  else if (cur !== tk && Date.now()-lastTouch > 4*3600e3) { cur = tk; render(); }
 });
+let seenToday = todayKey();
 let lastTouch = Date.now();
 document.addEventListener("pointerdown", () => lastTouch = Date.now(), true);
 
@@ -1246,10 +1259,11 @@ function suggest(exId, sets, lo, hi, hist) {
     return {w:nw,tone:"up",text: nw<0 ? "Every set hit "+hi+". Cut the assist to "+fmtN(-nw)+" lb." : nw===0 ? "Every set hit "+hi+". Go to bodyweight." : "Every set hit "+hi+". Go up to "+fmtN(nw)+" lb, aim for "+lo+" or more."};
   }
   if (hist.length>=3 && e.inc && hist.slice(0,3).every(h=>topW(h)===w) && total(hist[0])<=total(hist[2])) {
-    const nw = w>0 ? Math.round(w*0.9/5)*5 : w-e.inc*2;
+    const nw = w>0 ? Math.min(w-e.inc, Math.round(w*0.9/5)*5) : w-e.inc*2;
+    if (w>0 && nw<=0 || (w<=0 && !e.bw)) return {w:w,tone:"hold",reps:reps,text:"Stay at "+fmtW(w)+". Add a rep wherever you can."};
     return {w:nw,tone:"down",text:"Stuck for 3 sessions. Reset to "+fmtW(nw)+" and build back up."};
   }
-  if (reps[0]<lo-1 && e.inc) { const nw = w-e.inc; return {w:nw,tone:"down",text:"First set fell well under "+lo+". Drop to "+fmtW(nw)+"."}; }
+  if (reps[0]<lo-1 && e.inc && (exId==="pullup" || w-e.inc>0)) { const nw = w-e.inc; return {w:nw,tone:"down",text:"First set fell well under "+lo+". Drop to "+fmtW(nw)+"."}; }
   return {w:w,tone:"hold",reps:reps,text:"Stay at "+fmtW(w)+". Beat "+reps.join(", ")+" reps."};
 }
 const BAR = {squat:1,rdl:1,bench:1};
@@ -1417,17 +1431,18 @@ function coach() {
    and logs what it implies (the meal, the water, the sleep box). "Not yet" asks again in an hour. */
 let SNZ = {}; try { SNZ = JSON.parse(localStorage.getItem("promiseme.snz")||"{}")||{}; } catch(e) {}
 if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}};
-const snooze = (id,until) => { SNZ.u[id] = until; try { localStorage.setItem("promiseme.snz", JSON.stringify(SNZ)); } catch(e) {} };
+const snzDay = () => { if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}}; };
+const snooze = (id,until) => { snzDay(); SNZ.u[id] = until; try { localStorage.setItem("promiseme.snz", JSON.stringify(SNZ)); } catch(e) {} };
 function stepMeal(r, k) { const mp = MEALPLAN[parse(k).getDay()], t = r.txt;
   return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch/.test(t) ? mp[1] : /^Pre-workout/.test(t) ? mp[2] : /^Mass shake/.test(t) ? "shake" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
 function stepWater(r) { return /^32 oz water/.test(r.txt) ? 32 : /^Second bottle/.test(r.txt) ? 64 : null; }
 function questions(now, all) {
-  const k = todayKey(); if ((cur!==k && !all) || pre(k)) return [];
+  snzDay(); const k = todayKey(); if ((cur!==k && !all) || pre(k)) return [];
   const d = day(k), bx = boxes(k), p = plan(k), s = settings(), T = parse(k).getDay()===6 ? mins(s.wake)+60 : mins(s.train), out = [];
   const ok = id => all || !(SNZ.u[id]>now);
-  if (!bx.sleep && now>=mins(s.wake)+20 && ok("sleep")) out.push({id:"sleep", q:"Did you sleep on time?", sub:"Lights out on time last night with 8 hours in bed.", yes:"Yes"});
+  if (!bx.sleep && now>=mins(s.wake)+20 && (all || now<mins(s.wake)+360) && ok("sleep")) out.push({id:"sleep", q:"Did you sleep on time?", sub:"Lights out on time last night with 8 hours in bed.", yes:"Yes"});
   routine(k).forEach(r => {
-    if ((d.done&&d.done[r.id]) || r.t>now-20 || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake/.test(r.txt)) return;
+    if ((d.done&&d.done[r.id]) || r.t>now-20 || (!all && r.t<now-180) || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake/.test(r.txt)) return;
     const m = stepMeal(r,k), wz = stepWater(r), head = r.txt.split(". ")[0];
     if (m) { if ((d.food||[]).some(f=>f.m===m)) return; out.push({id:r.id, q:"Did you eat this?", sub:MEALS[m].n+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
     else if (wz) { if ((d.water||0)>=wz) return; out.push({id:r.id, q:"Did you drink it?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
@@ -1563,7 +1578,7 @@ function viewToday() {
     + '<div class="t-top"><div class="t-av">'+ring((rm.lvl+1)*20, mc, 104, 5, rocco(rm.m), "mood")+'</div>'
     + '<div class="grow"><div class="t-who"><i></i>Rocco · '+T_MW[rm.lvl]+'</div><div class="t-mood">'+esc(rm.label)+'</div>'
     + '<div class="t-pp" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i class="'+(i<=rm.lvl?"on":"")+'"></i>').join("")+'</div></div></div>'
-    + '<h2 class="t-head">'+(newHead?words(c.head,40):esc(c.head))+'</h2><p class="t-msg">'+esc(c.msg)+'</p>'
+    + '<h2 class="t-head">'+(newHead?words(c.head,40):esc(c.head))+'</h2><p class="t-msg'+(heroOpen?"":" clamp")+'" data-a="heroMore">'+esc(c.msg)+'</p>'
     + (c.btn ? '<div class="row">'+cbtn(c.btn,"cta")+(c.alt?cbtn(c.alt,"alt"):"")+'</div>' : '')
     + (c.attn.length ? '<div class="attn" aria-label="Needs attention">'+c.attn.map(x=>'<button data-a="'+x[1]+'"'+x[2]+'>'+esc(x[0])+'</button>').join("")+'</div>' : '')
     + '<div class="t-stats"><div class="cell sm'+(justCompleted?" fresh":"")+'"><span class="d">'+dt.getDate()+'</span>'
@@ -1590,18 +1605,18 @@ function viewToday() {
     + '<div class="t-act"><div class="t-rings3">'+ring(tPct(f.p,t.protein),"#ff3b4e",140,13,ring(tPct(f.k,t.kcal),"#ffc23d",108,13,ring(tPct(w,t.water),"#4fb4ff",76,13,'<div class="t-n5">'+n+'<small>of 5</small></div>',"r5w"),"r5k"),"r5p")+'</div><div class="t-legs">'
     + leg("goFood","protein","Protein",f.p,"/ "+t.protein+" g","#ff5c6c",0)
     + leg("goFood","kcal","Calories",fmtN(f.k),"/ "+fmtN(t.kcal),"#ffc23d",1)
-    + leg("noop","water","Water",w,"/ "+t.water+" oz","#4fb4ff",2)
+    + leg("goWater","water","Water",w,"/ "+t.water+" oz","#4fb4ff",2)
     + '</div></div><div class="t-tiles">'
     + tile("sleep","sleep",T_IC.moon,"Sleep",isGrace(cur)?"Grace":bx.sleep?"Done":"Tap to tick",isGrace(cur)?"Grace day. Sleep is waived, the other four still count.":"Lights out on time last night, 8 hours in bed","#b08cff",3)
     + tile("goTrain","train",p.type==="lift"?T_IC.lift:T_IC.bolt,"Training",bx.train?"Done":"Open",esc(p.title)+(p.run?": "+esc(p.run):""),"#34d987",4)
-    + '</div><button class="btn ghost t-grace'+(isGrace(cur)?" on":"")+'" data-a="grace">'+(isGrace(cur)?"Grace day is on. Tap to remove":"Make this a grace day (event, late night)")+'</button></section>';
+    + '</div><button class="btn ghost t-grace'+(isGrace(cur)?" on":"")+'" data-a="grace">'+(isGrace(cur)?"Grace day on. Tap to remove":"Grace day")+'</button></section>';
   /* water */
   const fill = i => Math.max(0,Math.min(1,(w-32*i)/32)), gfill = Math.max(0,Math.min(1,(w-96)/8)), wl = Math.max(0,t.water-w);
   const full = [0,1,2].filter(i=>fill(i)>=1).concat(gfill>=1?[3]:[]), fr = tFresh("w", full);
   h += '<section class="card t-water"><div class="row"><div class="grow"><div class="eyebrow">Water</div><div class="t-big"><span data-count="'+w+'" data-ck="water">'+w+'</span> <span class="t-of">/ '+t.water+' oz</span></div></div><span class="t-pill'+(wl?"":" good")+'">'+(wl?wl+" oz to go":"Target met")+'</span></div><div class="bottles t-bots">'
-    + [0,1,2].map(i=>'<div class="t-bw'+(fill(i)>=1?" hit":"")+'"><i class="t-cap"></i><button class="bottle t-bot'+(fill(i)>=1?" full":"")+(fr.includes(i)?" t-new":"")+'" data-a="water" data-oz="32" aria-label="Add a 32 ounce bottle"><b data-ak="bt'+i+'" style="height:'+Math.round(fill(i)*100)+'%"></b><span>'+(fill(i)>=1?"32 oz":"+ bottle")+'</span></button><small>'+["By noon","By 4 pm","By 8 pm"][i]+'</small></div>').join("")
+    + [0,1,2].map(i=>'<div class="t-bw'+(fill(i)>=1?" hit":"")+'"><i class="t-cap"></i><button class="bottle t-bot'+(fill(i)>=1?" full":"")+(fr.includes(i)?" t-new":"")+'" data-a="water" data-oz="32" data-i="'+i+'" aria-label="32 ounce bottle"><b data-ak="bt'+i+'" style="height:'+Math.round(fill(i)*100)+'%"></b><span>'+(fill(i)>=1?"32 oz":"+ bottle")+'</span></button><small>'+["By noon","By 4 pm","By 8 pm"][i]+'</small></div>').join("")
     + '<div class="t-bw g'+(gfill>=1?" hit":"")+'"><button class="bottle glass t-bot'+(gfill>=1?" full":"")+(fr.includes(3)?" t-new":"")+'" data-a="water" data-oz="8" aria-label="Add an 8 ounce glass"><b data-ak="btg" style="height:'+Math.round(gfill*100)+'%"></b><span>'+(gfill>=1?"8 oz":"+ glass")+'</span></button><small>Dinner</small></div></div>'
-    + '<div class="row"><span class="t-hint grow">Three bottles and a glass at dinner makes '+t.water+' oz.</span><button class="btn ghost" data-a="waterUndo"'+(w?"":" disabled")+'>Undo</button></div></section>';
+    + '<div class="row"><span class="t-hint grow">Tap a full bottle to empty it.</span><button class="btn ghost" data-a="waterUndo"'+(w?"":" disabled")+'>Undo</button></div></section>';
   /* weigh-in */
   h += '<section class="card t-weigh"'+(d.weight?' data-fold="weigh"':'')+'><div class="row"><h2 class="grow">Morning weigh-in</h2>'+(d.weight?'<span class="val">'+fmtN(d.weight)+' lb</span>':'')+'</div><div class="row"><span class="t-wt"><input id="wt" type="number" inputmode="decimal" step="0.1" placeholder="0.0" value="'+(d.weight||"")+'" aria-label="Weight in pounds"></span><button class="btn solid" data-a="weight">Save</button></div></section>';
   /* routine timeline */
@@ -1860,12 +1875,15 @@ function viewProgress() {
 /* ---- (merge gap) ---- */
 /* ---- zone boundary ---- */
 let prevAk = {}, prevC = {}, entering = true;
+let heroOpen = false;
+const TIPS = '.t-five .t-note, .t-hint, .g-now>.small.mute, .g-end>.small.mute, .g-bw>.small.mute, .g-calc>.small.mute, .g-sel>.small.mute, .bodylab .grow>.small.mute';
+function tips(v) { v.querySelectorAll(TIPS).forEach(el => { if (el.closest('.fbody,.tip,details:not(.fold)') || !el.textContent.trim()) return; const d = document.createElement('details'); d.className = 'tip'; const sm = document.createElement('summary'); sm.textContent = 'Info'; el.replaceWith(d); d.append(sm, el); }); }
 function render() {
   header(); akN = 0;
   const v = $("view"), top = v.scrollTop;
   v.classList.toggle("enter", entering);
   v.innerHTML = tab==="train" ? viewTrain() : tab==="food" ? viewFood() : tab==="kitchen" ? viewKitchen() : tab==="progress" ? viewProgress() : viewToday();
-  foldAll(v); v.scrollTop = top; justCompleted = false;
+  foldAll(v); tips(v); v.scrollTop = top; justCompleted = false;
   v.querySelectorAll("[data-count]").forEach(el => {     // numbers roll from their old value; the body score rolls up from 0 when you arrive
     const to = +el.dataset.count, ck = el.dataset.ck, k = ck ? cur+ck : "", from = ck ? (prevC[k]!==undefined ? prevC[k] : to) : (entering ? 0 : to), t0 = performance.now();
     if (ck) prevC[k] = to;
@@ -2018,6 +2036,8 @@ const val = id => { const el=$(id); return el ? (el.value!==""?el.value:el.place
 /* ---------- actions ---------- */
 const A = {
   noop(){},
+  goWater(){ const e = document.querySelector('.t-bot'); if (e) e.scrollIntoView({block:'center',behavior:'smooth'}); },
+  heroMore(){ heroOpen = !heroOpen; render(); },
   goFood(){ go("food"); }, goTrain(){ go("train"); }, goShop(){ kview = "stock"; go("kitchen"); }, goProgress(){ go("progress"); },
   goNow(){ cur = todayKey(); go("today"); },
   goSetup(){ cur = SETUP_DAY; go("today"); },
@@ -2059,7 +2079,9 @@ const A = {
   pick(b){ cur = b.dataset.k; go("today"); },
   sleep(){ if (isGrace(cur)) { toast("Grace day. Sleep is already waived."); return; } act(()=>editDay(cur,d=>d.sleep=!d.sleep)); },
   grace(){ const on = !isGrace(cur); actMsg = "Grace day set"; act(()=>editDay(cur,d=>{ d.grace = on; })); if (!on) toast("Grace day removed"); },
-  water(b){ act(()=>editDay(cur,d=>{ d.wlog=(d.wlog||[]).concat(+b.dataset.oz); d.water=(d.water||0)+ +b.dataset.oz; })); },
+  water(b){ const bi = b.dataset.i;
+    if (bi!==undefined && (day(cur).water||0) >= 32*(+bi+1)) { actMsg = "Removed 32 oz"; act(()=>editDay(cur,d=>{ const l=(d.wlog||[]).slice(), j=l.lastIndexOf(32); if (j>=0) l.splice(j,1); d.wlog=l; d.water=Math.max(0,(d.water||0)-32); })); return; }
+    act(()=>editDay(cur,d=>{ d.wlog=(d.wlog||[]).concat(+b.dataset.oz); d.water=(d.water||0)+ +b.dataset.oz; })); },
   waterUndo(){ act(()=>editDay(cur,d=>{ const l=d.wlog||[]; const oz=l.length?l.pop():32; d.wlog=l; d.water=Math.max(0,(d.water||0)-oz); })); },
   weight(){ const w=num($("wt").value); act(()=>editDay(cur,d=>{ if (w>0) d.weight=w; else delete d.weight; })); },
   step(b){ const id=b.dataset.id; actMsg="Done"; act(()=>editDay(cur,d=>{ d.done=d.done||{}; if (d.done[id]) delete d.done[id]; else d.done[id]=true; })); },
@@ -2068,6 +2090,7 @@ const A = {
     if (cur0 && cur0.r>0) { openEx = id; act(()=>editLift(cur,L=>{ L.ex[id][i]=null; })); return; }
     const r=num(val("r_"+id+"_"+i)), w=num(val("w_"+id+"_"+i));
     if (!(r>0)) { const el=$("r_"+id+"_"+i); if (el) el.focus(); return; }
+    if (!EX[id].bw && !(Math.abs(w)>0)) { const el=$("w_"+id+"_"+i); if (el) el.focus(); toast("Type the weight you used"); return; }
     let bestBefore = 0, had = false;
     for (const k in S.lifts) ((S.lifts[k].ex||{})[id]||[]).forEach(x => { if (x&&x.r>0) { bestBefore = Math.max(bestBefore,e1rm(x)); if (k!==cur) had = true; } });
     const isPR = had && w>0 && e1rm({w:w,r:r})>bestBefore+0.01;
@@ -2078,10 +2101,12 @@ const A = {
     if (isPR) { confetti(60); buzz([40,30,90]); }
     startTimer(b.dataset.big==="1"?150:75, EX[id].n);
   },
-  finish(){ act(()=>editLift(cur,L=>{ L.finished=!L.finished; })); stopTimer(); },
+  finish(){ const L0 = S.lifts[cur]||{}, n = Object.keys(L0.ex||{}).reduce((a,k)=>a+(L0.ex[k]||[]).filter(x=>x&&x.r>0).length,0);
+    if (!L0.finished && !n) { toast("Log a set first, or use the backup workout below"); return; }
+    act(()=>editLift(cur,L=>{ L.finished=!L.finished; })); stopTimer(); },
   manual(){ act(()=>editDay(cur,d=>d.trainManual=!d.trainManual)); },
   feel(b){ act(()=>editDay(cur,d=>{ d.run=Object.assign({},d.run,{feel:b.dataset.v}); const a=num($("runDist").value), m=num($("runMin").value); if (a>0) d.run.dist=a; if (m>0) d.run.min=m; })); },
-  run(){ const a=num($("runDist").value), m=num($("runMin").value); if (!(a>0)&&!(m>0)) { $("runDist").focus(); return; } act(()=>editDay(cur,d=>{ d.run=Object.assign({},d.run); if (a>0) d.run.dist=a; else delete d.run.dist; if (m>0) d.run.min=m; else delete d.run.min; })); },
+  run(){ const a=num($("runDist").value), m=num($("runMin").value); if (!(a>0)&&!(m>0)) { if (day(cur).run && !day(cur).run.sid) { actMsg = "Run removed"; act(()=>editDay(cur,d=>{ delete d.run; })); } else $("runDist").focus(); return; } act(()=>editDay(cur,d=>{ d.run=Object.assign({},d.run); if (a>0) d.run.dist=a; else delete d.run.dist; if (m>0) d.run.min=m; else delete d.run.min; })); },
   quick(b){ const x=FOODS.concat(settings().foods||[])[+b.dataset.i]; if (x) addFood(x.n,x.k,x.p,x.u,x.m); },
   kview(b){ kview = b.dataset.v; entering = true; render(); },
   logMeal(b){ const id = b.dataset.m, m = MEALS[id]; if (!m) return;
@@ -2130,8 +2155,16 @@ const A = {
   },
   async pushTest(){ const m = $("pushMsg"); try { const r = await pmCall({op:"test"}); m.textContent = r.ok ? "Test sent. It should arrive in a few seconds." : "No device is registered. Turn notifications off and on again."; } catch(e) { m.textContent = "Couldn't reach the server."; } },
   async pushOff(){ try { await pmCall({op:"unsubscribe"}); } catch(e) {} try { localStorage.removeItem("promiseme.push"); localStorage.removeItem("promiseme.sched"); } catch(e) {} render(); },
-  useCode(){ const v = $("code").value.trim(), m = $("pushMsg"); if (v.length<16) { m.textContent = "A sync code is at least 16 characters."; return; } if (v===syncCode()) { m.textContent = "That is already this phone's code."; return; }
-    localStorage.setItem("promiseme.code", v); localStorage.removeItem("promiseme.push"); localStorage.removeItem("promiseme.sched"); S = {days:{},lifts:{},meta:{}}; dirty = new Set(); base = clone(S); persist(); synced = false; render(); pull().then(()=>toast("Linked. Turn notifications on again for this phone.")); },
+  async useCode(){ const v = $("code").value.trim(), m = $("pushMsg"); if (v.length<16) { m.textContent = "A sync code is at least 16 characters."; return; } if (v===syncCode()) { m.textContent = "That is already this phone's code."; return; }
+    const old = { code: syncCode(), S: clone(S), dirty: Array.from(dirty), base: clone(base) };
+    try { localStorage.setItem("promiseme.bak", JSON.stringify({code:old.code, S:old.S, at:Date.now()})); } catch(e) {}
+    m.textContent = "Checking that code...";
+    localStorage.setItem("promiseme.code", v); S = {days:{},lifts:{},meta:{}}; dirty = new Set(); base = clone(S); synced = false;
+    await pull();
+    if (!synced || !Object.keys(S.days).length) {   // unreachable, or nothing under that code (likely a typo): put everything back
+      clearTimeout(pullRetry); localStorage.setItem("promiseme.code", old.code); S = old.S; dirty = new Set(old.dirty); base = old.base; persist(); synced = false; render(); pull();
+      const m2 = $("pushMsg"); if (m2) m2.textContent = "No log found under that code, so nothing changed. Check the code and your signal."; toast("Nothing changed"); return; }
+    localStorage.removeItem("promiseme.push"); localStorage.removeItem("promiseme.sched"); persist(); render(); toast("Linked. Turn notifications on again for this phone."); },
   async copy(){ try { await navigator.clipboard.writeText(JSON.stringify(exportData(),null,1)); $("setMsg").textContent="Copied. Paste it somewhere safe."; } catch(e) { $("setMsg").textContent="Copying was blocked here. Your data is still saved."; } }
 };
 function addFood(n,k,p,u,m) {
