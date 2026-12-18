@@ -816,6 +816,7 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
 .t-msg.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .t-msg{cursor:pointer}
 .t-tile .small.mute{display:none}
+.t-opt>summary{list-style:none;font:600 13px/1 var(--body);color:var(--mute);padding:12px 14px;border:1px dashed var(--line);border-radius:16px;min-height:20px;cursor:pointer}.t-opt>summary::-webkit-details-marker{display:none}.t-opt[open]>summary{margin-bottom:10px}
 /* === END-SCREEN-CSS === */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -1219,7 +1220,7 @@ function routine(k) {
     [lunch+30,"Second bottle done","Water"],
     [L-540,"Last caffeine","Sleep"],
     [16*60+30,"Start third bottle, done by 9 pm","Water"],
-    [T+105,"Mass shake (1,150 kcal)","Food"],
+    [T+105,"Mass shake, optional top-up if you are behind on calories","Food"],
     [Math.max(T+180,19*60),"Dinner: beef or salmon, potatoes, veg. Glass of water","Food"],
     [L-180,(runDay?"Fascia routine":"Posture routine")+". Toe spreaders on. Jaw trainer every other day","Training"],
     [L-150,"Orange glasses on. Lay out tomorrow","Sleep"],
@@ -1234,7 +1235,7 @@ function routine(k) {
   if (sun) it.push([14*60,"Meal prep (90 min), groceries, weekly weigh-in average, plan the week","Food"]);
   else {
     it.push([T, p.title+(p.run?": "+p.run:""), "Training"]);
-    if (!sat) it.push([T-60,"Pre-workout snack + creatine 4-5 g","Food"]);
+    if (!sat) it.push([T-60,"Pre-workout: creatine 4-5 g. Snack is optional","Food"]);
     if (runDay && !sat) it.push([T-150,"Beet juice (run day)","Food"]);
     if (dow===3) it.push([L-200,"Small second meal prep batch","Food"]);
   }
@@ -1434,7 +1435,7 @@ if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}};
 const snzDay = () => { if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}}; };
 const snooze = (id,until) => { snzDay(); SNZ.u[id] = until; try { localStorage.setItem("promiseme.snz", JSON.stringify(SNZ)); } catch(e) {} };
 function stepMeal(r, k) { const mp = MEALPLAN[parse(k).getDay()], t = r.txt;
-  return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch/.test(t) ? mp[1] : /^Pre-workout/.test(t) ? mp[2] : /^Mass shake/.test(t) ? "shake" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
+  return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch/.test(t) ? mp[1] : /^Mass shake/.test(t) ? "shake" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
 function stepWater(r) { return /^32 oz water/.test(r.txt) ? 32 : /^Second bottle/.test(r.txt) ? 64 : null; }
 function questions(now, all) {
   snzDay(); const k = todayKey(); if ((cur!==k && !all) || pre(k)) return [];
@@ -1443,7 +1444,7 @@ function questions(now, all) {
   if (!bx.sleep && now>=mins(s.wake)+20 && (all || now<mins(s.wake)+360) && ok("sleep")) out.push({id:"sleep", q:"Did you sleep on time?", sub:"Lights out on time last night with 8 hours in bed.", yes:"Yes"});
   routine(k).forEach(r => {
     if ((d.done&&d.done[r.id]) || r.t>now-20 || (!all && r.t<now-180) || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake/.test(r.txt)) return;
-    const m = stepMeal(r,k), wz = stepWater(r), head = r.txt.split(". ")[0];
+    const m = stepMeal(r,k), wz = stepWater(r), head = r.txt.split(". ")[0]; if (m==="shake") return;
     if (m) { if ((d.food||[]).some(f=>f.m===m)) return; out.push({id:r.id, q:"Did you eat this?", sub:MEALS[m].n+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
     else if (wz) { if ((d.water||0)>=wz) return; out.push({id:r.id, q:"Did you drink it?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
     else if (r.tag==="Water") { if (bx.water) return; out.push({id:r.id, q:"Did you do this?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes"}); }
@@ -1738,11 +1739,11 @@ function viewFood() {
   return h;
 }
 let kview = "prep";
-function mealRow(time, id) {
+function mealRow(time, id, opt) {
   const m = MEALS[id], logged = (day(cur).food||[]).some(f=>f.m===id);
   const pre = Object.keys(m.u||{}).find(x=>x.indexOf("p_")===0), left = pre ? stockQ(pre) : null;
   const short = stockStarted() ? Object.keys(m.u||{}).filter(x=>stockQ(x)<m.u[x]).map(x=>(STOCK.find(it=>it[0]===x)||[0,x])[1]) : [];
-  return '<li class="t-meal'+(logged?" on":"")+'"><span><span class="t-mt">'+esc(time)+'</span><b>'+esc(m.n)+'</b><span class="small mute">about '+fmtN(m.k)+' kcal · '+m.p+' g protein'+(left!=null&&stockStarted()?' · '+left+' prepped':'')+'</span>'
+  return '<li class="t-meal'+(logged?" on":"")+(opt?" opt":"")+'"><span><span class="t-mt">'+esc(time)+'</span><b>'+esc(m.n)+'</b><span class="small mute">about '+fmtN(m.k)+' kcal · '+m.p+' g protein'+(left!=null&&stockStarted()?' · '+left+' prepped':'')+'</span>'
     + (short.length?'<span class="small lowrow">Short on: '+esc(short.join(", "))+'</span>':'')
     + (m.r?'<button class="btn ghost t-rb" data-a="recipe" data-r="'+m.r+'">Recipe</button>':'')+'</span>'
     + '<button class="'+(logged?"t-logged":"btn red")+'" data-a="logMeal" data-m="'+id+'"'+(logged?' aria-pressed="true" title="Tap to unlog"':"")+'>'+(logged?T_CHECK+"Logged":"Log")+'</button></li>';
@@ -1754,11 +1755,10 @@ function recipeCard(id, open) {
 }
 function mealsCard() {
   const s = settings(), dow = parse(cur).getDay(), mp = MEALPLAN[dow], W = mins(s.wake), T = dow===6 ? W+60 : mins(s.train), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr;
-  const ids = [mp[0],mp[1],mp[2],"shake",mp[3],"casein"], got = ids.filter(id=>(day(cur).food||[]).some(f=>f.m===id)).length;
-  return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / 6</span></div><ul class="t-meals">'
-      + mealRow("Breakfast · "+fmtT(W+30), mp[0]) + mealRow("Lunch · "+fmtT(mins(s.lunch)), mp[1]) + mealRow("Pre-workout · "+fmtT(dow===6||dow===0?16*60:T-60), mp[2])
-      + mealRow("After training · "+fmtT(T+105), "shake") + mealRow("Dinner · "+fmtT(Math.max(T+180,19*60)), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
-      + '</ul><p class="t-hint">Tap Log as you eat each one. Tap Logged to undo it. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
+  const ids = [mp[0],mp[1],mp[3],"casein"], got = ids.filter(id=>(day(cur).food||[]).some(f=>f.m===id)).length;
+  return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / 4</span></div><ul class="t-meals">'
+      + mealRow("Breakfast · "+fmtT(W+30), mp[0]) + mealRow("Lunch · "+fmtT(mins(s.lunch)), mp[1]) + mealRow("Dinner · "+fmtT(Math.max(T+180,19*60)), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
+      + '</ul><details class="t-opt"'+([mp[2],"shake"].some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Optional top-ups if you are behind</summary><ul class="t-meals">'+mealRow("Pre-workout snack", mp[2], 1)+mealRow("After training", "shake", 1)+'</ul></details><p class="t-hint">The four meals land near your '+fmtN(s.kcal)+' kcal target. Tap Log as you eat each one. Tap Logged to undo it. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
 }
 let openRecipe = "";
 function viewKitchen() {
