@@ -817,6 +817,10 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
 .t-msg{cursor:pointer}
 .t-tile .small.mute{display:none}
 .t-opt>summary{list-style:none;font:600 13px/1 var(--body);color:var(--mute);padding:12px 14px;border:1px dashed var(--line);border-radius:16px;min-height:20px;cursor:pointer}.t-opt>summary::-webkit-details-marker{display:none}.t-opt[open]>summary{margin-bottom:10px}
+.g-goal{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}.g-goal b{font:700 15px/1.2 var(--display)}.g-goal span{color:var(--mute)}
+.g-ph{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.g-ph i{height:6px;border-radius:4px;background:var(--line)}.g-ph i.done{background:var(--good)}.g-ph i.on{background:var(--marker);box-shadow:0 0 10px var(--marker)}
+.g-plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.g-plan li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);font-size:12.5px;color:var(--mute)}.g-plan li b{color:var(--ink);font:700 14px/1.2 var(--display)}.g-plan li.on{border-color:var(--marker)}
+.g-waist{display:flex;align-items:center;gap:14px}.g-waist svg{flex:1;height:44px}.g-tape{flex-wrap:wrap}.g-tape .f{flex:1 1 40%}
 /* === END-SCREEN-CSS === */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -859,6 +863,14 @@ const START = new Date(2026, 11, 29);        // eating, lifting and the daily X 
 const SETUP_DAY = "2026-12-28";              // grocery shop and housekeeping the day before
 const SETUP = ["Do the full grocery shop. The list is on Kitchen, Stock","Sunday meal prep batch. Steps are on Kitchen, Prep","Set your wake, lunch, class and training times in Gym, Settings","Turn on notifications and send yourself a test","Starting numbers: weigh in, tape measure, front, side and back photos","Set out supplements, shaker and your 32 oz bottle","Pack the gym bag and read through Tuesday's Upper A workout","Hang the wall sheets and the calendar (needs tape or Command strips)","Check you have freezer bags for the prepped meals"];
 const RACE = new Date(2027, 3, 10);          // Tar Heel 10 Miler
+// Goal (juan, 2026-12-18): about 160 lb at 10-11% body fat by the end of summer. kd = offset from his base calories.
+const PHASES = [
+  {n:"Lean bulk", from:"2026-12-29", to:"2027-04-10", lo:0.25, hi:0.9, aim:"+0.5 to 0.75 lb a week", goal:"157-158 lb on race day", kd:0, sat:300},
+  {n:"Push bulk", from:"2027-04-11", to:"2027-05-31", lo:0.5, hi:1, aim:"+0.75 lb a week", goal:"about 163 lb by May 31", kd:0},
+  {n:"Cut", from:"2027-06-01", to:"2027-07-12", lo:-1.25, hi:-0.5, aim:"-0.75 to 1 lb a week", goal:"157-160 lb, lean, by Jul 12", kd:-550, prot:165},
+  {n:"Hold", from:"2027-07-13", to:"2027-09-22", lo:-0.3, hi:0.3, aim:"steady weight", goal:"stay near 160 lb", kd:-150}
+];
+const phaseOf = k => PHASES.find(p=>k<=p.to) || PHASES[PHASES.length-1];
 const DEFAULTS = { wake:"08:00", lunch:"12:30", train:"17:00", lights:"00:00", kcal:3000, protein:150, water:100, foods:[] };
 
 const EX = {
@@ -1175,7 +1187,7 @@ function plan(k) {
   p.week = w; p.dow = dow;
   return p;
 }
-function targets(k) { const s = settings(); return { kcal: s.kcal + (parse(k).getDay()===6?300:0), protein:s.protein, water:s.water }; }
+function targets(k) { const s = settings(), ph = phaseOf(k); return { kcal: s.kcal + ph.kd + (parse(k).getDay()===6?(ph.sat||0):0), protein:Math.max(s.protein, ph.prot||0), water:s.water }; }
 function totals(k) { let kc=0, p=0; (day(k).food||[]).forEach(f => { kc += f.k||0; p += f.p||0; }); return {k:kc,p:p}; }
 function trainDone(k) {
   const d = day(k), p = plan(k);
@@ -1232,6 +1244,7 @@ function routine(k) {
     [L-5,"Check the 5 boxes. X the calendar","All"],
     [L,"Lights out. Room at 65-68 F","Sleep"]
   ];
+  if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+20,"Measure day: waist, chest, arms, thighs. Save them on Gym, Tape measure","Tracking"]);
   if (sun) it.push([14*60,"Meal prep (90 min), groceries, weekly weigh-in average, plan the week","Food"]);
   else {
     it.push([T, p.title+(p.run?": "+p.run:""), "Training"]);
@@ -1806,19 +1819,26 @@ function weightChart(pts) {
     + '<rect x="'+(ex-44).toFixed(1)+'" y="'+(ey-27).toFixed(1)+'" width="46" height="17" rx="8.5" fill="var(--ink)"/><text class="g-tag" x="'+(ex-21).toFixed(1)+'" y="'+(ey-15).toFixed(1)+'" text-anchor="middle">'+fmtN(end.w)+' lb</text></g>'
     + '<text x="'+l+'" y="'+(H-6)+'">'+lab(pts[0].k)+'</text><text x="'+(W-r)+'" y="'+(H-6)+'" text-anchor="end">'+lab(pts[pts.length-1].k)+'</text></svg>';
 }
+function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) return "";
+  const ws = p.map(x=>x.waist), lo = Math.min.apply(null,ws)-0.5, hi = Math.max.apply(null,ws)+0.5, d = ws[ws.length-1]-ws[0];
+  const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
+  return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 function viewProgress() {
   const s = settings(), t = todayKey(), dt = parse(cur);
   const wts = Object.keys(S.days).filter(k=>S.days[k].weight>0).sort().map(k=>({k,w:S.days[k].weight}));
   const avgOf = (endK) => { const seg=wts.filter(p=>p.k<=endK&&p.k>addDays(endK,-7)); return seg.length?seg.reduce((a,p)=>a+p.w,0)/seg.length:null; };
-  const a1 = avgOf(t), a0 = avgOf(addDays(t,-7)), delta = a1!=null&&a0!=null ? a1-a0 : null;
-  let h = miniCoach() + bodyCard() + '<section class="card g-bw"><div class="row"><span class="eyebrow grow">Bodyweight</span>'+(delta!=null?'<span class="chip '+(delta>=0.25&&delta<=1?"up":"down")+'">'+(delta<0.25?"Eat more":delta>1?"Slow down":"On pace")+'</span>':'')+'</div>';
+  const a1 = avgOf(t), a0 = avgOf(addDays(t,-7)), am = avgOf(addDays(t,-14)), delta = a1!=null&&a0!=null ? a1-a0 : null, dPrev = a0!=null&&am!=null ? a0-am : null;
+  const ph = phaseOf(t), pi = PHASES.indexOf(ph), side = d => d==null ? 0 : d<ph.lo ? -1 : d>ph.hi ? 1 : 0, sd = side(delta), two = sd!==0 && side(dPrev)===sd;
+  const bulk = ph.lo>0, chipTxt = sd===0 ? "On pace" : sd<0 ? (bulk?"Eat more":"Too fast") : (ph.hi<0?"Too slow":"Slow down"), dk = (sd<0?200:-200);
+  let h = miniCoach() + bodyCard() + '<section class="card g-bw"><div class="row"><span class="eyebrow grow">Bodyweight</span>'+(delta!=null?'<span class="chip '+(sd===0?"up":"down")+'">'+chipTxt+'</span>':'')+'</div>'
+    + '<div class="g-goal"><b>Goal: 160 lb lean</b><span>Phase '+(pi+1)+' of 4 · '+ph.n+'</span></div><div class="g-ph">'+PHASES.map((x,i)=>'<i class="'+(i<pi?"done":i===pi?"on":"")+'"></i>').join("")+'</div>';
   if (wts.length) {
-    h += '<div class="g-two"><div><div class="g-num">'+(a1!=null?fmtN(a1)+'<small>lb</small>':'<span class="g-none">No weigh-ins this week</span>')+'</div><div class="small mute">7-day average</div></div><div><div class="g-num'+(delta!=null?(delta>=0?" g-pos":" g-neg"):"")+'">'+(delta!=null?(delta>=0?"+":"")+fmtN(delta)+'<small>lb</small>':'<span class="g-none">Needs 2 weeks</span>')+'</div><div class="small mute">Change vs last week</div></div></div>';
-    if (delta!=null) h += '<div class="small">'+(delta<0.25?"Under the +0.5 lb a week target. ":delta>1?"Faster than +0.5 lb a week. Hold calories steady.":"Right around +0.5 lb a week.")+'</div>';
-    if (delta!=null && delta<0.25) h += '<button class="btn red" data-a="bumpKcal">Raise my calorie target to '+fmtN(s.kcal+200)+'</button>';
+    h += '<div class="g-two"><div><div class="g-num">'+(a1!=null?fmtN(a1)+'<small>lb</small>':'<span class="g-none">No weigh-ins this week</span>')+'</div><div class="small mute">7-day average</div></div><div><div class="g-num'+(delta!=null?(sd===0?" g-pos":" g-neg"):"")+'">'+(delta!=null?(delta>=0?"+":"")+fmtN(delta)+'<small>lb</small>':'<span class="g-none">Needs 2 weeks</span>')+'</div><div class="small mute">Change vs last week</div></div></div>';
+    if (two) h += '<button class="btn red" data-a="bumpKcal" data-d="'+dk+'">Off pace 2 weeks: '+(dk>0?"raise":"lower")+' calories to '+fmtN(s.kcal+dk)+'</button>';
     h += wts.length>1 ? weightChart(wts.slice(-60)) : '<div class="small mute">One weigh-in so far. The trend line shows up after the second.</div>';
-    h += '<div class="small mute">Dots are weigh-ins. The red line is the 7-day average.</div>';
+    h += '<div class="small mute">Dots are weigh-ins. The red line is the 7-day average. This phase aims for '+ph.aim+', toward '+ph.goal+'. If you are off pace 2 weeks in a row, a button here moves calories by 200.</div>';
   } else h += '<div class="small mute">Weigh in each morning on the Today tab. The trend and weekly change show here.</div>';
+  h += '<details class="tip"><summary>The plan</summary><ul class="g-plan">'+PHASES.map((x,i)=>'<li class="'+(i===pi?"on":"")+'"><b>'+x.n+'</b><span>'+MON[parse(x.from).getMonth()]+' '+parse(x.from).getDate()+' to '+MON[parse(x.to).getMonth()]+' '+parse(x.to).getDate()+' · about '+fmtN(s.kcal+x.kd)+' kcal · '+x.aim+' · '+x.goal+'</span></li>').join("")+'</ul></details>';
   h += '</section>';
 
   const first = new Date(dt.getFullYear(),dt.getMonth(),1), nd = new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate(), raceK = key(RACE);
@@ -1851,8 +1871,8 @@ function viewProgress() {
   h += '<section class="card" data-fold="lifts">'+gHead("lift","var(--sky)","Every lift",rows.length?'<span class="val">'+rows.length+'</span>':'')+(rows.length?'<div class="scroll"><table class="g-tbl"><tr><th>Lift</th><th class="r">Last best</th><th class="r">Est. max</th><th class="r">Since start</th></tr>'+rows.map(r=>{ const c = r.ch!=null&&r.c>1 ? Math.round(r.ch) : null; return '<tr><td>'+esc(r.n)+'</td><td class="r">'+r.top+'</td><td class="r"><b>'+(r.e?fmtN(Math.round(r.e)):"")+'</b></td><td class="r">'+(c!=null?'<span class="g-d'+(c>0?" up":c<0?" dn":"")+'">'+(c>=0?"+":"")+fmtN(c)+'</span>':"")+'</td></tr>'; }).join("")+'</table></div><div class="small mute">Estimated max is a one-rep estimate from your best set, in pounds.</div>':'<div class="small mute">Log a lifting session on the Train tab. Each lift shows its best set and how far it has moved since your first session.</div>')+'</section>';
 
   const bl = ((S.meta.body||{}).log||[]).slice().sort((a,b)=>a.date<b.date?-1:1), b0 = bl[0], b1 = bl[bl.length-1], dlt = f => b0&&b1&&b0!==b1&&b0[f]&&b1[f] ? " ("+(b1[f]-b0[f]>=0?"+":"")+fmtN(b1[f]-b0[f])+")" : "";
-  h += '<section class="card" data-fold="tape">'+gHead("tape","var(--violet)","Tape measure")+'<div class="small mute">Measure every 2 weeks, same time of day. Chest and arms going up with a steady waist is the goal.</div><div class="row g-tape">'
-    + [["mChest","Chest","chest"],["mArm","Arm","arm"],["mWaist","Waist","waist"]].map(x=>'<label class="f">'+x[1]+' (in)'+dlt(x[2])+'<input type="number" inputmode="decimal" step="0.1" id="'+x[0]+'" placeholder="'+(b1&&b1[x[2]]?b1[x[2]]:"")+'"></label>').join("")
+  h += '<section class="card" data-fold="tape">'+gHead("tape","var(--violet)","Tape measure")+'<div class="small mute">Measure on the first Sunday of each month, same time of day. Chest and arms up with a steady waist means the weight is muscle.</div>'+waistTrend(bl)+'<div class="row g-tape">'
+    + [["mWaist","Waist","waist"],["mChest","Chest","chest"],["mArm","Arm","arm"],["mThigh","Thigh","thigh"]].map(x=>'<label class="f">'+x[1]+' (in)'+dlt(x[2])+'<input type="number" inputmode="decimal" step="0.1" id="'+x[0]+'" placeholder="'+(b1&&b1[x[2]]?b1[x[2]]:"")+'"></label>').join("")
     + '</div><div class="row"><span class="small mute grow">'+(b1?"Last measured "+MON[parse(b1.date).getMonth()]+" "+parse(b1.date).getDate()+".":"No measurements yet.")+'</span><button class="btn solid" data-a="measure">Save</button></div></section>';
 
   h += '<section class="card" data-fold="settings">'+gHead("gear","var(--mute)","Settings")+'<div class="small mute">When class times change, move these and the routine re-times itself. Saturday long runs stay an hour after waking.</div>'
@@ -2145,9 +2165,9 @@ const A = {
     t("sWake","wake"); t("sLunch","lunch"); t("sTrain","train"); t("sLights","lights"); n("sKcal","kcal"); n("sProt","protein"); n("sWater","water");
     S.meta.settings=s; save("meta/settings"); render(); $("setMsg").textContent="Saved. The routine on Today uses the new times."; uploadSchedule();
   },
-  bumpKcal(){ const st=clone(S.meta.settings||{}); st.kcal = settings().kcal+200; S.meta.settings=st; save("meta/settings"); toast("Calorie target is now "+fmtN(st.kcal)); render(); },
-  measure(){ const c=num($("mChest").value), a=num($("mArm").value), w=num($("mWaist").value); if (!(c>0||a>0||w>0)) { $("mChest").focus(); return; }
-    const b=clone(S.meta.body||{}); b.log=(b.log||[]).filter(x=>x.date!==todayKey()); const e={id:"body:"+todayKey(),date:todayKey()}; if (c>0) e.chest=c; if (a>0) e.arm=a; if (w>0) e.waist=w; b.log.push(e); S.meta.body=b; save("meta/body"); toast("Measurements saved"); render(); },
+  bumpKcal(b){ const st=clone(S.meta.settings||{}); st.kcal = settings().kcal+(+(b&&b.dataset.d)||200); S.meta.settings=st; save("meta/settings"); toast("Calorie target is now "+fmtN(st.kcal)); render(); },
+  measure(){ const c=num($("mChest").value), a=num($("mArm").value), w=num($("mWaist").value), th=num($("mThigh").value); if (!(c>0||a>0||w>0||th>0)) { $("mChest").focus(); return; }
+    const b=clone(S.meta.body||{}); const prevE=(b.log||[]).find(x=>x.date===todayKey())||{}; b.log=(b.log||[]).filter(x=>x.date!==todayKey()); const e=Object.assign({},prevE,{id:"body:"+todayKey(),date:todayKey()}); if (c>0) e.chest=c; if (a>0) e.arm=a; if (w>0) e.waist=w; if (th>0) e.thigh=th; b.log.push(e); S.meta.body=b; save("meta/body"); toast("Measurements saved"); render(); },
   async push(){
     const m = $("pushMsg"), b = $("pushBtn"); if (b) b.disabled = true; if (m) m.textContent = "Setting up...";
     try { await enablePush(); render(); toast("Notifications on. Test sent."); confetti(40); }
