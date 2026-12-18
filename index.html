@@ -821,6 +821,8 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
 .g-ph{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.g-ph i{height:6px;border-radius:4px;background:var(--line)}.g-ph i.done{background:var(--good)}.g-ph i.on{background:var(--marker);box-shadow:0 0 10px var(--marker)}
 .g-plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.g-plan li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);font-size:12.5px;color:var(--mute)}.g-plan li b{color:var(--ink);font:700 14px/1.2 var(--display)}.g-plan li.on{border-color:var(--marker)}
 .g-waist{display:flex;align-items:center;gap:14px}.g-waist svg{flex:1;height:44px}.g-tape{flex-wrap:wrap}.g-tape .f{flex:1 1 40%}
+.t-idea{border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 0 28px color-mix(in srgb,var(--gold) 18%,transparent)}.t-idea h2{font-size:20px;margin:0}.t-ik{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--mute)}.t-ik b{font:800 22px/1 var(--display);color:var(--ink)}.t-ik b+b,.t-ik b:nth-of-type(2){margin-left:12px}
+.t-new2{font:700 10px/1 var(--body);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#0b0a0d;background:var(--gold);border-radius:6px;padding:3px 5px;vertical-align:middle}
 /* === END-SCREEN-CSS === */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -944,6 +946,32 @@ const MEALS = {
 };
 // [breakfast, lunch, pre-workout, dinner] for Sun..Sat; the mass shake and casein are daily
 const MEALPLAN = [["eggs","left","pbt","hg"],["bagel","hg","rollup","pasta"],["bagel","hg","yog","pasta"],["bagel","hg","rollup","pasta"],["bagel","sheet","yog","salmon"],["bagel","sheet","rollup","bowl"],["pancakes","sheet","pbt","salmon"]];
+/* Weekly meal ideas. ideas.json sits beside the app and gets new entries each week; he approves or skips each one.
+   Approved ideas are stored whole in meta/ideas.yes so they sync and survive the file changing. */
+let IDEAS = []; try { IDEAS = JSON.parse(localStorage.getItem("promiseme.ideas")||"[]")||[]; } catch(e) {}
+const SLOTS = {breakfast:0, lunch:1, dinner:3}, SLOTN = {breakfast:"Breakfast", lunch:"Lunch", dinner:"Dinner"};
+const okUrl = u => /^https:\/\//.test(u||"") ? u : "";
+const ideaSt = () => Object.assign({yes:{},no:{}}, S.meta.ideas||{});
+const rotation = () => Object.values(ideaSt().yes).filter(x=>x && x.id && SLOTS[x.slot]!==undefined && x.k>0);
+const pendingIdeas = () => { const st = ideaSt(); return IDEAS.filter(x=>x && x.id && x.n && SLOTS[x.slot]!==undefined && x.k>0 && !st.yes[x.id] && !st.no[x.id]); };
+function syncIdeaMeals() { rotation().forEach(x => { const id = "idea_"+x.id; MEALS[id] = {n:String(x.n).slice(0,60), k:Math.round(x.k), p:Math.round(x.p||0), u:{}, r:id, idea:1, src:okUrl(x.src)};
+  RECIPES[id] = {n:String(x.n).slice(0,60), makes:"New in your rotation · about "+Math.round(x.k)+" kcal, "+Math.round(x.p||0)+" g protein", steps:(x.ing&&x.ing.length?["You need: "+x.ing.join(", ")+"."]:[]).concat(x.steps||[]).map(t=>String(t).slice(0,300)), src:okUrl(x.src)}; }); }
+// Fresh-cooked slots can rotate: weekend breakfasts and the cook-fresh dinners. Prepped batches stay as they are.
+const FRESH = {eggs:1, pancakes:1, salmon:1, bowl:1, left:1};
+function mealPlan(k) {
+  const d = parse(k), dow = d.getDay(), mp = MEALPLAN[dow].slice(), rot = rotation(); if (!rot.length) return mp;
+  syncIdeaMeals(); const wk = Math.floor(daysBetween(START, d)/7), tg = targets(k);
+  const tot = a => [a[0],a[1],a[3],"casein"].reduce((x,id)=>[x[0]+MEALS[id].k, x[1]+MEALS[id].p],[0,0]);
+  for (const slot in SLOTS) { const i = SLOTS[slot]; if (!FRESH[mp[i]]) continue;
+    const pool = rot.filter(x=>x.slot===slot); if (!pool.length) continue;
+    const j = (((wk*3 + dow) % (pool.length+1)) + pool.length+1) % (pool.length+1); if (j===pool.length) continue;   // one turn in the cycle keeps the original
+    const tryP = mp.slice(); tryP[i] = "idea_"+pool[j].id; const t = tot(tryP);
+    if (t[0]>=tg.kcal-450 && t[0]<=tg.kcal+300 && t[1]>=tg.protein) mp[i] = tryP[i];   // only swap when the day still hits calories and protein
+  }
+  return mp;
+}
+async function loadIdeas() { if (!PM) return; try { const r = await fetch("ideas.json?d="+todayKey(), {cache:"no-store"}); const j = await r.json();
+  if (Array.isArray(j)) { IDEAS = j.slice(0,60); localStorage.setItem("promiseme.ideas", JSON.stringify(IDEAS)); if (pendingIdeas().length && (tab==="food"||tab==="today")) render(); } } catch(e) {} }
 const RECIPES = {
   hg:{n:"Honey garlic chicken thighs",by:"foodiligence",makes:"4 portions, Sunday prep",steps:["Cut 3 lb boneless thighs into 1-inch chunks. Toss with 1 tbsp oil, salt, pepper and 3 tbsp cornstarch.","Spread on a lined sheet pan. Bake at 425 F for 20-25 min, flipping once, until 165 F inside and browned.","Sauce: simmer 1/2 cup honey, 1/3 cup soy sauce, 3 tbsp mirin, 8-10 minced garlic cloves, 1 tsp pepper flakes and a splash of water for 3-4 min until thick. Toss the chicken in it.","Portion about 1.5 cups chicken + 1.5 cups rice + broccoli per container."]},
   bagel:{n:"Steak, egg and cheese bagel sandwiches",by:"thejosephabell",makes:"5 sandwiches, Sunday prep, freezer",steps:["Season 1.5 lb top sirloin with salt, pepper and garlic powder. Sear 3-4 min per side on medium-high to 125 F, rest 5 min, dice.","Cook 5 slices of bacon until crisp. In the same pan cook 5 eggs.","Toast 5 bagels. Build each: egg, steak, a slice of cheddar, bacon, a small drizzle of honey.","Wrap each in foil or parchment, bag and freeze. To eat: unwrap, wrap in a damp paper towel, microwave 2-2.5 min, flipping halfway."]},
@@ -1433,6 +1461,7 @@ function coach() {
   if (w<wNeed && !c.isWater) attn.push(["Water: "+(wNeed-w)+" oz behind","coachWater",""]);
   if (!c.isFood && pLeft>0 && f.p<tg.protein*frac-30) attn.push(["Protein: "+pLeft+" g to go","goFood",""]);
   const shopN = stockStarted() ? (dt.getDay()===6||dt.getDay()===0 ? shopping() : urgent()) : [];
+  if (pendingIdeas().length) attn.push(["New meal ideas: "+pendingIdeas().length,"goFood",""]);
   if (shopN.length) attn.push(["Groceries: "+shopN.length+" low","goShop",""]);
   const weak = bodyRanks().filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc);
   if (weak.length>1) attn.push(["Weakest: "+weak[0].n,"goProgress",""]);
@@ -1447,7 +1476,7 @@ let SNZ = {}; try { SNZ = JSON.parse(localStorage.getItem("promiseme.snz")||"{}"
 if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}};
 const snzDay = () => { if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}}; };
 const snooze = (id,until) => { snzDay(); SNZ.u[id] = until; try { localStorage.setItem("promiseme.snz", JSON.stringify(SNZ)); } catch(e) {} };
-function stepMeal(r, k) { const mp = MEALPLAN[parse(k).getDay()], t = r.txt;
+function stepMeal(r, k) { const mp = mealPlan(k), t = r.txt;
   return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch/.test(t) ? mp[1] : /^Mass shake/.test(t) ? "shake" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
 function stepWater(r) { return /^32 oz water/.test(r.txt) ? 32 : /^Second bottle/.test(r.txt) ? 64 : null; }
 function questions(now, all) {
@@ -1740,7 +1769,7 @@ function viewFood() {
     + rc("Calories","#ffc23d",kOk,tPct(f.k,t.kcal),'<span data-count="'+f.k+'" data-ck="kcal">'+fmtN(f.k)+'</span>',"of "+fmtN(t.kcal)+" kcal",kOk?"Target met":fmtN(left)+" to go","fk")
     + rc("Protein","#ff5c6c",pOk,tPct(f.p,t.protein),'<span data-count="'+f.p+'" data-ck="prot">'+f.p+'</span>',"of "+t.protein+" g",pOk?"Target met":pl+" g to go","fp")
     + '</div><p class="t-hint" style="text-align:center">'+(left||pl ? "Still to go: "+fmtN(left)+" kcal and "+pl+" g protein."+(left>1000?" The mass shake covers 1,150.":"") : "Both targets met.")+(parse(cur).getDay()===6?" Long-run day: target is 300 higher.":"")+'</p></section>';
-  h += mealsCard();
+  h += ideasCard() + mealsCard() + rotationCard();
   h += '<section class="card" data-fold="quick"><h2>Quick add</h2><div class="quick t-quick">'+FOODS.concat(s.foods||[]).map((x,i)=>'<button data-a="quick" data-i="'+i+'"><b>'+esc(x.n)+'</b><span>'+fmtN(x.k)+' kcal · '+x.p+' g</span><i aria-hidden="true">+</i></button>').join("")+'</div></section>';
   h += '<section class="card" data-fold="other"><h2>Something else</h2>'
     + (sampleFn ? '<div class="row"><input id="est" type="text" placeholder="Describe it: 2 slices pizza and a Coke" aria-label="Describe the food"><button class="btn" data-a="estimate" id="estBtn">Estimate</button></div><div class="small mute" id="estMsg">Claude fills in a rough estimate. Check it, then add.</div>' : '')
@@ -1756,7 +1785,7 @@ function mealRow(time, id, opt) {
   const m = MEALS[id], logged = (day(cur).food||[]).some(f=>f.m===id);
   const pre = Object.keys(m.u||{}).find(x=>x.indexOf("p_")===0), left = pre ? stockQ(pre) : null;
   const short = stockStarted() ? Object.keys(m.u||{}).filter(x=>stockQ(x)<m.u[x]).map(x=>(STOCK.find(it=>it[0]===x)||[0,x])[1]) : [];
-  return '<li class="t-meal'+(logged?" on":"")+(opt?" opt":"")+'"><span><span class="t-mt">'+esc(time)+'</span><b>'+esc(m.n)+'</b><span class="small mute">about '+fmtN(m.k)+' kcal · '+m.p+' g protein'+(left!=null&&stockStarted()?' · '+left+' prepped':'')+'</span>'
+  return '<li class="t-meal'+(logged?" on":"")+(opt?" opt":"")+'"><span><span class="t-mt">'+esc(time)+'</span><b>'+esc(m.n)+(m.idea?' <em class="t-new2">New</em>':'')+'</b><span class="small mute">about '+fmtN(m.k)+' kcal · '+m.p+' g protein'+(left!=null&&stockStarted()?' · '+left+' prepped':'')+'</span>'
     + (short.length?'<span class="small lowrow">Short on: '+esc(short.join(", "))+'</span>':'')
     + (m.r?'<button class="btn ghost t-rb" data-a="recipe" data-r="'+m.r+'">Recipe</button>':'')+'</span>'
     + '<button class="'+(logged?"t-logged":"btn red")+'" data-a="logMeal" data-m="'+id+'"'+(logged?' aria-pressed="true" title="Tap to unlog"':"")+'>'+(logged?T_CHECK+"Logged":"Log")+'</button></li>';
@@ -1764,10 +1793,19 @@ function mealRow(time, id, opt) {
 function recipeCard(id, open) {
   const r = RECIPES[id];
   return '<details class="t-rec" id="rc_'+id+'"'+(open?" open":"")+'><summary>'+esc(r.n)+'</summary><div class="small mute">'+esc(r.makes)+'</div><ol class="small">'+r.steps.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ol>'
-    + (r.by?'<div class="small">From your saves: <a href="https://www.instagram.com/'+r.by+'/" target="_blank" rel="noopener">@'+r.by+' on Instagram</a></div>':'<div></div>')+'</details>';
+    + (r.src?'<div class="small"><a href="'+esc(r.src)+'" target="_blank" rel="noopener">Where this idea came from</a></div>':r.by?'<div class="small">From your saves: <a href="https://www.instagram.com/'+r.by+'/" target="_blank" rel="noopener">@'+r.by+' on Instagram</a></div>':'<div></div>')+'</details>';
 }
+function ideasCard() { const pn = pendingIdeas(); if (!pn.length) return "";
+  const x = pn[0], src = okUrl(x.src);
+  return '<section class="card t-idea"><div class="row"><span class="eyebrow grow">New meal idea · '+pn.length+' to review</span><span class="chip">'+SLOTN[x.slot]+'</span></div><h2>'+esc(x.n)+'</h2>'
+    + '<div class="t-ik"><b>'+fmtN(x.k)+'</b> kcal<b>'+fmtN(x.p||0)+'</b> g protein</div>'
+    + '<details class="tip"><summary>What is in it</summary><div class="small mute">'+esc((x.ing||[]).join(", "))+(x.why?'. '+esc(x.why):'')+(src?' <a href="'+esc(src)+'" target="_blank" rel="noopener">Source</a>':'')+'</div></details>'
+    + '<div class="row"><button class="btn ghost grow" data-a="ideaNo" data-id="'+esc(x.id)+'">Skip</button><button class="btn red grow" data-a="ideaYes" data-id="'+esc(x.id)+'">Add to rotation</button></div></section>'; }
+function rotationCard() { const rot = rotation(); if (!rot.length) return "";
+  return '<section class="card" data-fold="rot"><h2>My rotation</h2><span class="val">'+rot.length+'</span><div class="small mute">These take turns on cook-fresh days (weekend breakfasts, Thursday to Sunday dinners), only when the day still hits your calories and protein. Prepped batches do not change.</div><ul class="log t-log">'
+    + rot.map(x=>'<li><span class="grow"><b>'+esc(x.n)+'</b><br><span class="small mute">'+SLOTN[x.slot]+' · '+fmtN(x.k)+' kcal · '+fmtN(x.p||0)+' g · buy: '+esc((x.ing||[]).join(", "))+'</span></span><button class="x" data-a="ideaDrop" data-id="'+esc(x.id)+'" aria-label="Remove from rotation">&#10005;</button></li>').join("")+'</ul></section>'; }
 function mealsCard() {
-  const s = settings(), dow = parse(cur).getDay(), mp = MEALPLAN[dow], W = mins(s.wake), T = dow===6 ? W+60 : mins(s.train), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr;
+  const s = settings(), dow = parse(cur).getDay(), mp = mealPlan(cur), W = mins(s.wake), T = dow===6 ? W+60 : mins(s.train), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr;
   const ids = [mp[0],mp[1],mp[3],"casein"], got = ids.filter(id=>(day(cur).food||[]).some(f=>f.m===id)).length;
   return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / 4</span></div><ul class="t-meals">'
       + mealRow("Breakfast · "+fmtT(W+30), mp[0]) + mealRow("Lunch · "+fmtT(mins(s.lunch)), mp[1]) + mealRow("Dinner · "+fmtT(Math.max(T+180,19*60)), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
@@ -2127,6 +2165,9 @@ const A = {
   manual(){ act(()=>editDay(cur,d=>d.trainManual=!d.trainManual)); },
   feel(b){ act(()=>editDay(cur,d=>{ d.run=Object.assign({},d.run,{feel:b.dataset.v}); const a=num($("runDist").value), m=num($("runMin").value); if (a>0) d.run.dist=a; if (m>0) d.run.min=m; })); },
   run(){ const a=num($("runDist").value), m=num($("runMin").value); if (!(a>0)&&!(m>0)) { if (day(cur).run && !day(cur).run.sid) { actMsg = "Run removed"; act(()=>editDay(cur,d=>{ delete d.run; })); } else $("runDist").focus(); return; } act(()=>editDay(cur,d=>{ d.run=Object.assign({},d.run); if (a>0) d.run.dist=a; else delete d.run.dist; if (m>0) d.run.min=m; else delete d.run.min; })); },
+  ideaYes(b){ const x = IDEAS.find(i=>i.id===b.dataset.id); if (!x) return; const st = clone(ideaSt()); st.yes[x.id] = {id:x.id,n:x.n,slot:x.slot,k:x.k,p:x.p,src:okUrl(x.src),ing:(x.ing||[]).slice(0,14),steps:(x.steps||[]).slice(0,8)}; S.meta.ideas = st; save("meta/ideas"); syncIdeaMeals(); actMsg = "In your rotation"; act(()=>{}); burst(b,14); },
+  ideaNo(b){ const st = clone(ideaSt()); st.no[b.dataset.id] = 1; S.meta.ideas = st; save("meta/ideas"); toast("Skipped"); render(); },
+  ideaDrop(b){ const st = clone(ideaSt()); delete st.yes[b.dataset.id]; S.meta.ideas = st; save("meta/ideas"); toast("Removed from rotation"); render(); },
   quick(b){ const x=FOODS.concat(settings().foods||[])[+b.dataset.i]; if (x) addFood(x.n,x.k,x.p,x.u,x.m); },
   kview(b){ kview = b.dataset.v; entering = true; render(); },
   logMeal(b){ const id = b.dataset.m, m = MEALS[id]; if (!m) return;
@@ -2237,6 +2278,7 @@ function start(d) {
   tab = ["today","train","food","kitchen","progress"].includes(d&&d.tab) ? d.tab : ["today","train","food","kitchen","progress"].includes(hsh) ? hsh : "today";
   if (d && d.cur && /^\d{4}-\d\d-\d\d$/.test(d.cur)) cur = d.cur;
   render(); stravaReturn(); initSync();
+  loadIdeas();
   if (PM && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
   if (window.claude && window.claude.use) window.claude.use("sample").then(f => { if (f) { sampleFn = f; if (tab==="food" && !/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")) render(); } }).catch(()=>{});
   setInterval(() => { if (tab==="today" && document.visibilityState==="visible" && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")) render(); }, 5*60000);
