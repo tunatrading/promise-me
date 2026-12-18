@@ -887,6 +887,11 @@ const EX = {
   lunge:{n:"Walking lunge (reps each leg)",g:"Legs",inc:10,bw:1},
   calf:{n:"Standing calf raise",g:"Legs",inc:10},
   hkr:{n:"Hanging knee raise",g:"Core",inc:0,bw:1},
+  cablecr:{n:"Cable crunch",g:"Core",inc:5},
+  sideplank:{n:"Side plank (seconds each side)",g:"Core",inc:0,bw:1},
+  hlr:{n:"Hanging leg raise",g:"Core",inc:0,bw:1},
+  abwheel:{n:"Ab wheel rollout",g:"Core",inc:0,bw:1},
+  legraise:{n:"Lying leg raise",g:"Core",inc:0,bw:1},
   pullup:{n:"Pull-up (assisted if needed)",g:"Back",inc:5,bw:1,big:1},
   bench:{n:"Bench press",g:"Chest",inc:5,big:1},
   dbrow:{n:"One-arm dumbbell row",g:"Back",inc:5},
@@ -900,10 +905,10 @@ const EX = {
 };
 // [exercise, sets, low reps, high reps]; high 0 means as many as you can
 const WORKOUTS = {
-  upperA:{n:"Upper A",sub:"Chest and shoulders",ex:[["incdb",4,6,10],["csrow",3,8,12],["dbsp",3,8,12],["lat",4,12,20],["pulldown",3,8,12],["ohtri",3,10,15]]},
-  lower:{n:"Lower",sub:"Legs and core",ex:[["squat",3,5,8],["rdl",3,8,10],["lunge",2,10,10],["calf",3,10,15],["hkr",3,10,15]]},
+  upperA:{n:"Upper A",sub:"Chest and shoulders",ex:[["incdb",4,6,10],["csrow",3,8,12],["dbsp",3,8,12],["lat",4,12,20],["pulldown",3,8,12],["ohtri",3,10,15],["cablecr",3,10,15],["sideplank",2,30,45]]},
+  lower:{n:"Lower",sub:"Legs and core",ex:[["squat",3,5,8],["rdl",3,8,10],["lunge",2,10,10],["calf",3,10,15],["hlr",3,8,15],["abwheel",3,6,12]]},
   upperB:{n:"Upper B",sub:"Back and arms",ex:[["pullup",4,5,10],["bench",3,6,10],["dbrow",3,8,12],["lat",3,12,20],["curl",3,10,12],["pushdown",3,10,15],["facepull",3,15,20],["neck",2,15,15]]},
-  pump:{n:"20-minute pump",sub:"After the run",ex:[["lat",3,15,20],["hammer",3,10,12],["dips",3,0,0],["reardelt",2,15,20]]}
+  pump:{n:"20-minute pump",sub:"After the run",ex:[["lat",3,15,20],["hammer",3,10,12],["dips",3,0,0],["reardelt",2,15,20],["cablecr",3,12,12],["legraise",2,0,0]]}
 };
 // [Tue easy, Fri quality, Sat long] for weeks 1-16
 const RUNS = [
@@ -1215,7 +1220,7 @@ function plan(k) {
   p.week = w; p.dow = dow;
   return p;
 }
-function targets(k) { const s = settings(), ph = phaseOf(k); return { kcal: s.kcal + ph.kd + (parse(k).getDay()===6?(ph.sat||0):0), protein:Math.max(s.protein, ph.prot||0), water:s.water }; }
+function targets(k) { const s = settings(), ph = phaseOf(k); return { kcal: s.kcal + ph.kd + (parse(k).getDay()===6?(ph.sat||0):0), protein:Math.max(s.protein, ph.prot||0), water:s.water + ((S.days[k]||{}).sauna?20:0) }; }
 function totals(k) { let kc=0, p=0; (day(k).food||[]).forEach(f => { kc += f.k||0; p += f.p||0; }); return {k:kc,p:p}; }
 function trainDone(k) {
   const d = day(k), p = plan(k);
@@ -1669,6 +1674,10 @@ function viewToday() {
     + '<p class="t-hint">'+(PM?"Reminders follow these times.":"Phone reminders come from the PROMISE ME calendar on your phone.")+' Change your wake, class and training times under Gym, Settings.</p></section>';
   /* weekly challenge */
   const ch = challenge(monK), cl = Math.max(0,ch.goal-ch.v);
+  { const mo = mondayOf(cur), sn = [0,1,2,3,4,5,6].filter(i=>(S.days[addDays(mo,i)]||{}).sauna).length;
+    h += '<section class="card" data-fold="sauna"><div class="row">'+ring(tPct(sn,3),"var(--warn)",46,5,"","sa")+'<div class="grow"><span class="eyebrow">Sauna this week</span><h2>'+(d.sauna?"Done today":"Sauna")+'</h2></div><span class="val">'+sn+' / 3</span></div>'
+      + '<button class="btn '+(d.sauna?"ghost":"solid")+'" data-a="sauna">'+(d.sauna?"Sauna logged. Tap to undo":"I did a sauna session")+'</button>'
+      + '<p class="t-hint">Aim for 3 to 4 a week, after training or on rest days, never before lifting. Start with 10 to 15 minutes at 170 to 190 F and build to two rounds of 15. Logging one adds 20 oz to today\'s water. Skip it the night before the race.</p></section>'; }
   h += '<section class="card" data-fold="chall"><div class="row">'+ring(tPct(ch.v,ch.goal),ch.done?"var(--good)":"var(--gold)",46,5,'<span class="t-ic" style="--c:var(--gold);background:none">'+T_IC.flag+'</span>',"chall")+'<div class="grow"><div class="eyebrow">This week\'s challenge</div><h2>'+esc(ch.n)+'</h2></div><span class="'+(ch.done?"chip up":"val")+'">'+(ch.done?"Won +100":ch.v+" / "+ch.goal)+'</span></div>'
     + '<div class="t-track" style="--c:'+(ch.done?"var(--good)":"var(--gold)")+'"><b data-ak="challb" style="width:'+tPct(ch.v,ch.goal)+'%"></b></div><p class="t-hint">'+(ch.done?"Done. The 100 bonus points are yours.":cl+" to go by Sunday night for 100 bonus points.")+'</p></section>';
   return h;
@@ -2162,6 +2171,7 @@ const A = {
   finish(){ const L0 = S.lifts[cur]||{}, n = Object.keys(L0.ex||{}).reduce((a,k)=>a+(L0.ex[k]||[]).filter(x=>x&&x.r>0).length,0);
     if (!L0.finished && !n) { toast("Log a set first, or use the backup workout below"); return; }
     act(()=>editLift(cur,L=>{ L.finished=!L.finished; })); stopTimer(); },
+  sauna(){ actMsg = day(cur).sauna ? "Sauna removed" : "Sauna logged. Drink 20 oz extra"; act(()=>editDay(cur,d=>{ if (d.sauna) delete d.sauna; else d.sauna = true; })); },
   manual(){ act(()=>editDay(cur,d=>d.trainManual=!d.trainManual)); },
   feel(b){ act(()=>editDay(cur,d=>{ d.run=Object.assign({},d.run,{feel:b.dataset.v}); const a=num($("runDist").value), m=num($("runMin").value); if (a>0) d.run.dist=a; if (m>0) d.run.min=m; })); },
   run(){ const a=num($("runDist").value), m=num($("runMin").value); if (!(a>0)&&!(m>0)) { if (day(cur).run && !day(cur).run.sid) { actMsg = "Run removed"; act(()=>editDay(cur,d=>{ delete d.run; })); } else $("runDist").focus(); return; } act(()=>editDay(cur,d=>{ d.run=Object.assign({},d.run); if (a>0) d.run.dist=a; else delete d.run.dist; if (m>0) d.run.min=m; else delete d.run.min; })); },
