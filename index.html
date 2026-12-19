@@ -899,7 +899,14 @@ const EX = {
   lat:{n:"Lateral raise",g:"Shoulders",inc:5},
   pulldown:{n:"Lat pulldown",g:"Back",inc:5},
   ohtri:{n:"Overhead cable triceps extension",g:"Arms",inc:5},
-  squat:{n:"Back squat or hack squat",g:"Legs",inc:10,big:1},
+  squat:{n:"Back squat",g:"Legs",inc:10,big:1},
+  hack:{n:"Hack squat or leg press",g:"Legs",inc:10,big:1},
+  legpress:{n:"Leg press",g:"Legs",inc:10},
+  legcurl:{n:"Lying leg curl",g:"Legs",inc:5},
+  bss:{n:"Bulgarian split squat (reps each leg)",g:"Legs",inc:5,bw:1},
+  hipthrust:{n:"Hip thrust",g:"Legs",inc:10,big:1},
+  legext:{n:"Leg extension",g:"Legs",inc:5},
+  seatcalf:{n:"Seated calf raise",g:"Legs",inc:5},
   rdl:{n:"Romanian deadlift",g:"Legs",inc:10,big:1},
   lunge:{n:"Walking lunge (reps each leg)",g:"Legs",inc:10,bw:1},
   calf:{n:"Standing calf raise",g:"Legs",inc:10},
@@ -920,18 +927,18 @@ const EX = {
   dips:{n:"Dips",g:"Chest",inc:5,bw:1},
   reardelt:{n:"Rear-delt fly",g:"Shoulders",inc:5}
 };
-const HOW = {"incdb": "Bench at about 30 degrees. Lower the dumbbells to the sides of your upper chest, press up and slightly in.", "csrow": "Chest on the pad. Pull your elbows back toward your hips, squeeze your shoulder blades, lower slowly.", "dbsp": "Sit tall, dumbbells at ear height. Press straight up until arms are nearly locked, lower under control.", "lat": "Slight bend in the elbows. Raise the dumbbells out to the sides to shoulder height, lower slowly. Go light.", "pulldown": "Grip just wider than shoulders. Pull the bar to your upper chest with elbows driving down, no leaning way back.", "ohtri": "Face away from the cable, rope behind your head. Keep elbows pointing forward and straighten your arms.", "squat": "Bar on your upper back, feet shoulder width. Sit down between your hips until thighs are parallel, drive up through mid-foot.", "rdl": "Soft knees. Push your hips back and slide the bar down your thighs to mid-shin with a flat back, then stand tall.", "lunge": "Take a long step, drop the back knee toward the floor, push through the front heel into the next step.", "calf": "Balls of your feet on the edge. Drop the heels for a full stretch, rise as high as you can, pause at the top.", "hkr": "Hang from a bar. Curl your knees up to your chest by tucking your hips, lower slowly with no swing.", "cablecr": "Kneel under a high cable with the rope by your head. Curl your ribs toward your hips. Hips stay still.", "sideplank": "Elbow under shoulder, body in a straight line from head to feet. Hips stay high.", "hlr": "Hang from a bar. Raise straight legs to hip height or higher by curling your hips up, lower slowly.", "abwheel": "Kneel, roll the wheel forward with a tucked pelvis as far as you can without your low back sagging, pull back.", "legraise": "Lie flat, hands under your hips. Raise straight legs to vertical, lower slowly, low back pressed down.", "pullup": "Hang with hands just wider than shoulders. Pull your chest to the bar, lower all the way. Use the assist machine or a band if needed.", "bench": "Shoulder blades pinched, feet planted. Lower the bar to mid-chest, press up. Always use a spotter or safety bars.", "dbrow": "One hand and knee on a bench, flat back. Pull the dumbbell to your hip, lower to a full stretch.", "curl": "Lie back on an incline bench, arms hanging straight down. Curl without letting your elbows drift forward.", "pushdown": "Elbows pinned to your sides. Push the rope down and spread it apart at the bottom.", "facepull": "Rope at face height. Pull it toward your eyes with elbows high and wide, rotate your hands back.", "neck": "Lie on a bench with your head off the end. Face up for curls: nod chin to chest. Face down for extensions: lift your head to level. Slow reps, small range.", "hammer": "Palms facing each other. Curl the dumbbells up with elbows at your sides.", "dips": "On parallel bars, lean slightly forward. Lower until shoulders are just below elbows, press up.", "reardelt": "Hinge forward or use the reverse pec deck. Open your arms out wide, leading with the elbows, squeeze the back of the shoulders."};
-const MOVES = [["Morning mobility", [["Cat-cow", "On hands and knees. Round your back up to the sky, then arch it and lift your chest. Move with your breath."], ["World's greatest stretch", "Lunge forward, both hands inside the front foot. Drop the elbow toward the floor, then rotate that arm up to the sky."], ["Deep squat hold", "Feet a bit wider than hips. Sit all the way down, heels flat, elbows pushing knees out, chest up."], ["Down dog to cobra", "Hips high in an upside-down V, then glide forward and lower your hips with arms straight and chest open."], ["Thread the needle", "On hands and knees. Slide one arm under your body until the shoulder rests down, then reach it up to the sky."]]], ["Morning abs", [["Reverse crunch", "On your back, knees bent at 90 degrees. Curl your hips off the floor toward your chest, lower slowly."], ["Bicycle crunch", "On your back, hands by your ears. Bring one elbow toward the opposite knee while the other leg extends. Slow, no yanking the neck."], ["Dead bug", "On your back, arms up, knees at 90 degrees. Lower the opposite arm and leg toward the floor with your low back pressed down."], ["Forearm plank", "Elbows under shoulders, body in a straight line. Squeeze glutes and abs. Do not let the hips sag."]]], ["Warm-up and cooldown", [["Warm-up sets", "Before your first big lift do 2 or 3 lighter sets, for example the empty bar, then half, then three quarters of your working weight."], ["Standing calf stretch", "Hands on a wall, one leg back with the heel down. Knee straight for 30 s, then bent for 30 s."], ["Half-kneeling hip flexor stretch", "One knee down, tuck your pelvis under, shift your hips forward until the front of the hip stretches."], ["Figure four glute stretch", "On your back, ankle over the other knee. Pull the bottom leg toward your chest."]]], ["Posture routine", [["Dead hang", "Hang from a bar with straight arms and relaxed shoulders. Let your spine lengthen."], ["Chin tuck", "Back of the head against a wall. Pull your chin straight back to make a double chin, hold 3 s."], ["Wall slide", "Back, elbows and wrists against a wall. Slide your arms up and down without losing contact."], ["Doorway chest stretch", "Forearm on a door frame, elbow at shoulder height. Step through until your chest stretches."], ["Thoracic extension on foam roller", "Roller across your upper back, hands behind your head. Lean back over it gently, move it up a little, repeat."]]], ["After runs", [["Slant board calf stretch", "Stand on a slant board or a curb edge with heels low. Knees straight, then slightly bent."], ["Tibialis raise", "Back against a wall, feet a step out. Lift your toes toward your shins as high as you can."], ["Foam roll calves and quads", "Roll slowly along the muscle. Pause 10 to 20 s on tender spots."], ["Lacrosse ball release", "Lean your glute, the bottom of your foot or your upper chest onto the ball and hold on the tight spot."], ["Strides or finishing sprints", "After an easy run, 4 to 6 runs of about 80 to 100 m. Build to fast but relaxed, walk back to recover."]]]];
+const HOW = {"incdb": "Bench at about 30 degrees. Lower the dumbbells to the sides of your upper chest, press up and slightly in.", "csrow": "Chest on the pad. Pull your elbows back toward your hips, squeeze your shoulder blades, lower slowly.", "dbsp": "Sit tall, dumbbells at ear height. Press straight up until arms are nearly locked, lower under control.", "lat": "Slight bend in the elbows. Raise the dumbbells out to the sides to shoulder height, lower slowly. Go light.", "pulldown": "Grip just wider than shoulders. Pull the bar to your upper chest with elbows driving down, no leaning way back.", "ohtri": "Face away from the cable, rope behind your head. Keep elbows pointing forward and straighten your arms.", "squat": "Bar on your upper back, feet shoulder width. Sit down between your hips until thighs are parallel, drive up through mid-foot.", "rdl": "Soft knees. Push your hips back and slide the bar down your thighs to mid-shin with a flat back, then stand tall.", "lunge": "Take a long step, drop the back knee toward the floor, push through the front heel into the next step.", "calf": "Balls of your feet on the edge. Drop the heels for a full stretch, rise as high as you can, pause at the top.", "hkr": "Hang from a bar. Curl your knees up to your chest by tucking your hips, lower slowly with no swing.", "cablecr": "Kneel under a high cable with the rope by your head. Curl your ribs toward your hips. Hips stay still.", "sideplank": "Elbow under shoulder, body in a straight line from head to feet. Hips stay high.", "hlr": "Hang from a bar. Raise straight legs to hip height or higher by curling your hips up, lower slowly.", "abwheel": "Kneel, roll the wheel forward with a tucked pelvis as far as you can without your low back sagging, pull back.", "legraise": "Lie flat, hands under your hips. Raise straight legs to vertical, lower slowly, low back pressed down.", "pullup": "Hang with hands just wider than shoulders. Pull your chest to the bar, lower all the way. Use the assist machine or a band if needed.", "bench": "Shoulder blades pinched, feet planted. Lower the bar to mid-chest, press up. Always use a spotter or safety bars.", "dbrow": "One hand and knee on a bench, flat back. Pull the dumbbell to your hip, lower to a full stretch.", "curl": "Lie back on an incline bench, arms hanging straight down. Curl without letting your elbows drift forward.", "pushdown": "Elbows pinned to your sides. Push the rope down and spread it apart at the bottom.", "facepull": "Rope at face height. Pull it toward your eyes with elbows high and wide, rotate your hands back.", "neck": "Lie on a bench with your head off the end. Face up for curls: nod chin to chest. Face down for extensions: lift your head to level. Slow reps, small range.", "hammer": "Palms facing each other. Curl the dumbbells up with elbows at your sides.", "dips": "On parallel bars, lean slightly forward. Lower until shoulders are just below elbows, press up.", "reardelt": "Hinge forward or use the reverse pec deck. Open your arms out wide, leading with the elbows, squeeze the back of the shoulders.", "hack": "Shoulders under the pads, feet mid-platform. Lower until thighs pass parallel, push up without locking your knees hard.", "legpress": "Feet shoulder width on the platform. Lower until knees are near 90 degrees with your hips staying on the seat, press up without locking out.", "legcurl": "Lie face down, pad just above your heels. Curl your heels to your glutes, lower slowly. Hips stay on the pad.", "bss": "Back foot on a bench, front foot far enough forward. Drop straight down until the front thigh is parallel, push through the front heel. Hold dumbbells when bodyweight is easy.", "hipthrust": "Upper back on a bench, bar over your hips with a pad. Drive hips up until your body is flat from shoulders to knees, squeeze, lower.", "legext": "Pad on your lower shins. Straighten your legs fully, pause for a second, lower slowly.", "seatcalf": "Pad on your knees, balls of your feet on the plate. Drop your heels for a full stretch, rise up high, pause."};
+const MOVES = [["Morning mobility", [["Cat-cow", "On hands and knees. Round your back up to the sky, then arch it and lift your chest. Move with your breath."], ["World's greatest stretch", "Lunge forward, both hands inside the front foot. Drop the elbow toward the floor, then rotate that arm up to the sky."], ["Deep squat hold", "Feet a bit wider than hips. Sit all the way down, heels flat, elbows pushing knees out, chest up."], ["Down dog to cobra", "Hips high in an upside-down V, then glide forward and lower your hips with arms straight and chest open."], ["Thread the needle", "On hands and knees. Slide one arm under your body until the shoulder rests down, then reach it up to the sky."]]], ["Morning abs", [["Reverse crunch", "On your back, knees bent at 90 degrees. Curl your hips off the floor toward your chest, lower slowly."], ["Bicycle crunch", "On your back, hands by your ears. Bring one elbow toward the opposite knee while the other leg extends. Slow, no yanking the neck."], ["Dead bug", "On your back, arms up, knees at 90 degrees. Lower the opposite arm and leg toward the floor with your low back pressed down."], ["Forearm plank", "Elbows under shoulders, body in a straight line. Squeeze glutes and abs. Do not let the hips sag."]]], ["Warm-up and cooldown", [["Warm-up sets", "Before your first big lift do 2 or 3 lighter sets, for example the empty bar, then half, then three quarters of your working weight."], ["Standing calf stretch", "Hands on a wall, one leg back with the heel down. Knee straight for 30 s, then bent for 30 s."], ["Half-kneeling hip flexor stretch", "One knee down, tuck your pelvis under, shift your hips forward until the front of the hip stretches."], ["Figure four glute stretch", "On your back, ankle over the other knee. Pull the bottom leg toward your chest."]]], ["Posture routine", [["Dead hang", "Hang from a bar with straight arms and relaxed shoulders. Let your spine lengthen."], ["Chin tuck", "Back of the head against a wall. Pull your chin straight back to make a double chin, hold 3 s."], ["Wall slide", "Back, elbows and wrists against a wall. Slide your arms up and down without losing contact."], ["Doorway chest stretch", "Forearm on a door frame, elbow at shoulder height. Step through until your chest stretches."], ["Thoracic extension on foam roller", "Roller across your upper back, hands behind your head. Lean back over it gently, move it up a little, repeat."]]], ["After runs", [["Slant board calf stretch", "Stand on a slant board or a curb edge with heels low. Knees straight, then slightly bent."], ["Tibialis raise", "Back against a wall, feet a step out. Lift your toes toward your shins as high as you can."], ["Foam roll calves and quads", "Roll slowly along the muscle. Pause 10 to 20 s on tender spots."], ["Lacrosse ball release", "Lean your glute, the bottom of your foot or your upper chest onto the ball and hold on the tight spot."], ["Strides or finishing sprints", "Strides: 4 to 6 runs of about 20 s, building to fast but relaxed. Sprints: 15 to 20 s hard at the end of the run, then walk back until your breathing settles."]]]];
 const demo = q => '<a class="g-demo" href="https://www.youtube.com/results?search_query='+encodeURIComponent(q+" how to proper form")+'" target="_blank" rel="noopener">Watch a demo</a>';
 const howTip = id => HOW[id] ? '<details class="tip"><summary>How to do it</summary><div class="small">'+esc(HOW[id])+' '+demo(EX[id].n.replace(/\s*\(.*\)/,""))+'</div></details>' : "";
 // [exercise, sets, low reps, high reps]; high 0 means as many as you can
 const WORKOUTS = {
-  upperA:{n:"Upper A",sub:"Chest and shoulders",ex:[["incdb",4,6,10],["csrow",3,8,12],["dbsp",3,8,12],["lat",4,12,20],["pulldown",3,8,12],["ohtri",3,10,15],["cablecr",3,10,15],["sideplank",2,30,45],["neck",2,15,20]]},
-  lower:{n:"Lower",sub:"Legs and core",ex:[["squat",3,5,8],["rdl",3,8,10],["lunge",2,10,10],["calf",3,10,15],["hlr",3,8,15],["abwheel",3,6,12]]},
-  upperB:{n:"Upper B",sub:"Back and arms",ex:[["pullup",4,5,10],["bench",3,6,10],["dbrow",3,8,12],["lat",3,12,20],["curl",3,10,12],["pushdown",3,10,15],["facepull",3,15,20],["neck",2,15,20]]},
-  pump:{n:"20-minute pump",sub:"After the run",ex:[["lat",3,15,20],["hammer",3,10,12],["dips",3,0,0],["reardelt",2,15,20],["cablecr",3,12,12],["legraise",2,0,0],["neck",2,15,20]]}
+  lowerA:{n:"Lower A",sub:"Squat and hamstrings",ex:[["squat",3,5,8],["rdl",3,8,10],["legpress",2,10,12],["legcurl",3,10,12],["calf",3,10,15],["hlr",3,8,15],["abwheel",3,6,12]]},
+  upperA:{n:"Upper A",sub:"Chest and back",ex:[["bench",4,6,10],["pullup",4,5,10],["incdb",3,8,12],["csrow",3,8,12],["lat",3,12,20],["ohtri",2,10,15],["cablecr",3,10,15],["sideplank",2,30,45],["neck",2,15,20]]},
+  lowerB:{n:"Lower B",sub:"Quads and glutes",ex:[["hack",3,8,12],["bss",2,8,10],["hipthrust",3,8,12],["legext",2,12,15],["seatcalf",3,12,15],["cablecr",3,10,15],["legraise",2,0,0]]},
+  upperB:{n:"Upper B",sub:"Shoulders and arms",ex:[["dbsp",3,8,12],["pulldown",3,8,12],["dbrow",3,8,12],["lat",4,12,20],["curl",3,10,12],["pushdown",3,10,15],["hammer",2,10,12],["facepull",2,15,20],["neck",2,15,20]]}
 };
-// [Tue easy, Fri quality, Sat long] for weeks 1-16
+// [Sun easy, Wed sprint day, Sat long] for weeks 1-16
 const RUNS = [
  ["20 min run-walk","20 min easy + 4 x 20 s strides","2 mi run-walk"],
  ["25 min run-walk","20 min easy + 4 strides","2.5 mi"],
@@ -1238,14 +1245,19 @@ function plan(k) {
   const d = parse(k), dow = d.getDay(), w = weekOf(k), wi = Math.min(Math.max(w,1),16)-1, inPlan = w<=16;
   const run = i => inPlan ? RUNS[wi][i] : "Easy run, your choice";
   let p;
-  if (dow===1) p = {type:"lift",workout:"upperA",title:"Upper A"};
-  else if (dow===3) p = {type:"lift",workout:"lower",title:"Lower"};
-  else if (dow===4) p = {type:"lift",workout:"upperB",title:"Upper B"+(w===16?" (light) + 15 min shakeout":"")};
-  else if (dow===2) p = {type:"run",title:"Easy run",run:run(0),sub:"Conversational pace. Posture routine tonight."};
-  else if (dow===5) p = w===16 ? {type:"rest",title:"Rest. Race tomorrow"} : {type:"run",workout:"pump",title:"Quality run + pump",run:run(1),sub:"The one hard run of the week."};
+  const dl = [4,8,12].includes(w) ? " Recovery week: one set less on every lift." : "";
+  const q = run(1), sprint = !inPlan ? q : wi<2 || /Hills|recovery|Rest/.test(q) ? q : /Tempo|goal pace/.test(q) ? q+", then 4 x 15-20 s sprints" : q.replace(/ \+ .*$/,"")+", then 6 x 15-20 s hard sprints";
+  const L = (id,extra) => ({type:"lift",workout:id,title:WORKOUTS[id].n+(extra||""),sub:WORKOUTS[id].sub+"."+dl});
+  if (dow===1) p = L("lowerA");
+  else if (dow===2) p = L("upperA");
+  else if (dow===3) p = {type:"run",title:"Sprint run",run:sprint,sub:"Easy pace first, sprints at the end. Walk back between them."};
+  else if (dow===4) p = w===16 ? L("upperB"," (light)") : L("lowerB");
+  else if (dow===5) p = w===16 ? {type:"rest",title:"Rest. Race tomorrow"} : L("upperB");
   else if (dow===6) p = {type:"run",title: w===16?"Race day":"Long run",run:run(2),sub: w===16?"Start slow for 2 miles, walk the steepest hill if needed, race the last 2.":"Slow. Eat 300 kcal extra today.",long:1};
-  else p = {type:"rest",title:"Rest, posture, meal prep"};
-  if (k==="2026-12-29") p = {type:"lift",workout:"upperA",title:"Upper A",sub:"First gym day. Monday's session moved here. Pick up your running shoes today too."};
+  else p = w>=16 ? {type:"rest",title:"Rest, posture, meal prep"} : {type:"run",title:"Easy run",run:run(0),sub:"Recovery pace. A 30 min walk counts if you are beat. Meal prep this afternoon."};
+  if (k==="2026-12-29") p = {type:"lift",workout:"upperA",title:"Upper A",sub:"First gym day. Pick up your running shoes today too."};
+  if (k==="2026-12-31") p = L("lowerA");
+  if (k===SETUP_DAY) p = {type:"rest",title:"Setup day. Rest",sub:"Groceries and first meal prep. Lifting starts tomorrow."};
   const o = day(k).wo;
   if (o && WORKOUTS[o]) p = {type:"lift",workout:o,title:WORKOUTS[o].n,swapped:1};
   else if (o==="posture") p = {type:"rest",title:"Posture routine",swapped:1};
@@ -1288,11 +1300,12 @@ function waterPlan(k) { const s = settings(), dow = parse(k).getDay(), W = mins(
   const e1 = W+240, e3 = L-180, T = (dow===6||dow===0) ? 0 : mins(s.train), e2 = Math.min(e3-150, Math.max(e1+180, T ? T-30 : 0, e1+ (e3-e1)/2 - 30));
   const r5 = x => Math.round(x/30)*30; return [[W, r5(e1)], [r5(e1), r5(e2)], [r5(e2), r5(e3)]]; }
 const fmtS = t => fmtT(t).replace(":00","");
+const trainT = k => { const s = settings(), dw = parse(k).getDay(), W = mins(s.wake); return dw===6 ? W+60 : dw===0 ? W+90 : mins(s.train); };
 function routine(k) {
   const s = settings(), p = plan(k), dow = p.dow;
   const W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, lunch = mins(s.lunch);
   const sat = dow===6, sun = dow===0, runDay = p.type==="run";
-  const T = sat ? W+60 : mins(s.train);
+  const T = trainT(k);
   const WP = waterPlan(k), mp = mealPlan(k), mac = id => "About "+fmtN(MEALS[id].k)+" kcal, "+MEALS[id].p+" g protein";
   // [time, title, tag, size (L anchors the day, M is a main block, S is a quick thing), detail]
   const it = [
@@ -1327,14 +1340,14 @@ function routine(k) {
   if (sun || dow===3) it.push([L-50,"Fresh pillowcase","Tracking","S","Clean one tonight. Twice a week keeps oil off your skin"]);
   if (sun) it.push([W+18,"Weekly face photo","Tracking","S","Same spot, same light. Add it on the Face tab"]);
   if (sun) it.push([14*60+5,"Meal prep","Food","M","About 100 min, juice jug included. Then groceries, weekly weigh-in average, plan the week"]);
-  else {
+  if (p.type!=="rest") {
     it.push([T, p.title, "Training", "M", (p.run ? p.run+". " : "")+(p.type==="run" ? "Starts "+fmtT(T) : fmtT(T)+" to "+fmtT(T+90)+", about 90 min")]);
     if (p.type==="lift") it.push([T-10,"Warm-up","Training","S","5 min easy bike or treadmill, then the warm-up sets on Train"]);
-    if (runDay) it.push([T+(sat?75:45),"Cooldown","Training","S","Right after the run: 5 min walk, then calves and hips, 30 s each side"]);
-    if (p.type!=="rest") it.push([T+(sat?90:dow===2?55:95),"Protein after training","Food","S","1 scoop whey or Vega in 10-12 oz water, within the hour"]);
-    if (!sat) it.push([T-60,"Pre-workout: creatine","Food","S","4-5 g (1 level tsp) in water. Snack is optional"]);
-    if (dow===3) it.push([L-200,"Second meal prep batch","Food","M","About 45 min"]);
+    if (runDay) it.push([T+(sat?75:sun?35:45),"Cooldown","Training","S","Right after the run: 5 min walk, then calves and hips, 30 s each side"]);
+    if (p.type!=="rest") it.push([T+(sat?90:sun?50:runDay?55:95),"Protein after training","Food","S","1 scoop whey or Vega in 10-12 oz water, within the hour"]);
+    if (!sat && !sun) it.push([T-60,"Pre-workout: creatine","Food","S","4-5 g (1 level tsp) in water. Snack is optional"]);
   }
+  if (dow===3) it.push([L-200,"Second meal prep batch","Food","M","About 45 min"]);
   return it.map((x,i)=>({t:x[0],txt:x[1],tag:x[2],sz:x[3]||"S",sub:x[4]||"",id:"r"+x[1].slice(0,14).replace(/\W+/g,"")})).sort((a,b)=>a.t-b.t);
 }
 
@@ -1363,7 +1376,7 @@ function suggest(exId, sets, lo, hi, hist) {
   if (reps[0]<lo-1 && e.inc && (exId==="pullup" || w-e.inc>0)) { const nw = w-e.inc; return {w:nw,tone:"down",text:"First set fell well under "+lo+". Drop to "+fmtW(nw)+"."}; }
   return {w:w,tone:"hold",reps:reps,text:"Stay at "+fmtW(w)+". Beat "+reps.join(", ")+" reps."};
 }
-const BAR = {squat:1,rdl:1,bench:1};
+const BAR = {squat:1,rdl:1,bench:1,hipthrust:1};
 const e1rm = s => s.w>0 ? s.w*(1+s.r/30) : 0;
 
 /* ---------- shared visual parts ---------- */
@@ -1486,7 +1499,7 @@ function coach() {
       : {mood:"happy", head:"You are set", msg:"Everything is ready. Eating and lifting start tomorrow. Lights out on time tonight.", attn:[]}; }
   if (pre(cur)) { const dl = daysBetween(parse(cur),START);
     return {mood:"ok", head:"Kickoff is Tue Dec 29", msg:dl+(dl===1?" day":" days")+" to go. Eating and lifting start then. Mon Dec 28 is setup day for groceries and getting organized. Until then your runs still count, and you can log anything for practice.", btn:["See the setup list","goSetup"], attn:[]}; }
-  const now = nowMin(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, T = dt.getDay()===6 ? W+60 : mins(s.train);
+  const now = nowMin(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, T = trainT(key(dt));
   const w = d.water||0, WPc = waterPlan(cur), wNeed = now>=WPc[2][1] ? 96 : now>=WPc[1][1] ? 64 : now>=WPc[0][1] ? 32 : 0;
   const pLeft = Math.max(0,tg.protein-f.p), kLeft = Math.max(0,Math.round(tg.kcal*0.95)-f.k), frac = Math.max(0,Math.min(1,(now-W)/(L-W)));
   const st = streak(), y = addDays(t,-1), missedY = parse(y)>=START && !complete(y) && !isGrace(y);
@@ -1536,7 +1549,7 @@ function stepMeal(r, k) { const mp = mealPlan(k), t = r.txt;
 function stepWater(r) { return /^Bottle 1 done/.test(r.txt) ? 32 : /^Bottle 2 done/.test(r.txt) ? 64 : /^Bottle 3 done/.test(r.txt) ? 96 : null; }
 function questions(now, all) {
   snzDay(); const k = todayKey(); if ((cur!==k && !all) || pre(k)) return [];
-  const d = day(k), bx = boxes(k), p = plan(k), s = settings(), T = parse(k).getDay()===6 ? mins(s.wake)+60 : mins(s.train), out = [];
+  const d = day(k), bx = boxes(k), p = plan(k), s = settings(), T = trainT(k), out = [];
   const ok = id => all || !(SNZ.u[id]>now);
   if (!bx.sleep && now>=mins(s.wake)+20 && (all || now<mins(s.wake)+360) && ok("sleep")) out.push({id:"sleep", q:"Did you sleep on time?", sub:"Lights out on time last night with 8 hours in bed.", yes:"Yes"});
   routine(k).forEach(r => {
@@ -1574,7 +1587,7 @@ function openFold(id) { const d = document.querySelector('details[data-sec="'+id
 const STD = {bench:[99,137,183,236,292], incdb:[38,54,74,96,121], dbsp:[31,45,63,83,105], lat:[9,18,32,49,69], dbrow:[33,54,81,113,149], pulldown:[89,124,166,215,268],
   curl:[17,26,38,51,66], hammer:[18,30,45,63,83], pushdown:[30,55,88,130,176], squat:[132,184,247,320,399], rdl:[115,168,235,313,397], calf:[84,162,271,408,564]};
 const PULLUP = [1,7,14,22,31];
-const PARTS = [["Chest",["bench","incdb"],"Upper A and Upper B"],["Shoulders",["dbsp","lat"],"Upper A, with raises on Upper B and Friday"],["Back",["pulldown","dbrow","pullup"],"Upper A and Upper B"],["Arms",["curl","hammer","pushdown"],"Upper B and the Friday pump"],["Quads",["squat"],"Lower"],["Hamstrings and glutes",["rdl"],"Lower"],["Calves",["calf"],"Lower"]];
+const PARTS = [["Chest",["bench","incdb"],"Upper A and Upper B"],["Shoulders",["dbsp","lat"],"Upper B, with raises on Upper A"],["Back",["pulldown","dbrow","pullup"],"Upper A and Upper B"],["Arms",["curl","hammer","pushdown"],"Upper B, with triceps on Upper A"],["Quads",["squat"],"Lower A and Lower B"],["Hamstrings and glutes",["rdl"],"Lower A and Lower B"],["Calves",["calf"],"Lower A and Lower B"]];
 const LVN = ["Untrained","Beginner","Novice","Intermediate","Advanced","Elite"], LVP = [0,5,20,50,80,95], LVC = ["#e58a96","#f2a900","#4b9cd3","#1c8348","#7b4bd3","#d40f2c"];
 function bodyW() { const ks = Object.keys(S.days).filter(k=>S.days[k].weight>0).sort(); return ks.length ? S.days[ks[ks.length-1]].weight : 148; }
 function liftScore(id) {
@@ -1808,13 +1821,13 @@ function viewTrain() {
       + '<div class="small mute">One exercise opens at a time. Tap another to jump to it. Stop 1-2 reps short of failure.</div>'
       + (p.type==="lift" ? '<button class="btn '+(L.finished?"ghost":"red")+' hold" data-hold="finish">'+(L.finished?"Workout finished. Hold to reopen":"Hold to finish workout")+'</button>' : '')+'</section>';
   }
-  if (p.type==="rest" || parse(cur).getDay()===2) {
+  if (p.type==="rest" || parse(cur).getDay()===0) {
     const nP = POSTURE.filter((x,i)=>d.done&&d.done["p"+i]).length;
     h += '<section class="card g-post"><div class="row"><div class="grow"><div class="eyebrow">10 minutes</div><h2>Posture routine</h2></div>'+ring(100*nP/POSTURE.length, nP===POSTURE.length?"var(--good)":"var(--sky)", 52, 6, '<b class="g-rn" style="font-size:16px">'+nP+'<small class="g-rs">/'+POSTURE.length+'</small></b>', "gpost")+'</div><ol class="g-plist">'
       + POSTURE.map((x,i)=>{ const on=d.done&&d.done["p"+i], m=x.match(/^(.*?)(\s\d.*)$/); return '<li class="'+(on?"done":"")+'"><span class="g-pn">'+(i+1)+'</span><span class="txt"><b>'+(m?m[1]:x)+'</b>'+(m?'<span class="small mute">'+m[2].trim()+'</span>':'')+'</span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="p'+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol></section>';
   }
   h += '<section class="card" data-fold="moves">'+gHead("grid","var(--sky)","Moves guide")+MOVES.map(g=>'<details class="tip"><summary>'+g[0]+'</summary><ul class="g-plan">'+g[1].map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span>'+demo(x[0])+'</li>').join("")+'</ul></details>').join("")+'</section>';
-  h += '<section class="card" data-fold="trainopt">'+gHead("swap","var(--violet)","Change today\'s plan")+'<label class="f">Doing something else today?<select id="wo" data-c="swap"><option value="">Follow the plan</option>'+["upperA","lower","upperB","pump"].map(x=>'<option value="'+x+'"'+(d.wo===x?" selected":"")+'>'+WORKOUTS[x].n+'</option>').join("")+'<option value="posture"'+(d.wo==="posture"?" selected":"")+'>Posture routine only</option></select></label>'
+  h += '<section class="card" data-fold="trainopt">'+gHead("swap","var(--violet)","Change today\'s plan")+'<label class="f">Doing something else today?<select id="wo" data-c="swap"><option value="">Follow the plan</option>'+["lowerA","upperA","lowerB","upperB"].map(x=>'<option value="'+x+'"'+(d.wo===x?" selected":"")+'>'+WORKOUTS[x].n+'</option>').join("")+'<option value="posture"'+(d.wo==="posture"?" selected":"")+'>Posture routine only</option></select></label>'
     + '<div class="small mute">Missed the gym? A 10-15 minute home workout still counts as a backup.</div><button class="btn ghost" data-a="manual">'+(d.trainManual?"Backup counted. Tap to undo":"Count a backup workout as today's training")+'</button></section>';
   return h;
 }
@@ -1868,7 +1881,7 @@ function rotationCard() { const rot = rotation(); if (!rot.length) return "";
   return '<section class="card" data-fold="rot"><h2>My rotation</h2><span class="val">'+rot.length+'</span><div class="small mute">These take turns on cook-fresh days (weekend breakfasts, Thursday to Sunday dinners), only when the day still hits your calories and protein. Prepped batches do not change.</div><ul class="log t-log">'
     + rot.map(x=>'<li><span class="grow"><b>'+esc(x.n)+'</b><br><span class="small mute">'+SLOTN[x.slot]+' · '+fmtN(x.k)+' kcal · '+fmtN(x.p||0)+' g · buy: '+esc((x.ing||[]).join(", "))+'</span></span><button class="x" data-a="ideaDrop" data-id="'+esc(x.id)+'" aria-label="Remove from rotation">&#10005;</button></li>').join("")+'</ul></section>'; }
 function mealsCard() {
-  const s = settings(), dow = parse(cur).getDay(), mp = mealPlan(cur), W = mins(s.wake), T = dow===6 ? W+60 : mins(s.train), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr;
+  const s = settings(), dow = parse(cur).getDay(), mp = mealPlan(cur), W = mins(s.wake), T = trainT(cur), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr;
   const ids = [mp[0],mp[1],mp[3],"casein"], got = ids.filter(id=>(day(cur).food||[]).some(f=>f.m===id)).length;
   return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / 4</span></div><ul class="t-meals">'
       + mealRow("Breakfast · "+fmtT(W+30), mp[0]) + mealRow("Lunch · "+fmtT(mins(s.lunch)), mp[1]) + mealRow("Dinner · "+fmtT(Math.max(T+180,19*60)), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
@@ -1925,7 +1938,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 34;
+const APP_V = 35;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : true; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night"; };
@@ -1962,7 +1975,7 @@ function viewFace() {
   const li = a => '<ul class="g-plan">'+a.map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join("")+'</ul>';
   h += '<section class="card">'+gHead("bolt","#ffd166","Glow and looks")
     + '<details class="tip"><summary>Glow plan</summary>'+li([["Sunscreen every morning, Differin at night","The two steps with the most proof. Differin glow shows around week 8 to 12"],["Vitamin C serum, mornings from "+vitCDay(),"Starts in week 5 so your skin gets used to Differin first. It shows up in your morning list then"],["Moisturizer on slightly damp skin","Holds more water in, so skin looks less dull"],["Eat color every day","Carrots, sweet potato, spinach, the freak juice. Carotenoids add a warm tone in about 6 weeks"],["8 hours of sleep, 96 oz of water","Already in your 5 boxes"],["Fresh pillowcase Sunday and Wednesday","It is in your routine"],["No scrubs or acid exfoliants","Differin already exfoliates. Doubling up causes redness and peeling"]])+'</details>'
-    + '<details class="tip"><summary>Looks: worth doing</summary>'+li([["Lean face","The June cut does more for your jawline than any tool"],["Neck, traps and shoulders","Neck curls and extensions 3 times a week on Train. Start with just your head, then a 5 lb plate on a towel"],["Haircut every 3 to 4 weeks","Ask the barber what suits your face shape. Tidy stray brow hairs only"],["Posture","Chin tucks in the nightly posture routine. Tall posture changes every photo"],["Clothes that fit","Shoulder seams on the shoulder, sleeves snug on the arm"]])+'</details>'
+    + '<details class="tip"><summary>Looks: worth doing</summary>'+li([["Lean face","The June cut does more for your jawline than any tool"],["Neck, traps and shoulders","Neck curls and extensions on both upper days on Train. Start with just your head, then a 5 lb plate on a towel"],["Haircut every 3 to 4 weeks","Ask the barber what suits your face shape. Tidy stray brow hairs only"],["Posture","Chin tucks in the nightly posture routine. Tall posture changes every photo"],["Clothes that fit","Shoulder seams on the shoulder, sleeves snug on the arm"]])+'</details>'
     + '<details class="tip"><summary>Looks: skip these</summary>'+li([["Mewing","No evidence it changes an adult jaw"],["Jaw trainers and hard gum for hours","Small muscle gain, real risk of jaw joint pain. A few minutes at most, stop if it clicks"],["Bonesmashing, peptides, steroids","These cause lasting damage"],["Height gummies for height","At 21 your growth plates are closed. They are calcium and vitamin D that taste good"]])+'</details></section>';
   h += '<section class="card">'+gHead("grid","#ff8fb0","Weekly photo",(facePics.length?'<span class="val">'+facePics.length+'</span>':''));
   if (!faceOK) h += '<div class="small mute">Photos work in the installed phone app, not in this viewer.</div>';
