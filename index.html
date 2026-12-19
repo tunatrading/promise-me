@@ -921,10 +921,10 @@ const EX = {
 };
 // [exercise, sets, low reps, high reps]; high 0 means as many as you can
 const WORKOUTS = {
-  upperA:{n:"Upper A",sub:"Chest and shoulders",ex:[["incdb",4,6,10],["csrow",3,8,12],["dbsp",3,8,12],["lat",4,12,20],["pulldown",3,8,12],["ohtri",3,10,15],["cablecr",3,10,15],["sideplank",2,30,45]]},
+  upperA:{n:"Upper A",sub:"Chest and shoulders",ex:[["incdb",4,6,10],["csrow",3,8,12],["dbsp",3,8,12],["lat",4,12,20],["pulldown",3,8,12],["ohtri",3,10,15],["cablecr",3,10,15],["sideplank",2,30,45],["neck",2,15,20]]},
   lower:{n:"Lower",sub:"Legs and core",ex:[["squat",3,5,8],["rdl",3,8,10],["lunge",2,10,10],["calf",3,10,15],["hlr",3,8,15],["abwheel",3,6,12]]},
-  upperB:{n:"Upper B",sub:"Back and arms",ex:[["pullup",4,5,10],["bench",3,6,10],["dbrow",3,8,12],["lat",3,12,20],["curl",3,10,12],["pushdown",3,10,15],["facepull",3,15,20],["neck",2,15,15]]},
-  pump:{n:"20-minute pump",sub:"After the run",ex:[["lat",3,15,20],["hammer",3,10,12],["dips",3,0,0],["reardelt",2,15,20],["cablecr",3,12,12],["legraise",2,0,0]]}
+  upperB:{n:"Upper B",sub:"Back and arms",ex:[["pullup",4,5,10],["bench",3,6,10],["dbrow",3,8,12],["lat",3,12,20],["curl",3,10,12],["pushdown",3,10,15],["facepull",3,15,20],["neck",2,15,20]]},
+  pump:{n:"20-minute pump",sub:"After the run",ex:[["lat",3,15,20],["hammer",3,10,12],["dips",3,0,0],["reardelt",2,15,20],["cablecr",3,12,12],["legraise",2,0,0],["neck",2,15,20]]}
 };
 // [Tue easy, Fri quality, Sat long] for weeks 1-16
 const RUNS = [
@@ -1284,7 +1284,7 @@ function routine(k) {
     [W,"Wake","Sleep","L","No phone for 30 min"],
     [W+5,"Start bottle 1","Water","S","16 oz right away with a pinch of salt and lemon. Finish by "+fmtS(WP[0][1])],
     [W+15,"Weigh in + photos","Tracking","S","Front, side, back. Then outside light"],
-    [W+20,"AM face and teeth","Tracking","S","Brush before the lemon water. Rinse, moisturizer, SPF 30+. Steps are on the Face tab"],
+    [W+20,"AM face and teeth","Tracking","S","Brush before the lemon water. Rinse, "+(vitC(k)?"vitamin C, ":"")+"moisturizer, SPF 30+. Steps are on the Face tab"],
     [W+25,"1st Step multivitamin","Food","S","1 capful (about 1 fl oz) with breakfast"],
     [W+30,"Breakfast: "+MEALS[mp[0]].n,"Food","M",mac(mp[0])+(sat||sun?". Creatine 4-5 g (1 level tsp)":"")],
     [lunch,"Prepped lunch: "+MEALS[mp[1]].n,"Food","M",mac(mp[1])],
@@ -1305,8 +1305,9 @@ function routine(k) {
     [L-5,"Check the 5 boxes","All","S","X the calendar"],
     [L,"Lights out","Sleep","L","Room at 65-68 F"]
   ];
-  if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+22,"Measure day","Tracking","S","Waist, chest, arms, thighs. Save them on Gym, Tape measure"]);
+  if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+22,"Measure day","Tracking","S","Waist, chest, arms, thighs, neck. Save them on Gym, Tape measure"]);
   it.push([sat ? W+35 : 14*60,"Freak juice","Food","S","10 oz from the fridge jug"+(runDay?", plus 1/2 tsp maca":"")]);
+  if (sun || dow===3) it.push([L-50,"Fresh pillowcase","Tracking","S","Clean one tonight. Twice a week keeps oil off your skin"]);
   if (sun) it.push([W+18,"Weekly face photo","Tracking","S","Same spot, same light. Add it on the Face tab"]);
   if (sun) it.push([14*60+5,"Meal prep","Food","M","About 100 min, juice jug included. Then groceries, weekly weigh-in average, plan the week"]);
   else {
@@ -1905,12 +1906,13 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 27;
+const APP_V = 28;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : true; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night"; };
+const vitC = k => daysBetween(START, parse(k))>=28, vitCDay = () => { const d = new Date(START); d.setDate(d.getDate()+28); return MON[d.getMonth()]+" "+d.getDate(); };
 function faceSteps(k) { return {
-  am:[["ice","Ice or cold spoon under the eyes","1 minute, only if puffy"],["cl","Rinse with lukewarm water","Or a gentle cleanse if oily"],["mo","Moisturizer","Nickel-size amount"],["spf","Sunscreen SPF 30+","Two finger lengths, last step. Every day on Differin"]],
+  am:[["ice","Ice or cold spoon under the eyes","1 minute, only if puffy"],["cl","Rinse with lukewarm water","Or a gentle cleanse if oily"]].concat(vitC(k)?[["vc","Vitamin C serum","3 to 4 drops on dry skin, then wait a minute"]]:[]).concat([["mo","Moisturizer","Nickel-size amount"],["spf","Sunscreen SPF 30+","Two finger lengths, last step. Every day on Differin"]]),
   pm:[["cl","Charcoal cleanser","30 to 60 seconds, lukewarm water"],["dry","Pat dry and wait","Skin fully dry, about 2 minutes"]].concat(difNight(k)?[["dif","Differin","One pea-size amount for the whole face. Avoid eyes, nostrils, lip corners"]]:[]).concat([["mo","Moisturizer","Nickel-size amount"+(difNight(k)?", over the Differin":"")]]) }; }
 const faceAll = k => { const f = faceSteps(k); return f.am.map(x=>"am"+x[0]).concat(f.pm.map(x=>"pm"+x[0])); };
 const faceN = k => { const f = (S.days[k]||{}).face||{}; return faceAll(k).filter(id=>f[id]).length; };
@@ -1938,6 +1940,11 @@ function viewFace() {
   h += '<section class="card">'+gHead("star","var(--sky)","Teeth",'<span class="'+(tn>=teethAll().length?"chip up":"val")+'">'+tn+' / '+teethAll().length+'</span>')
     + list(TEETH,tt,"teethStep","am","Morning")+list(TEETH,tt,"teethStep","pm","Night")
     + '<div class="small mute">No bleach and nothing abrasive. Drink coffee, tea, soda and the freak juice through a straw, then rinse with water. Wait 30 to 60 minutes after acidic drinks before brushing. Dental cleaning every 6 months. Skip charcoal, lemon or vinegar scrubs, turmeric, and peroxide or LED kits. Optional on photo days: a purple color-corrector serum.</div></section>';
+  const li = a => '<ul class="g-plan">'+a.map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join("")+'</ul>';
+  h += '<section class="card">'+gHead("bolt","#ffd166","Glow and looks")
+    + '<details class="tip"><summary>Glow plan</summary>'+li([["Sunscreen every morning, Differin at night","The two steps with the most proof. Differin glow shows around week 8 to 12"],["Vitamin C serum, mornings from "+vitCDay(),"Starts in week 5 so your skin gets used to Differin first. It shows up in your morning list then"],["Moisturizer on slightly damp skin","Holds more water in, so skin looks less dull"],["Eat color every day","Carrots, sweet potato, spinach, the freak juice. Carotenoids add a warm tone in about 6 weeks"],["8 hours of sleep, 96 oz of water","Already in your 5 boxes"],["Fresh pillowcase Sunday and Wednesday","It is in your routine"],["No scrubs or acid exfoliants","Differin already exfoliates. Doubling up causes redness and peeling"]])+'</details>'
+    + '<details class="tip"><summary>Looks: worth doing</summary>'+li([["Lean face","The June cut does more for your jawline than any tool"],["Neck, traps and shoulders","Neck curls and extensions 3 times a week on Train. Start with just your head, then a 5 lb plate on a towel"],["Haircut every 3 to 4 weeks","Ask the barber what suits your face shape. Tidy stray brow hairs only"],["Posture","Chin tucks in the nightly posture routine. Tall posture changes every photo"],["Clothes that fit","Shoulder seams on the shoulder, sleeves snug on the arm"]])+'</details>'
+    + '<details class="tip"><summary>Looks: skip these</summary>'+li([["Mewing","No evidence it changes an adult jaw"],["Jaw trainers and hard gum for hours","Small muscle gain, real risk of jaw joint pain. A few minutes at most, stop if it clicks"],["Bonesmashing, peptides, steroids","These cause lasting damage"],["Height gummies for height","At 21 your growth plates are closed. They are calcium and vitamin D that taste good"]])+'</details></section>';
   h += '<section class="card">'+gHead("grid","#ff8fb0","Weekly photo",(facePics.length?'<span class="val">'+facePics.length+'</span>':''));
   if (!faceOK) h += '<div class="small mute">Photos work in the installed phone app, not in this viewer.</div>';
   else {
@@ -1998,7 +2005,7 @@ function viewProgress() {
 
   const bl = ((S.meta.body||{}).log||[]).slice().sort((a,b)=>a.date<b.date?-1:1), b0 = bl[0], b1 = bl[bl.length-1], dlt = f => b0&&b1&&b0!==b1&&b0[f]&&b1[f] ? " ("+(b1[f]-b0[f]>=0?"+":"")+fmtN(b1[f]-b0[f])+")" : "";
   h += '<section class="card" data-fold="tape">'+gHead("tape","var(--violet)","Tape measure")+'<div class="small mute">Measure on the first Sunday of each month, same time of day. Chest and arms up with a steady waist means the weight is muscle.</div>'+waistTrend(bl)+'<div class="row g-tape">'
-    + [["mWaist","Waist","waist"],["mChest","Chest","chest"],["mArm","Arm","arm"],["mThigh","Thigh","thigh"]].map(x=>'<label class="f">'+x[1]+' (in)'+dlt(x[2])+'<input type="number" inputmode="decimal" step="0.1" id="'+x[0]+'" placeholder="'+(b1&&b1[x[2]]?b1[x[2]]:"")+'"></label>').join("")
+    + [["mWaist","Waist","waist"],["mChest","Chest","chest"],["mArm","Arm","arm"],["mThigh","Thigh","thigh"],["mNeck","Neck","neck"]].map(x=>'<label class="f">'+x[1]+' (in)'+dlt(x[2])+'<input type="number" inputmode="decimal" step="0.1" id="'+x[0]+'" placeholder="'+(b1&&b1[x[2]]?b1[x[2]]:"")+'"></label>').join("")
     + '</div><div class="row"><span class="small mute grow">'+(b1?"Last measured "+MON[parse(b1.date).getMonth()]+" "+parse(b1.date).getDate()+".":"No measurements yet.")+'</span><button class="btn solid" data-a="measure">Save</button></div></section>';
 
   h += '<section class="card" data-fold="settings">'+gHead("gear","var(--mute)","Settings")+'<div class="small mute">When class times change, move these and the routine re-times itself. Saturday long runs stay an hour after waking.</div>'
@@ -2304,8 +2311,8 @@ const A = {
     S.meta.settings=s; save("meta/settings"); render(); $("setMsg").textContent="Saved. The routine on Today uses the new times."; uploadSchedule();
   },
   bumpKcal(b){ const st=clone(S.meta.settings||{}); st.kcal = settings().kcal+(+(b&&b.dataset.d)||200); S.meta.settings=st; save("meta/settings"); toast("Calorie target is now "+fmtN(st.kcal)); render(); },
-  measure(){ const c=num($("mChest").value), a=num($("mArm").value), w=num($("mWaist").value), th=num($("mThigh").value); if (!(c>0||a>0||w>0||th>0)) { $("mChest").focus(); return; }
-    const b=clone(S.meta.body||{}); const prevE=(b.log||[]).find(x=>x.date===todayKey())||{}; b.log=(b.log||[]).filter(x=>x.date!==todayKey()); const e=Object.assign({},prevE,{id:"body:"+todayKey(),date:todayKey()}); if (c>0) e.chest=c; if (a>0) e.arm=a; if (w>0) e.waist=w; if (th>0) e.thigh=th; b.log.push(e); S.meta.body=b; save("meta/body"); toast("Measurements saved"); render(); },
+  measure(){ const c=num($("mChest").value), a=num($("mArm").value), w=num($("mWaist").value), th=num($("mThigh").value), nk=num($("mNeck").value); if (!(c>0||a>0||w>0||th>0||nk>0)) { $("mChest").focus(); return; }
+    const b=clone(S.meta.body||{}); const prevE=(b.log||[]).find(x=>x.date===todayKey())||{}; b.log=(b.log||[]).filter(x=>x.date!==todayKey()); const e=Object.assign({},prevE,{id:"body:"+todayKey(),date:todayKey()}); if (c>0) e.chest=c; if (a>0) e.arm=a; if (w>0) e.waist=w; if (th>0) e.thigh=th; if (nk>0) e.neck=nk; b.log.push(e); S.meta.body=b; save("meta/body"); toast("Measurements saved"); render(); },
   async push(){
     const m = $("pushMsg"), b = $("pushBtn"); if (b) b.disabled = true; if (m) m.textContent = "Setting up...";
     try { await enablePush(); render(); toast("Notifications on. Test sent."); confetti(40); }
