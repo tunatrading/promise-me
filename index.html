@@ -837,6 +837,7 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
 .g-fs b{font:700 14.5px/1.2 var(--display)}.g-fs span{font-size:12px;color:var(--mute);font-weight:500}.g-fs.on b{color:var(--good)}
 .tabs{gap:2px}.tabs button:not(.home){font-size:12.5px;padding:11px 0;min-width:0}.tabs button.wide{flex:1.5}
 .g-fl{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;min-width:0}.g-fl .eyebrow{flex:none}.g-fs{width:100%;box-sizing:border-box;min-width:0;white-space:normal}.g-fs b,.g-fs span{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.t-bw small{font-size:10.5px;letter-spacing:0;white-space:normal;text-align:center;line-height:1.25}.t-bw.now small{color:var(--sky);font-weight:800}.t-bw.now .t-bot:not(.full){border-color:var(--sky);box-shadow:0 0 16px #4fb4ff66,inset 0 0 14px #4fb4ff1f}
 /* === END-SCREEN-CSS === */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -888,7 +889,7 @@ const PHASES = [
   {n:"Hold", from:"2027-07-13", to:"2027-09-22", lo:-0.3, hi:0.3, aim:"steady weight", goal:"stay near 160 lb", kd:-150}
 ];
 const phaseOf = k => PHASES.find(p=>k<=p.to) || PHASES[PHASES.length-1];
-const DEFAULTS = { wake:"08:00", lunch:"12:30", train:"17:00", lights:"00:00", kcal:3000, protein:150, water:100, foods:[] };
+const DEFAULTS = { wake:"08:00", lunch:"12:30", train:"17:00", lights:"00:00", kcal:3000, protein:150, water:96, foods:[] };
 
 const EX = {
   incdb:{n:"Incline dumbbell press",g:"Chest",inc:5,big:1},
@@ -1129,7 +1130,7 @@ async function uploadSchedule(force) {
     const dw = parse(k).getDay();
     if (dw===6) add(10*60+30, "Grocery run before Sunday prep", low.length ? low.length+" items on your list: "+lowTxt+"." : "Check your stock in the app, then shop for the week.", "ngro");
     else if (urg.length && i<2) add(18*60, "Running low: "+urg.length+(urg.length>1?" items":" item"), names(urg)+". Open the app for the list.", "nlow");
-    add(L-100, "Last call for water", "Finish the 100 oz before lights out to keep the X.", "nw3", {type:"water_lt",val:s.water});
+    add(L-100, "Last call for water", "Finish your "+s.water+" oz before lights out to keep the X.", "nw3", {type:"water_lt",val:s.water});
   }
   try { await pmCall({op:"schedule", items:items}); localStorage.setItem("promiseme.sched", stamp); } catch(e) {}
 }
@@ -1267,24 +1268,30 @@ const pre = k => parse(k)<START;
 const complete = k => !pre(k) && boxCount(k)===5;
 function streak() { let n=0, k=todayKey(), guard=0; if (complete(k)) n++; k=addDays(k,-1); while ((complete(k) || isGrace(k)) && guard++<2000) { if (complete(k)) n++; k=addDays(k,-1); } return n; }
 
+// Three 32 oz bottles spread across the day: the first starts at waking, the second ends before training, the third ends 3 hours before lights out.
+function waterPlan(k) { const s = settings(), dow = parse(k).getDay(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr;
+  const e1 = W+240, e3 = L-180, T = (dow===6||dow===0) ? 0 : mins(s.train), e2 = Math.min(e3-150, Math.max(e1+180, T ? T-30 : 0, e1+ (e3-e1)/2 - 30));
+  const r5 = x => Math.round(x/30)*30; return [[W, r5(e1)], [r5(e1), r5(e2)], [r5(e2), r5(e3)]]; }
+const fmtS = t => fmtT(t).replace(":00","");
 function routine(k) {
   const s = settings(), p = plan(k), dow = p.dow;
   const W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, lunch = mins(s.lunch);
   const sat = dow===6, sun = dow===0, runDay = p.type==="run";
   const T = sat ? W+60 : mins(s.train);
-  const mp = mealPlan(k), mac = id => "About "+fmtN(MEALS[id].k)+" kcal, "+MEALS[id].p+" g protein";
+  const WP = waterPlan(k), mp = mealPlan(k), mac = id => "About "+fmtN(MEALS[id].k)+" kcal, "+MEALS[id].p+" g protein";
   // [time, title, tag, size (L anchors the day, M is a main block, S is a quick thing), detail]
   const it = [
     [W,"Wake","Sleep","L","No phone for 30 min"],
-    [W+5,"32 oz water","Water","S","One full bottle, pinch of salt, squeeze of lemon"],
+    [W+5,"Start bottle 1","Water","S","16 oz right away with a pinch of salt and lemon. Finish by "+fmtS(WP[0][1])],
     [W+15,"Weigh in + photos","Tracking","S","Front, side, back. Then outside light"],
     [W+20,"AM skincare","Tracking","S","Rinse, moisturizer, SPF 30+. Tick the steps on the Face tab"],
     [W+25,"1st Step multivitamin","Food","S","1 capful (about 1 fl oz) with breakfast"],
     [W+30,"Breakfast: "+MEALS[mp[0]].n,"Food","M",mac(mp[0])+(sat||sun?". Creatine 4-5 g (1 level tsp)":"")],
     [lunch,"Prepped lunch: "+MEALS[mp[1]].n,"Food","M",mac(mp[1])],
-    [lunch+30,"Second bottle done","Water","S","64 oz so far"],
+    [WP[0][1],"Bottle 1 done, start bottle 2","Water","S","Finish by "+fmtS(WP[1][1])+(sat||sun?"":", before training")],
     [L-540,"Last caffeine","Sleep","S",""],
-    [16*60+30,"Start third bottle","Water","S","32 oz, done by 9 pm"],
+    [WP[1][1],"Bottle 2 done, start bottle 3","Water","S","Sip through the evening. Finish by "+fmtS(WP[2][1])],
+    [WP[2][1],"Bottle 3 done","Water","S","Just the dinner glass and small sips after this, so sleep is not broken"],
     [T+105,"Mass shake","Food","S","Optional top-up, only if you are behind on calories"],
     [Math.max(T+180,19*60),"Dinner: "+MEALS[mp[3]].n,"Food","M",mac(mp[3])+". Glass of water (8 oz)"],
     [L-180,(runDay?"Fascia routine":"Posture routine"),"Training","M","About 10 min. Toe spreaders on. Jaw trainer every other day"],
@@ -1459,7 +1466,7 @@ function coach() {
   if (pre(cur)) { const dl = daysBetween(parse(cur),START);
     return {mood:"ok", head:"Kickoff is Tue Dec 29", msg:dl+(dl===1?" day":" days")+" to go. Eating and lifting start then. Mon Dec 28 is setup day for groceries and getting organized. Until then your runs still count, and you can log anything for practice.", btn:["See the setup list","goSetup"], attn:[]}; }
   const now = nowMin(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, T = dt.getDay()===6 ? W+60 : mins(s.train);
-  const w = d.water||0, wNeed = now>=20*60 ? 96 : now>=16*60 ? 64 : now>=12*60 ? 32 : 0;
+  const w = d.water||0, WPc = waterPlan(cur), wNeed = now>=WPc[2][1] ? 96 : now>=WPc[1][1] ? 64 : now>=WPc[0][1] ? 32 : 0;
   const pLeft = Math.max(0,tg.protein-f.p), kLeft = Math.max(0,Math.round(tg.kcal*0.95)-f.k), frac = Math.max(0,Math.min(1,(now-W)/(L-W)));
   const st = streak(), y = addDays(t,-1), missedY = parse(y)>=START && !complete(y) && !isGrace(y);
   const attn = [], water = ["+ 32 oz bottle","coachWater",""];
@@ -1505,7 +1512,7 @@ const snzDay = () => { if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}}; }
 const snooze = (id,until) => { snzDay(); SNZ.u[id] = until; try { localStorage.setItem("promiseme.snz", JSON.stringify(SNZ)); } catch(e) {} };
 function stepMeal(r, k) { const mp = mealPlan(k), t = r.txt;
   return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch/.test(t) ? mp[1] : /^Mass shake/.test(t) ? "shake" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
-function stepWater(r) { return /^32 oz water/.test(r.txt) ? 32 : /^Second bottle/.test(r.txt) ? 64 : null; }
+function stepWater(r) { return /^Bottle 1 done/.test(r.txt) ? 32 : /^Bottle 2 done/.test(r.txt) ? 64 : /^Bottle 3 done/.test(r.txt) ? 96 : null; }
 function questions(now, all) {
   snzDay(); const k = todayKey(); if ((cur!==k && !all) || pre(k)) return [];
   const d = day(k), bx = boxes(k), p = plan(k), s = settings(), T = parse(k).getDay()===6 ? mins(s.wake)+60 : mins(s.train), out = [];
@@ -1681,10 +1688,11 @@ function viewToday() {
     + tile("goTrain","train",p.type==="lift"?T_IC.lift:T_IC.bolt,"Training",bx.train?"Done":"Open",esc(p.title)+(p.run?": "+esc(p.run):""),"#34d987",4)
     + '</div><button class="btn ghost t-grace'+(isGrace(cur)?" on":"")+'" data-a="grace">'+(isGrace(cur)?"Grace day on. Tap to remove":"Grace day")+'</button></section>';
   /* water */
+  const wp = waterPlan(cur), nowW = (()=>{ let n = new Date().getHours()*60+new Date().getMinutes(); if (n<180) n+=1440; return n; })(), wnow = cur===todayKey() ? [0,1,2].find(i=>w<32*(i+1) && nowW>=wp[i][0]) : undefined;
   const fill = i => Math.max(0,Math.min(1,(w-32*i)/32)), gfill = Math.max(0,Math.min(1,(w-96)/8)), wl = Math.max(0,t.water-w);
   const full = [0,1,2].filter(i=>fill(i)>=1).concat(gfill>=1?[3]:[]), fr = tFresh("w", full);
   h += '<section class="card t-water"><div class="row"><div class="grow"><div class="eyebrow">Water</div><div class="t-big"><span data-count="'+w+'" data-ck="water">'+w+'</span> <span class="t-of">/ '+t.water+' oz</span></div></div><span class="t-pill'+(wl?"":" good")+'">'+(wl?wl+" oz to go":"Target met")+'</span></div><div class="bottles t-bots">'
-    + [0,1,2].map(i=>'<div class="t-bw'+(fill(i)>=1?" hit":"")+'"><i class="t-cap"></i><button class="bottle t-bot'+(fill(i)>=1?" full":"")+(fr.includes(i)?" t-new":"")+'" data-a="water" data-oz="32" data-i="'+i+'" aria-label="32 ounce bottle"><b data-ak="bt'+i+'" style="height:'+Math.round(fill(i)*100)+'%"></b><span>'+(fill(i)>=1?"32 oz":"+ bottle")+'</span></button><small>'+["By noon","By 4 pm","By 8 pm"][i]+'</small></div>').join("")
+    + [0,1,2].map(i=>'<div class="t-bw'+(wnow===i?" now":"")+(fill(i)>=1?" hit":"")+'"><i class="t-cap"></i><button class="bottle t-bot'+(fill(i)>=1?" full":"")+(fr.includes(i)?" t-new":"")+'" data-a="water" data-oz="32" data-i="'+i+'" aria-label="32 ounce bottle"><b data-ak="bt'+i+'" style="height:'+Math.round(fill(i)*100)+'%"></b><span>'+(fill(i)>=1?"32 oz":"+ bottle")+'</span></button><small>'+(wp[i] ? fmtS(wp[i][0])+" to "+fmtS(wp[i][1]) : "")+'</small></div>').join("")
     + '<div class="t-bw g'+(gfill>=1?" hit":"")+'"><button class="bottle glass t-bot'+(gfill>=1?" full":"")+(fr.includes(3)?" t-new":"")+'" data-a="water" data-oz="8" aria-label="Add an 8 ounce glass"><b data-ak="btg" style="height:'+Math.round(gfill*100)+'%"></b><span>'+(gfill>=1?"8 oz":"+ glass")+'</span></button><small>Dinner</small></div></div>'
     + '<div class="row"><span class="t-hint grow">Tap a full bottle to empty it.</span><button class="btn ghost" data-a="waterUndo"'+(w?"":" disabled")+'>Undo</button></div></section>';
   /* weigh-in */
@@ -1894,7 +1902,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 24;
+const APP_V = 25;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : true; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night"; };
@@ -2145,7 +2153,7 @@ function badges() {
     {id:"up",n:"Plates up",d:"Add weight to a lift",on:up},
     {id:"r1",n:"First run",d:"Log a run",on:runs.length>=1},
     {id:"r5",n:"5 miler",d:"5 miles in one run",on:maxRun>=5},
-    {id:"h7",n:"Hydrated",d:"100 oz on 7 days",on:wDays>=7},
+    {id:"h7",n:"Hydrated",d:"Water target on 7 days",on:wDays>=7},
     {id:"p7",n:"Protein week",d:"Protein hit on 7 days",on:pDays>=7},
     {id:"ch",n:"Challenger",d:"Win a weekly challenge",on:ks.length>0&&(()=>{ for (let m=mondayOf(ks[0]),g=0;m<=todayKey()&&g<300;m=addDays(m,7),g++) if (challenge(m).done) return true; return false; })()},
     {id:"prep",n:"Prep boss",d:"Finish a prep day",on:ks.some(k=>{ const d=day(k).done||{}; return d.prep_sun||d.prep_wed; })},
