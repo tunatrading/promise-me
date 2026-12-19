@@ -976,7 +976,7 @@ const MEALS = {
   pbt:{n:"PB toast + whole milk",k:500,p:22,u:{bread:2,pb:32,milk:0.1},r:"pbt"},
   shake:{n:"Mass shake",k:1150,p:62,u:{milk:0.13,oats:100,banana:1,pb:30,whey:1},r:"shake"},
   pasta:{n:"Beef pasta",k:1200,p:57,u:{p_pasta:1},r:"pasta"},
-  salmon:{n:"Salmon, potatoes, broccoli",k:750,p:45,u:{salmon:1,veg:1},r:"salmon"},
+  orange:{n:"Orange chicken, rice, broccoli",k:700,p:65,u:{thighs:0.75,veg:1},r:"orange"},
   bowl:{n:"Beef rice bowl with cheddar and avocado",k:1100,p:53,u:{beef:0.5,avocado:0.5,rice:0.3},r:"bowl"},
   casein:{n:"Casein shake in whole milk",k:340,p:36,u:{casein:1,milk:0.09}},
   d_bowl:{n:"Honey berry yogurt bowl",k:470,p:36,r:"d_bowl"},
@@ -986,7 +986,7 @@ const MEALS = {
   d_apple:{n:"Warm honey cinnamon apple bowl",k:385,p:35,r:"d_apple"}
 };
 // [breakfast, lunch, pre-workout, dinner] for Sun..Sat; the mass shake and casein are daily
-const MEALPLAN = [["eggs","left","pbt","hg"],["bagel","hg","rollup","pasta"],["bagel","hg","yog","pasta"],["bagel","hg","rollup","pasta"],["bagel","sheet","yog","salmon"],["bagel","sheet","rollup","bowl"],["pancakes","sheet","pbt","salmon"]];
+const MEALPLAN = [["eggs","left","pbt","hg"],["bagel","hg","rollup","pasta"],["bagel","hg","yog","pasta"],["bagel","hg","rollup","pasta"],["bagel","sheet","yog","orange"],["bagel","sheet","rollup","bowl"],["pancakes","sheet","pbt","orange"]];
 /* Weekly meal ideas. ideas.json sits beside the app and gets new entries each week; he approves or skips each one.
    Approved ideas are stored whole in meta/ideas.yes so they sync and survive the file changing. */
 let IDEAS = []; try { IDEAS = JSON.parse(localStorage.getItem("promiseme.ideas")||"[]")||[]; } catch(e) {}
@@ -998,7 +998,7 @@ const pendingIdeas = () => { const st = ideaSt(); return IDEAS.filter(x=>x && x.
 function syncIdeaMeals() { rotation().forEach(x => { const id = "idea_"+x.id; MEALS[id] = {n:String(x.n).slice(0,60), k:Math.round(x.k), p:Math.round(x.p||0), u:{}, r:id, idea:1, src:okUrl(x.src)};
   RECIPES[id] = {n:String(x.n).slice(0,60), makes:"New in your rotation · about "+Math.round(x.k)+" kcal, "+Math.round(x.p||0)+" g protein", steps:(x.ing&&x.ing.length?["You need: "+x.ing.join(", ")+"."]:[]).concat(x.steps||[]).map(t=>String(t).slice(0,300)), src:okUrl(x.src)}; }); }
 // Fresh-cooked slots can rotate: weekend breakfasts and the cook-fresh dinners. Prepped batches stay as they are.
-const FRESH = {eggs:1, pancakes:1, salmon:1, bowl:1, left:1};
+const FRESH = {eggs:1, pancakes:1, orange:1, bowl:1, left:1};
 function mealPlan(k) {
   const d = parse(k), dow = d.getDay(), mp = MEALPLAN[dow].slice(), rot = rotation(); if (!rot.length) return mp;
   syncIdeaMeals(); const wk = Math.floor(daysBetween(START, d)/7), tg = targets(k);
@@ -1018,9 +1018,9 @@ const RECIPES = {
   hg:{n:"Honey garlic chicken thighs",by:"foodiligence",makes:"4 portions, Sunday prep",steps:["Cut 3 lb boneless thighs into 1-inch chunks. Toss with 1 tbsp oil, salt, pepper and 3 tbsp cornstarch.","Spread on a lined sheet pan. Bake at 425 F for 20-25 min, flipping once, until 165 F inside and browned.","Sauce: simmer 1/2 cup honey, 1/3 cup soy sauce, 3 tbsp mirin, 8-10 minced garlic cloves, 1 tsp pepper flakes and a splash of water for 3-4 min until thick. Toss the chicken in it.","Portion about 1.5 cups chicken + 1.5 cups rice + broccoli per container."]},
   bagel:{n:"Steak, egg and cheese bagel sandwiches",by:"thejosephabell",makes:"5 sandwiches, Sunday prep, freezer",steps:["Season 1.5 lb top sirloin with salt, pepper and garlic powder. Sear 3-4 min per side on medium-high to 125 F, rest 5 min, dice.","Cook 5 slices of bacon until crisp. In the same pan cook 5 eggs.","Toast 5 bagels. Build each: egg, steak, a slice of cheddar, bacon, a small drizzle of honey.","Wrap each in foil or parchment, bag and freeze. To eat: unwrap, wrap in a damp paper towel, microwave 2-2.5 min, flipping halfway."]},
   pasta:{n:"Beef pasta",by:"hanscoolin",makes:"3 portions, Sunday prep",steps:["Boil 12 oz pasta in salted water and drain.","Brown 1.5 lb 80/20 ground beef with salt, pepper and garlic powder. Keep the fat. Add a 24 oz jar of marinara and simmer 10 min.","Mix with the pasta and 2 tbsp olive oil. Split into 3 containers. Add parmesan when you eat it."]},
-  sheet:{n:"Sheet-pan thighs and roasted potatoes",makes:"3 lunches, Wednesday prep",steps:["Oven to 425 F. Start 3 cups dry rice.","Toss 2 lb thighs with olive oil, salt, pepper, garlic powder and paprika. Bake 22-25 min to 165 F.","Cube 3 lb potatoes, toss with olive oil and salt, roast 35-40 min in the same oven, flipping halfway.","Portion 3 lunches (thighs, rice, potatoes). Keep the extra potatoes for the salmon nights."]},
+  sheet:{n:"Sheet-pan thighs and roasted potatoes",makes:"3 lunches, Wednesday prep",steps:["Oven to 425 F. Start 4 cups dry rice.","Toss 2 lb thighs with olive oil, salt, pepper, garlic powder and paprika. Bake 22-25 min to 165 F.","Cube 2 lb potatoes, toss with olive oil and salt, roast 35-40 min in the same oven, flipping halfway.","Portion 3 lunches (thighs, rice, potatoes). Keep the extra rice for the orange chicken nights."]},
   shake:{n:"Mass shake",by:"hanscoolin",makes:"90 seconds, 1,150 kcal, 62 g protein",steps:["Blend 500 ml whole milk, 100 g oats, 1 banana, 30 g peanut butter, 1 scoop whey and 1 tbsp honey."]},
-  salmon:{n:"Salmon, potatoes, broccoli",makes:"Cook fresh, 15 min",steps:["Rub a 6-8 oz fillet with olive oil, salt and lemon. Bake at 425 F for 12-15 min.","Reheat the prepped potatoes and microwave a bag of broccoli."]},
+  orange:{n:"Orange chicken, rice, broccoli",by:"salaarfit",makes:"Cook fresh, 30 min, about 700 kcal and 65 g protein",steps:["Cube 12 oz boneless thighs. Toss with 15 g cornstarch, garlic powder, onion powder, salt and pepper. Spray with oil.","Bake at 425 F for 20-25 min, or air fry at 400 F for 15-18 min.","Sauce: simmer 100 g orange juice, 100 g low-sodium soy sauce, 1/2 tbsp garlic and ginger paste, a splash of rice vinegar, orange zest and chili flakes for 10 min. Thicken with a cornstarch and water slurry.","Toss the chicken in the sauce. Serve over 1 to 1.5 cups of the prepped rice with a bag of microwaved broccoli."]},
   bowl:{n:"Beef rice bowl",makes:"Cook fresh, 10 min",steps:["Brown 8 oz 80/20 beef with salt, garlic powder and a splash of soy sauce.","Serve over rice with a handful of cheddar and half an avocado."]},
   pancakes:{n:"Banana oat pancakes",by:"shaun_alisa",makes:"Saturday, before the long run",steps:["Mash 1 banana and slice 2. Mix with 3 eggs and 60 g oats.","Cook in an oiled pan on medium and flip when golden. Top with honey and cinnamon. Eat with 3 more eggs."]},
   d_bowl:{n:"Honey berry yogurt bowl",makes:"Dessert, 2 min, about 470 kcal and 36 g protein",steps:["1 1/2 cups 2% Greek yogurt in a bowl.","Top with 1 cup berries, a small handful of granola and 1 tbsp honey."]},
@@ -1033,14 +1033,14 @@ const RECIPES = {
 };
 const PREP = {
   sun:{n:"Sunday prep (about 2 hours)",makes:"5 breakfast sandwiches, 4 honey garlic lunches, 3 beef pasta dinners",steps:["Oven to 425 F. Start 3 cups dry rice in the rice cooker. No cooker yet? On the stove: add 4.5 cups water, bring to a boil, then cover on low for 18 min and rest 10.","Chicken thighs into the oven (honey garlic recipe).","While they bake, make the sandwich fillings on the stove.","Start the pasta water and brown the beef.","When the chicken is out, roast the broccoli at 425 F for 20 min.","Portion into containers, label with the day, cool 20 min, then fridge.","Blend and strain a jug of freak juice (recipe under Recipes). Into the fridge."],use:{thighs:3,sirloin:1.5,bacon:1,eggs:5,bagels:5,beef:1.5,pasta:1,marinara:1,rice:1.3,veg:2},add:{p_bagel:5,p_hg:4,p_pasta:3}},
-  wed:{n:"Wednesday prep (about 1 hour)",makes:"3 lunches for Thursday to Saturday, potatoes for the salmon nights",steps:["Oven to 425 F. Rice cooker with 3 cups dry rice.","Sheet-pan thighs in for 22-25 min.","Potatoes in the same oven for 35-40 min.","Portion 3 lunches. Keep the extra potatoes in one container.","Blend and strain a fresh jug of freak juice."],use:{thighs:2,potatoes:3,rice:1.3},add:{p_sheet:3}}
+  wed:{n:"Wednesday prep (about 1 hour)",makes:"3 lunches for Thursday to Saturday, extra rice for the orange chicken nights",steps:["Oven to 425 F. Rice cooker with 4 cups dry rice.","Sheet-pan thighs in for 22-25 min.","Potatoes in the same oven for 35-40 min.","Portion 3 lunches. Keep the extra rice in one container.","Blend and strain a fresh jug of freak juice."],use:{thighs:2,potatoes:2,rice:1.7},add:{p_sheet:3}}
 };
 // [id, name, unit, full amount after a shop, low line, tap step, group]
 const STOCK = [
   ["p_bagel","Bagel sandwiches (freezer)","",5,1,1,"Prepped meals"],["p_hg","Honey garlic lunches","",4,0,1,"Prepped meals"],["p_pasta","Beef pasta dinners","",3,0,1,"Prepped meals"],["p_sheet","Sheet-pan lunches","",3,0,1,"Prepped meals"],
-  ["thighs","Chicken thighs, boneless","lb",5,1,1,"Protein"],["beef","Ground beef 80/20","lb",2,0.4,0.5,"Protein"],["sirloin","Top sirloin steak","lb",1.5,0,0.5,"Protein"],["salmon","Salmon fillets","",2,0,1,"Protein"],["eggs","Eggs","",18,5,1,"Protein"],["bacon","Bacon","pack",1,0,1,"Protein"],["cheddar","Cheddar","lb",1,0.2,0.25,"Protein"],["yogurt","Greek yogurt","oz",32,8,8,"Protein"],["milk","Whole milk","gal",2,0.4,0.25,"Protein"],
+  ["thighs","Chicken thighs, boneless","lb",6.5,1,1,"Protein"],["beef","Ground beef 80/20","lb",2,0.4,0.5,"Protein"],["sirloin","Top sirloin steak","lb",1.5,0,0.5,"Protein"],["eggs","Eggs","",18,5,1,"Protein"],["bacon","Bacon","pack",1,0,1,"Protein"],["cheddar","Cheddar","lb",1,0.2,0.25,"Protein"],["yogurt","Greek yogurt","oz",32,8,8,"Protein"],["milk","Whole milk","gal",2,0.4,0.25,"Protein"],
   ["oats","Old-fashioned oats","g",1190,300,100,"Carbs"],["rice","White rice","lb",5,1.5,0.5,"Carbs"],["pasta","Pasta","box",1,0,1,"Carbs"],["bagels","Bagels","",6,4,1,"Carbs"],["bread","Bread","slices",20,4,2,"Carbs"],["potatoes","Potatoes","lb",5,2.5,1,"Carbs"],["tortilla","High-fiber tortillas","",8,2,1,"Carbs"],["granola","Granola","servings",8,2,1,"Carbs"],
-  ["juicekit","Freak juice produce: watermelon 1 lb, 2 beets, red grapes 3/4 lb, 2 oranges, 1/2 cucumber, 1 apple, 2 limes, ginger, turmeric","batches",2,0,1,"Fruit and veg"],["banana","Bananas","",18,4,1,"Fruit and veg"],["avocado","Avocados","",3,0.5,0.5,"Fruit and veg"],["lemon","Lemons","",7,1,1,"Fruit and veg"],["veg","Frozen broccoli or mixed veg","bags",3,1,1,"Fruit and veg"],
+  ["juicekit","Freak juice produce: watermelon 1 lb, 2 beets, red grapes 3/4 lb, 2 oranges, 1/2 cucumber, 1 apple, 2 limes, ginger, turmeric","batches",2,0,1,"Fruit and veg"],["ojkit","Orange chicken sauce: orange juice, low-sodium soy, rice vinegar, 1 orange, garlic and ginger paste","sets",1,0,1,"Pantry and supplements"],["banana","Bananas","",18,4,1,"Fruit and veg"],["avocado","Avocados","",3,0.5,0.5,"Fruit and veg"],["lemon","Lemons","",7,1,1,"Fruit and veg"],["veg","Frozen broccoli or mixed veg","bags",3,1,1,"Fruit and veg"],
   ["pb","Peanut butter","g",794,150,50,"Pantry and supplements"],["marinara","Marinara","jar",1,0,1,"Pantry and supplements"],["honey","Honey","bottle",1,0,1,"Pantry and supplements"],["whey","Whey","scoops",30,6,1,"Pantry and supplements"],["casein","Casein","scoops",30,6,1,"Pantry and supplements"],["cherry","Tart cherry juice","bottles",12,3,1,"Pantry and supplements"]
 ];
 const FOODS = [
@@ -1325,7 +1325,7 @@ function routine(k) {
     [WP[1][1],"Bottle 2 done, start bottle 3","Water","S","Sip through the evening. Finish by "+fmtS(WP[2][1])],
     [WP[2][1],"Bottle 3 done","Water","S","Just the dinner glass and small sips after this, so sleep is not broken"],
     [T+105,"Mass shake","Food","S","Optional top-up, only if you are behind on calories. It replaces the protein scoop"],
-    [Math.max(T+180,19*60),"Dinner: "+MEALS[mp[3]].n,"Food","M",mac(mp[3])+". Glass of water (8 oz)"],
+    [Math.max(T+180,19*60),"Dinner: "+MEALS[mp[3]].n,"Food","M",mac(mp[3])+(mp[3]==="orange"?". Start cooking 30 min before":"")+". Glass of water (8 oz)"],
     [Math.max(T+180,19*60)+30,"Walk after dinner","Training","S","10 easy minutes outside"],
     [L-180,(runDay?"Fascia routine":"Posture routine"),"Training","M","About 10 min. Toe spreaders on. Jaw trainer every other day"],
     [L-150,"Orange glasses on","Sleep","S","Lay out tomorrow"],
@@ -1941,7 +1941,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 36;
+const APP_V = 37;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : true; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night"; };
