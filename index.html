@@ -963,7 +963,12 @@ const MEALS = {
   pasta:{n:"Beef pasta",k:1200,p:57,u:{p_pasta:1},r:"pasta"},
   salmon:{n:"Salmon, potatoes, broccoli",k:750,p:45,u:{salmon:1,veg:1},r:"salmon"},
   bowl:{n:"Beef rice bowl with cheddar and avocado",k:1100,p:53,u:{beef:0.5,avocado:0.5,rice:0.3},r:"bowl"},
-  casein:{n:"Casein shake in whole milk",k:340,p:36,u:{casein:1,milk:0.09}}
+  casein:{n:"Casein shake in whole milk",k:340,p:36,u:{casein:1,milk:0.09}},
+  d_bowl:{n:"Honey berry yogurt bowl",k:470,p:36,r:"d_bowl"},
+  d_bark:{n:"Strawberry honey frozen yogurt bark",k:315,p:35,r:"d_bark"},
+  d_pud:{n:"Honey lemon casein pudding",k:285,p:41,r:"d_pud"},
+  d_mango:{n:"Mango cottage cheese soft serve",k:340,p:25,r:"d_mango"},
+  d_apple:{n:"Warm honey cinnamon apple bowl",k:385,p:35,r:"d_apple"}
 };
 // [breakfast, lunch, pre-workout, dinner] for Sun..Sat; the mass shake and casein are daily
 const MEALPLAN = [["eggs","left","pbt","hg"],["bagel","hg","rollup","pasta"],["bagel","hg","yog","pasta"],["bagel","hg","rollup","pasta"],["bagel","sheet","yog","salmon"],["bagel","sheet","rollup","bowl"],["pancakes","sheet","pbt","salmon"]];
@@ -1003,6 +1008,11 @@ const RECIPES = {
   salmon:{n:"Salmon, potatoes, broccoli",makes:"Cook fresh, 15 min",steps:["Rub a 6-8 oz fillet with olive oil, salt and lemon. Bake at 425 F for 12-15 min.","Reheat the prepped potatoes and microwave a bag of broccoli."]},
   bowl:{n:"Beef rice bowl",makes:"Cook fresh, 10 min",steps:["Brown 8 oz 80/20 beef with salt, garlic powder and a splash of soy sauce.","Serve over rice with a handful of cheddar and half an avocado."]},
   pancakes:{n:"Banana oat pancakes",by:"shaun_alisa",makes:"Saturday, before the long run",steps:["Mash 1 banana and slice 2. Mix with 3 eggs and 60 g oats.","Cook in an oiled pan on medium and flip when golden. Top with honey and cinnamon. Eat with 3 more eggs."]},
+  d_bowl:{n:"Honey berry yogurt bowl",makes:"Dessert, 2 min, about 470 kcal and 36 g protein",steps:["1 1/2 cups 2% Greek yogurt in a bowl.","Top with 1 cup berries, a small handful of granola and 1 tbsp honey."]},
+  d_bark:{n:"Strawberry honey frozen yogurt bark",makes:"Dessert, 2 servings, about 315 kcal and 35 g protein each",steps:["Stir 2 cups 2% Greek yogurt with 1 scoop vanilla whey and 2 tbsp honey.","Spread 1/2 inch thick on a parchment-lined sheet pan. Press in sliced strawberries.","Freeze 2 hours, break into pieces, keep in a freezer bag."]},
+  d_pud:{n:"Honey lemon casein pudding",makes:"Dessert, 2 min, about 285 kcal and 41 g protein. Can replace the bedtime casein shake",steps:["Stir 1 scoop casein into 3/4 cup Greek yogurt with a splash of milk until thick.","Add 1 tsp honey and a little lemon zest or juice. Chill 10 minutes if you want it thicker."]},
+  d_mango:{n:"Mango cottage cheese soft serve",makes:"Dessert, 3 min, about 340 kcal and 25 g protein",steps:["Blend 1 cup 2% cottage cheese, 1 cup frozen mango and 1 tbsp honey until smooth.","Eat as soft serve, or freeze 1 hour for a firmer scoop. Peaches or pineapple work too."]},
+  d_apple:{n:"Warm honey cinnamon apple bowl",makes:"Dessert, 4 min, about 385 kcal and 35 g protein",steps:["Dice 1 apple, add cinnamon and 1 tbsp honey, microwave 2 minutes until soft.","Stir 1/2 scoop vanilla whey into 1 cup Greek yogurt.","Spoon the warm apples over the yogurt."]},
   rollup:{n:"Banana roll-up",by:"vikashravurii",makes:"Pre-workout, 3 min",steps:["Spread Greek yogurt on a high-fiber tortilla. Add a banana, honey, cinnamon, crushed vanilla wafers and a few chunks of dark chocolate. Roll it up."]},
   pbt:{n:"PB toast + milk",by:"hanscoolin",makes:"Late snack, 2 min",steps:["2 slices of bread, 2 tbsp peanut butter, a drizzle of honey, and 12-14 oz whole milk."]}
 };
@@ -1824,6 +1834,7 @@ function viewFood() {
   if ((s.foods||[]).length) h += '<section class="card"><details><summary>Your saved quick adds</summary><ul class="log">'+s.foods.map((x,i)=>'<li><span class="grow">'+esc(x.n)+'</span><button class="x" data-a="delSaved" data-i="'+i+'" aria-label="Remove">&#10005;</button></li>').join("")+'</ul></details></section>';
   return h;
 }
+const DESSERTS = ["d_bowl","d_bark","d_pud","d_mango","d_apple"];
 let kview = "prep";
 function mealRow(time, id, opt) {
   const m = MEALS[id], logged = (day(cur).food||[]).some(f=>f.m===id);
@@ -1853,7 +1864,7 @@ function mealsCard() {
   const ids = [mp[0],mp[1],mp[3],"casein"], got = ids.filter(id=>(day(cur).food||[]).some(f=>f.m===id)).length;
   return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / 4</span></div><ul class="t-meals">'
       + mealRow("Breakfast · "+fmtT(W+30), mp[0]) + mealRow("Lunch · "+fmtT(mins(s.lunch)), mp[1]) + mealRow("Dinner · "+fmtT(Math.max(T+180,19*60)), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
-      + '</ul><details class="t-opt"'+([mp[2],"shake"].some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Optional top-ups if you are behind</summary><ul class="t-meals">'+mealRow("Pre-workout snack", mp[2], 1)+mealRow("After training", "shake", 1)+'</ul></details><p class="t-hint">The four meals land near your '+fmtN(s.kcal)+' kcal target. Tap Log as you eat each one. Tap Logged to undo it. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
+      + '</ul><details class="t-opt"'+([mp[2],"shake"].some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Optional top-ups if you are behind</summary><ul class="t-meals">'+mealRow("Pre-workout snack", mp[2], 1)+mealRow("After training", "shake", 1)+'</ul></details><details class="t-opt"'+(DESSERTS.some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Protein desserts</summary><ul class="t-meals">'+DESSERTS.map(id=>mealRow(id==="d_pud"?"Swap for the casein shake":"Counts as a top-up", id, 1)).join("")+'</ul></details><p class="t-hint">The four meals land near your '+fmtN(s.kcal)+' kcal target. Tap Log as you eat each one. Tap Logged to undo it. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
 }
 let openRecipe = "";
 function viewKitchen() {
@@ -1906,7 +1917,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 28;
+const APP_V = 29;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : true; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night"; };
