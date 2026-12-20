@@ -965,6 +965,31 @@ const RUNS = [
  ["25 min + strides","Rest. Race tomorrow","RACE: Tar Heel 10"]
 ];
 const POSTURE = ["Dead hang 3 x 30 s","Chin tucks against wall 2 x 10 (3 s hold)","Wall slides 2 x 10","Doorway chest stretch 2 x 30 s each side","Half-kneeling hip flexor stretch 2 x 30 s each side","Dead bug 2 x 8 each side","Thoracic extension on foam roller 1 min"];
+const POSTURE_DAILY = [
+  ["Hang and twist","2 x 30 s","Hang from a bar with your feet lightly on the floor or a box so the spine can let go. Turn your hips gently side to side. No bar today: do an extra set of the tiptoe reach."],
+  ["Tiptoe ceiling reach","10 each arm","Barefoot. Rise onto your toes and reach one hand as high as you can, hold 2 s, lower slowly."],
+  ["Short foot","10 x 5 s each foot","Barefoot, toes long and flat. Pull the ball of the foot toward the heel so the arch lifts, without curling the toes."],
+  ["Toe walks","20 steps","Barefoot on the balls of your feet, pushing off through the big toe each step."],
+  ["Tibialis raises","2 x 15","Back against a wall, heels a foot out, legs straight. Lift your toes toward your shins, lower slowly."],
+  ["Hamstring pulls","10 each leg","On your back, hold behind one thigh at 90 degrees. Straighten the knee toward the ceiling, lower, repeat."],
+  ["Pelvic tilt reset","10 x 3 s","On your back, knees bent. Flatten your low back into the floor, hold 3 s, release. Then stretch each hip flexor 30 s."],
+  ["Chin tucks at the wall","10 x 3 s","Back of the head on the wall, pull the chin straight back to make a double chin. Eyes level."]
+];
+const protNow = k => Math.floor(daysBetween(parse("2026-12-28"),parse(k))/14)%2===0 ? ["whey","1 scoop whey in 10-12 oz water, within the hour"] : ["Vega","1.5 scoops Vega Sport in 10-12 oz water, within the hour"];
+const mins24 = t => { const m = /^(\d+):(\d+) (am|pm)$/.exec(t); return m ? ((+m[1])%12+(m[3]==="pm"?12:0))*60+(+m[2]) : 600; };
+function supps(k) { const r = routine(k), f = re => r.find(x=>re.test(x.txt)), at = x => x ? fmtT(x.t) : "", out = [];
+  const mv = f(/^Multivitamin/), cr = r.find(x=>/creatine/i.test(x.txt+" "+x.sub)), bc = f(/^BCAA/), pr = f(/^Protein after/), fj = f(/^Freak juice/), ca = f(/^Casein/), tc = f(/^Tart cherry/);
+  if (mv) out.push([at(mv),"Multivitamin, omega-3, vitamin D3","1st Step: 1 capful. Omega-3: the dose on your bottle. D3: 1,000 to 2,000 IU. With breakfast"]);
+  if (fj) out.push([at(fj),"Freak juice (your beet juice)",fj.sub]);
+  out.push([cr?at(cr):"Any time","Creatine","4 to 5 g (1 level tsp) in water, every day, rest days too"]);
+  if (bc) out.push([at(bc),"BCAA (optional)",bc.sub]);
+  if (pr) out.push([at(pr),"Protein after training: "+protNow(k)[0]+" weeks",pr.sub+". Whey and Vega swap every 2 weeks"]);
+  if (ca) out.push([at(ca),"Casein",ca.sub]);
+  if (tc) out.push([at(tc),"Tart cherry + magnesium glycinate",tc.sub]);
+  out.sort((x,y)=>mins24(x[0])-mins24(y[0]));
+  out.push(["On hold","Debloat","Back in for the summer cut. It works against creatine and run hydration during the bulk"]);
+  out.push(["Night","Differin","On the Face tab, on its scheduled nights"]);
+  return out; }
 const FASCIA = ["Slant board calf stretch, knees straight then bent: 2 x 45 s","Tibialis raises, back to wall: 2 x 15-20","Foam roll calves 60 s each, quads and outer thigh 60 s each","Lacrosse ball: glutes, bottom of foot, pec minor, 45 s each","Foam roll lats and upper back 60 s"];
 const GUIDE = "https://claude.ai/artifact/3wWgRtrbpG3p2ANfVFZnYi";
 // u = what one serving takes out of your stock
@@ -1021,6 +1046,12 @@ function mealPlan(k) {
 async function loadIdeas() { if (!PM) return; try { const r = await fetch("ideas.json?d="+todayKey(), {cache:"no-store"}); const j = await r.json();
   if (Array.isArray(j)) { IDEAS = j.slice(0,60); localStorage.setItem("promiseme.ideas", JSON.stringify(IDEAS)); if (pendingIdeas().length && (tab==="food"||tab==="today")) render(); } } catch(e) {} }
 const RECIPES = {
+  lgh:{n:"Lemon ginger honey water",by:"tobiasrichter_",makes:"1 glass. A swap for the morning lemon water",steps:["16 oz warm, not boiling, water.","Juice of half a lemon and 1 tsp grated fresh ginger.","Stir in 1 tsp raw honey and your pinch of salt. About 25 kcal.","Drink through a straw and rinse with plain water before brushing."]},
+  celery:{n:"Celery juice",by:"tobiasrichter_",makes:"About 16 oz from 1 bunch",steps:["Wash and chop 1 bunch of celery.","Blend with 1/4 cup water until smooth.","Strain through the nut-milk bag. About 40 kcal.","Drink it fresh. Mostly water and potassium, so it counts toward your bottles."]},
+  wbs:{n:"Wild blueberry smoothie",by:"tobiasrichter_",makes:"1 big glass, about 400 kcal. Best an hour before training",steps:["2 bananas, 2 cups frozen wild blueberries, 1 cup orange juice.","Add a small handful of cilantro if you like it, and 1 tsp spirulina if you have it.","Add 1 scoop whey or Vega to make it about 30 g protein.","Blend until smooth. It is sold online as a heavy metal detox, which it is not. It is a good fruit and carb drink."]},
+  oj:{n:"Fresh orange juice",by:"tobiasrichter_",makes:"8 oz from 3 to 4 oranges, about 110 kcal",steps:["Halve and squeeze 3 to 4 oranges.","Drink with breakfast or before training, not near bed.","Through a straw, like the lemon water."]},
+  cooler:{n:"Watermelon coconut cooler",by:"justic3j",makes:"1 big glass, about 150 kcal. After the long run or a sauna",steps:["2 cups watermelon, 1 cup coconut water, 1/2 cucumber.","A pinch of sea salt and 1 tsp honey.","Blend. Strain it if you want it thinner."]},
+  pom:{n:"Pomegranate fizz",by:"adelman.aspires",makes:"1 glass, about 75 kcal",steps:["4 oz 100% pomegranate juice over ice.","Top with 8 oz sparkling or plain water and a squeeze of lime."]},
   juice:{n:"Freak juice jug (beet juice)",by:"fionn.james",makes:"About 48 oz, 4 to 5 glasses. Sunday and Wednesday prep, keeps 4 days in the fridge",steps:["You need: 3 cups watermelon, 2 beets, 1.5 cups red grapes, 2 oranges, 1/2 cucumber, 1 apple, 2 limes, 1 inch ginger, 1 inch turmeric with a pinch of black pepper, 1 cup water.","Peel the beets, oranges and limes. Chop everything to fit the blender.","Blend with the water until smooth, in two rounds if the blender is small.","Strain through a nut-milk bag into the 64 oz glass jug and refrigerate. Drink 10 oz a day."]},
   hg:{n:"Honey garlic chicken thighs",by:"foodiligence",makes:"4 portions, Sunday prep",steps:["Cut 3 lb boneless thighs into 1-inch chunks. Toss with 1 tbsp oil, salt, pepper and 3 tbsp cornstarch.","Spread on a lined sheet pan. Bake at 425 F for 20-25 min, flipping once, until 165 F inside and browned.","Sauce: simmer 1/2 cup honey, 1/3 cup soy sauce, 3 tbsp mirin, 8-10 minced garlic cloves, 1 tsp pepper flakes and a splash of water for 3-4 min until thick. Toss the chicken in it.","Portion about 1.5 cups chicken + 1.5 cups rice + broccoli per container."]},
   bagel:{n:"Steak, egg and cheese bagel sandwiches",by:"thejosephabell",makes:"5 sandwiches, Sunday prep, freezer",steps:["Season 1.5 lb top sirloin with salt, pepper and garlic powder. Sear 3-4 min per side on medium-high to 125 F, rest 5 min, dice.","Cook 5 slices of bacon until crisp. In the same pan cook 5 eggs.","Toast 5 bagels. Build each: egg, steak, a slice of cheddar, bacon, a small drizzle of honey.","Wrap each in foil or parchment, bag and freeze. To eat: unwrap, wrap in a damp paper towel, microwave 2-2.5 min, flipping halfway."]},
@@ -1336,7 +1367,7 @@ function routine(k) {
     [T+105,"Mass shake","Food","S","Optional top-up, only if you are behind on calories. It replaces the protein scoop"],
     [Math.max(T+180,19*60),"Dinner: "+MEALS[mp[3]].n,"Food","M",mac(mp[3])+(mp[3]==="orange"?". Start cooking 30 min before":"")+". Glass of water (8 oz)"],
     [Math.max(T+180,19*60)+30,"Walk after dinner","Training","S","10 easy minutes outside"],
-    [L-180,(runDay?"Fascia routine":"Posture routine"),"Training","M","About 10 min. Toe spreaders on. Jaw trainer every other day"],
+    [L-180,"Posture","Training","M","8 moves, about 8 min. Tick them in Posture on Today. Toe spreaders on"+(runDay?". Then roll calves, quads and glutes, 60 s each":"")],
     [L-150,"Orange glasses on","Sleep","S","Lay out tomorrow"],
     [L-90,"Casein + chia shake","Food","S","1 scoop casein and 2 tbsp chia seeds in 12 oz Fairlife fat free milk. Shake, then wait 5 min so the chia swells. About 10 g fiber"],
     [L-60,"Tart cherry + magnesium","Sleep","S","1 tbsp tart cherry concentrate in water (less sugar than the juice this close to bed). Magnesium glycinate 200 mg"],
@@ -1357,7 +1388,8 @@ function routine(k) {
     it.push([T, p.title, "Training", "M", (p.run ? p.run+". " : "")+(p.type==="run" ? "Starts "+fmtT(T) : fmtT(T)+" to "+fmtT(T+90)+", about 90 min")]);
     if (p.type==="lift") it.push([T-10,"Warm-up","Training","S","5 min easy bike or treadmill, then the warm-up sets on Train"]);
     if (runDay) it.push([T+(sat?75:sun?35:45),"Cooldown","Training","S","Right after the run: 5 min walk, then calves and hips, 30 s each side"]);
-    if (p.type!=="rest") it.push([T+(sat?90:sun?50:runDay?55:95),"Protein after training","Food","S","1 scoop whey or Vega in 10-12 oz water, within the hour"]);
+    if (p.type!=="rest") it.push([T+(sat?90:sun?50:runDay?55:95),"Protein after training","Food","S",protNow(k)[1]]);
+    it.push([T-5,"BCAA in your bottle (optional)","Food","S","1 serving of your GNC or RAW BCAA in your training water. Use them up, do not rebuy"]);
     if (!sat && !sun) it.push([T-60,"Pre-workout: banana + creatine","Food","S","1 banana for fast carbs. Creatine 4-5 g (1 level tsp) in water"]);
   }
   if (dow===3) it.push([L-200,"Second meal prep batch","Food","M","About 45 min"]);
@@ -1566,7 +1598,7 @@ function questions(now, all) {
   const ok = id => all || !(SNZ.u[id]>now);
   if (!bx.sleep && now>=mins(s.wake)+20 && (all || now<mins(s.wake)+360) && ok("sleep")) out.push({id:"sleep", q:"Did you sleep on time?", sub:"Lights out on time last night with 8 hours in bed.", yes:"Yes"});
   routine(k).forEach(r => {
-    if ((d.done&&d.done[r.id]) || r.t>now-20 || (!all && r.t<now-180) || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake|^Warm-up|^Cooldown/.test(r.txt)) return;
+    if ((d.done&&d.done[r.id]) || r.t>now-20 || (!all && r.t<now-180) || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake|^Warm-up|^Cooldown|^BCAA/.test(r.txt)) return;
     const m = stepMeal(r,k), wz = stepWater(r), head = r.txt.split(". ")[0]; if (m==="shake") return;
     if (m) { if ((d.food||[]).some(f=>f.m===m)) return; out.push({id:r.id, q:"Did you eat this?", sub:MEALS[m].n+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
     else if (wz) { if ((d.water||0)>=wz) return; out.push({id:r.id, q:"Did you drink it?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
@@ -1755,6 +1787,11 @@ function viewToday() {
     h += '<section class="card" data-fold="sauna"><div class="row">'+ring(tPct(sn,3),"var(--warn)",46,5,"","sa")+'<div class="grow"><span class="eyebrow">Sauna this week</span><h2>'+(d.sauna?"Done today":"Sauna")+'</h2></div><span class="val">'+sn+' / 3</span></div>'
       + '<button class="btn '+(d.sauna?"ghost":"solid")+'" data-a="sauna">'+(d.sauna?"Sauna logged. Tap to undo":"I did a sauna session")+'</button>'
       + '<p class="t-hint">Aim for 3 to 4 a week, after training or on rest days, never before lifting. Start with 10 to 15 minutes at 170 to 190 F and build to two rounds of 15. Logging one adds 20 oz to today\'s water. Skip it the night before the race.</p></section>'; }
+  { const nQ = POSTURE_DAILY.filter((x,i)=>d.done&&d.done["q"+i]).length;
+    h += '<section class="card" data-fold="posture"><div class="row">'+ring(tPct(nQ,POSTURE_DAILY.length),nQ===POSTURE_DAILY.length?"var(--good)":"var(--sky)",46,5,"","pq")+'<div class="grow"><span class="eyebrow">Daily, about 8 minutes</span><h2>Posture</h2></div><span class="val">'+nQ+' / '+POSTURE_DAILY.length+'</span></div><ol class="g-plist">'
+      + POSTURE_DAILY.map((x,i)=>{ const on=d.done&&d.done["q"+i]; return '<li class="'+(on?"done":"")+'"><span class="g-pn">'+(i+1)+'</span><span class="txt"><b>'+esc(x[0])+'</b><span class="small mute">'+esc(x[1])+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="q'+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
+      + '<details class="tip"><summary>How to do each move</summary><ul class="g-plan">'+POSTURE_DAILY.map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span>'+demo(x[0])+'</li>').join("")+'</ul></details>'
+      + '<details class="tip"><summary>What this does, honestly</summary><ul class="g-plan"><li><b>It will not grow bone</b><span>At 21 your growth plates are closed. No exercise, hang or gummy changes that.</span></li><li><b>What you can get back</b><span>Your spine squashes about 1 percent through the day, and slouching hides more. Standing tall, hanging and loose hips can show roughly 1 cm you already have.</span></li><li><b>Pelvic tilt</b><span>Some forward tilt is normal. Each degree is worth about 1 mm of height, so nobody gains inches from fixing it.</span></li><li><b>Left out</b><span>Paid height courses, the Achilles growth spurt claim, box drop landings on top of your run plan, and drinking 2 liters of salted water.</span></li></ul></details></section>'; }
   h += '<section class="card" data-fold="chall"><div class="row">'+ring(tPct(ch.v,ch.goal),ch.done?"var(--good)":"var(--gold)",46,5,'<span class="t-ic" style="--c:var(--gold);background:none">'+T_IC.flag+'</span>',"chall")+'<div class="grow"><div class="eyebrow">This week\'s challenge</div><h2>'+esc(ch.n)+'</h2></div><span class="'+(ch.done?"chip up":"val")+'">'+(ch.done?"Won +100":ch.v+" / "+ch.goal)+'</span></div>'
     + '<div class="t-track" style="--c:'+(ch.done?"var(--good)":"var(--gold)")+'"><b data-ak="challb" style="width:'+tPct(ch.v,ch.goal)+'%"></b></div><p class="t-hint">'+(ch.done?"Done. The 100 bonus points are yours.":cl+" to go by Sunday night for 100 bonus points.")+'</p></section>';
   h += '<div class="small mute" style="text-align:center;opacity:.6">Version '+APP_V+'</div>';
@@ -1860,6 +1897,7 @@ function viewFood() {
     + rc("Protein","#ff5c6c",pOk,tPct(f.p,t.protein),'<span data-count="'+f.p+'" data-ck="prot">'+f.p+'</span>',"of "+t.protein+" g",pOk?"Target met":pl+" g to go","fp")
     + '</div><p class="t-hint" style="text-align:center">'+(left||pl ? "Still to go: "+fmtN(left)+" kcal and "+pl+" g protein."+(left>1000?" The mass shake covers 1,150.":"") : "Both targets met.")+(parse(cur).getDay()===6?" Long-run day: target is 300 higher.":"")+'</p></section>';
   h += ideasCard() + mealsCard() + rotationCard();
+  h += '<section class="card" data-fold="supps"><h2>Supplements today</h2><ul class="g-plan">'+supps(cur).map(x=>'<li><b>'+esc(x[0])+' · '+esc(x[1])+'</b><span>'+esc(x[2])+'</span></li>').join("")+'</ul></section>';
   h += '<section class="card" data-fold="quick"><h2>Quick add</h2><div class="quick t-quick">'+FOODS.concat(s.foods||[]).map((x,i)=>'<button data-a="quick" data-i="'+i+'"><b>'+esc(x.n)+'</b><span>'+fmtN(x.k)+' kcal · '+x.p+' g</span><i aria-hidden="true">+</i></button>').join("")+'</div></section>';
   h += '<section class="card" data-fold="other"><h2>Something else</h2>'
     + (sampleFn ? '<div class="row"><input id="est" type="text" placeholder="Describe it: 2 slices pizza and a Coke" aria-label="Describe the food"><button class="btn" data-a="estimate" id="estBtn">Estimate</button></div><div class="small mute" id="estMsg">Claude fills in a rough estimate. Check it, then add.</div>' : '')
@@ -1881,7 +1919,7 @@ function mealRow(time, id, opt) {
     + (m.r?'<button class="btn ghost t-rb" data-a="recipe" data-r="'+m.r+'">Recipe</button>':'')+'</span>'
     + '<button class="'+(logged?"t-logged":"btn red")+'" data-a="logMeal" data-m="'+id+'"'+(logged?' aria-pressed="true" title="Tap to unlog"':"")+'>'+(logged?T_CHECK+"Logged":"Log")+'</button></li>';
 }
-const RTYPE = {juice:"Drinks", shake:"Drinks", rollup:"Snacks", pbt:"Snacks", pmix:"Snacks", hb:"Snacks"};
+const RTYPE = {juice:"Drinks", shake:"Drinks", lgh:"Drinks", celery:"Drinks", wbs:"Drinks", oj:"Drinks", cooler:"Drinks", pom:"Drinks", rollup:"Snacks", pbt:"Snacks", pmix:"Snacks", hb:"Snacks"};
 const recipeType = id => RTYPE[id] || (id.indexOf("d_")===0 ? "Desserts" : "Meals");
 function recipeGroups() { const ids = Object.keys(RECIPES);
   return ["Meals","Snacks","Desserts","Drinks"].map(t => { const g = ids.filter(id=>recipeType(id)===t); return g.length ? '<details class="t-rgrp"'+(g.includes(openRecipe)?" open":"")+'><summary><b>'+t+'</b><span>'+g.length+'</span></summary>'+g.map(id=>recipeCard(id, openRecipe===id)).join("")+'</details>' : ""; }).join(""); }
@@ -1957,7 +1995,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 48;
+const APP_V = 49;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : dow!==6; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night except Saturday"; };
