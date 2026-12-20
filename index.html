@@ -1222,13 +1222,13 @@ async function uploadSchedule(force) {
   if (!PM || !pushOn()) return;
   const names = a => a.slice(0,6).map(it=>it[1]).join(", ")+(a.length>6?" and "+(a.length-6)+" more":"");
   const low = stockStarted() ? shopping() : [], lowTxt = names(low), urg = stockStarted() ? urgent() : [];
-  const stamp = todayKey()+J(settings())+low.map(it=>it[0]).join(); let last = ""; try { last = localStorage.getItem("promiseme.sched")||""; } catch(e) {}
+  const stamp = todayKey()+J(settings())+low.map(it=>it[0]).join()+(ciCfg()?"ci":""); let last = ""; try { last = localStorage.getItem("promiseme.sched")||""; } catch(e) {}
   if (!force && last===stamp) return;
   const items = [], now = Date.now(), s = settings(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, lunch = mins(s.lunch);
   for (let i=0;i<7;i++) {
     const k = addDays(todayKey(),i), t0 = parse(k).getTime(), add = (m,title,body,tag,cond) => { const at = t0+m*60000; if (at>now+30000) items.push({at:new Date(at).toISOString(), title:title, body:body, tag:k+tag, day:k, cond:cond||null}); };
     if (k===SETUP_DAY) { add(10*60, "Setup day", "Grocery shop, meal prep and getting organized. Open the app for the list.", "nsetup"); add(17*60, "Setup check", "Rocco has a few things left on the setup list.", "nsetup2"); }
-    if (pre(k)) continue;
+    if (pre(k)) { if (ciCfg()) add(L-50, CI_TITLE, "Your daily scores, about 1 minute.", CI_ID); continue; }
     routine(k).forEach(r => { const parts = r.sub ? [r.txt, r.sub] : [r.txt]; add(r.t, parts[0].slice(0,70), parts.length>1 ? parts.slice(1).join(". ") : r.tag==="Training" ? "Open the app for today's weights." : r.tag==="All" ? "All 5 or no X." : "", r.id); });
     add(lunch+100, "Water check", "The first bottle still isn't logged. Drink up.", "nw1", {type:"water_lt",val:32});
     add(16*60+5, "Water check", "You should be 2 bottles in by now.", "nw2", {type:"water_lt",val:64});
@@ -1580,7 +1580,7 @@ function roccoMood() {
 }
 /* ---------- end of day check-in: the questions come from his private settings doc (meta/checkin), never from this file ---------- */
 const CI_TITLE = "End of day check-in", CI_ID = "r"+CI_TITLE.slice(0,14).replace(/\W+/g,"");
-let ciOpen = false;
+let ciOpen = false, ciTop = "";
 const ciCfg = () => { const c = S.meta.checkin; return c && Array.isArray(c.items) && c.items.length ? c : null; };
 const ciNum = i => i.type==="scale" || i.type==="num";
 const ciNeed = c => c.items.filter(i=>i.type!=="text" && !i.opt);
@@ -1590,7 +1590,7 @@ function ciCard(d) {
   const c = ciCfg(); if (!c) return "";
   const v = d.checkin||{}, need = ciNeed(c), n = need.filter(i=>ciHas(v,i)).length;
   if (!(ciOpen || cur<todayKey() || (cur===todayKey() && ciLate()) || Object.keys(v).length)) return "";
-  let h = '<section class="card" id="ciCard">'+gHead("star","var(--violet)",CI_TITLE,'<span class="val" id="ciN">'+n+' / '+need.length+'</span>')+(c.hint?'<p class="t-hint">'+esc(c.hint)+'</p>':''), grp = "";
+  let h = '<section class="card" id="ciCard">'+gHead("star","var(--violet)",CI_TITLE,'<span class="val" id="ciN">'+n+' / '+need.length+'</span>')+(c.hint?'<div class="small mute" style="margin-top:6px">'+esc(c.hint)+'</div>':''), grp = "";
   c.items.forEach(i => {
     if (i.group && i.group!==grp) { grp = i.group; h += '<div class="eyebrow ci-g">'+esc(grp)+'</div>'; }
     const id = esc(i.id), val = v[i.id];
@@ -1838,6 +1838,9 @@ function viewToday() {
     + '<div class="wk" aria-label="This week">'+[0,1,2,3,4,5,6].map(i=>{ const k=addDays(monK,i), c2=complete(k), bn=boxCount(k); return '<span class="'+(k===cur?"now":"")+'">'+"MTWTFSS"[i]+'<i class="'+(c2?"x":"")+(k===cur?" now":"")+'">'+(!c2&&bn?'<b style="height:'+bn*20+'%"></b>':'')+'</i></span>'; }).join("")+'</div>'
     + '</section></div>';
   lastHead = c.head;
+  /* due and not filled in yet: the check-in sits right under Rocco, and stays there while he fills it in */
+  if (isToday && ciCfg() && ciLate() && !(d.done&&d.done[CI_ID])) ciTop = cur;
+  if (ciTop===cur) h += ciCard(d);
   if (PM && !pushOn()) h += '<section class="card t-push"><div class="row"><span class="t-ic">'+T_IC.bell+'</span><h2 class="grow">Turn on reminders</h2></div>'
     + (!("PushManager" in window) ? '<div class="small">'+(standalone()?"This phone's software is too old for app notifications. Update to iOS 16.4 or newer.":"First add this app to your Home Screen: tap Share, then Add to Home Screen. Open it from the new icon and this button will work.")+'</div>'
       : '<div class="small mute">Get a push for each step of your routine, plus a nudge when water or protein falls behind.</div><button class="btn red" data-a="push" id="pushBtn">Turn on notifications</button>')
@@ -1868,7 +1871,7 @@ function viewToday() {
     + '<div class="row"><span class="t-hint grow">Tap a full bottle to empty it.</span><button class="btn ghost" data-a="waterUndo"'+(w?"":" disabled")+'>Undo</button></div></section>';
   /* weigh-in */
   h += '<section class="card t-weigh"'+(d.weight?' data-fold="weigh"':'')+'><div class="row"><h2 class="grow">Morning weigh-in</h2>'+(d.weight?'<span class="val">'+fmtN(d.weight)+' lb</span>':'')+'</div><div class="row"><span class="t-wt"><input id="wt" type="number" inputmode="decimal" step="0.1" placeholder="0.0" value="'+(d.weight||"")+'" aria-label="Weight in pounds"></span><button class="btn solid" data-a="weight">Save</button></div></section>';
-  h += ciCard(d);
+  if (ciTop!==cur) h += ciCard(d);
   /* routine timeline */
   const doneIds = R.filter(r=>d.done&&d.done[r.id]).map(r=>r.id), frR = tFresh("r", doneIds);
   h += '<section class="card" data-fold="routine"><div class="row">'+ring(tPct(doneIds.length,R.length),"var(--good)",46,5,"","rt")+'<div class="grow"><div class="eyebrow">'+(next?"Next at "+fmtT(next.t):"Timeline")+'</div><h2>Full routine</h2></div><span class="val">'+doneIds.length+' / '+R.length+'</span></div><ol class="tl t-tl">'
@@ -2083,7 +2086,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 55;
+const APP_V = 56;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : dow!==6; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night except Saturday"; };
