@@ -687,7 +687,7 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
 .g-plist li{display:grid;grid-template-columns:28px 1fr 44px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .g-plist li:first-child{border-top:0}
 .g-pn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;font:700 13px/1 var(--display)}
-.g-plist .txt b{display:block;font:600 15px/1.25 var(--body)}
+.g-plist .txt b{display:block;font:600 15px/1.25 var(--body)}.g-dose{font-weight:600;font-size:12.5px;color:var(--sky);white-space:nowrap;margin-left:4px}
 .g-plist li.done .txt b{color:var(--mute);text-decoration:line-through}
 .g-plist li.done .g-pn{background:var(--good);color:#04220f}
 .g-plist .chk{width:44px;height:44px;border-radius:14px;border:1.5px solid #ffffff30;color:#ffffff40;font-size:17px}
@@ -967,14 +967,14 @@ const RUNS = [
 ];
 const POSTURE = ["Dead hang 3 x 30 s","Chin tucks against wall 2 x 10 (3 s hold)","Wall slides 2 x 10","Doorway chest stretch 2 x 30 s each side","Half-kneeling hip flexor stretch 2 x 30 s each side","Dead bug 2 x 8 each side","Thoracic extension on foam roller 1 min"];
 const POSTURE_DAILY = [
-  ["Hang and twist","2 x 30 s","Hang from a bar with your feet lightly on the floor or a box so the spine can let go. Turn your hips gently side to side. No bar today: do an extra set of the tiptoe reach."],
-  ["Tiptoe ceiling reach","10 each arm","Barefoot. Rise onto your toes and reach one hand as high as you can, hold 2 s, lower slowly."],
-  ["Short foot","10 x 5 s each foot","Barefoot, toes long and flat. Pull the ball of the foot toward the heel so the arch lifts, without curling the toes."],
-  ["Toe walks","20 steps","Barefoot on the balls of your feet, pushing off through the big toe each step."],
-  ["Tibialis raises","2 x 15","Back against a wall, heels a foot out, legs straight. Lift your toes toward your shins, lower slowly."],
-  ["Hamstring pulls","10 each leg","On your back, hold behind one thigh at 90 degrees. Straighten the knee toward the ceiling, lower, repeat."],
-  ["Pelvic tilt reset","10 x 3 s","On your back, knees bent. Flatten your low back into the floor, hold 3 s, release. Then stretch each hip flexor 30 s."],
-  ["Chin tucks at the wall","10 x 3 s","Back of the head on the wall, pull the chin straight back to make a double chin. Eyes level."]
+  ["Hang and twist","2 x 30 s","Hang from a bar, toes lightly on the floor, turn your hips side to side","Hang from a bar with your feet lightly on the floor or a box so the spine can let go. Turn your hips gently side to side. No bar today: do an extra set of the tiptoe reach."],
+  ["Tiptoe ceiling reach","10 each arm","Rise on your toes and reach one hand as high as you can for 2 s","Barefoot. Rise onto your toes and reach one hand as high as you can, hold 2 s, lower slowly."],
+  ["Short foot","10 x 5 s each foot","Barefoot, pull the ball of the foot toward the heel so the arch lifts","Barefoot, toes long and flat. Pull the ball of the foot toward the heel so the arch lifts, without curling the toes."],
+  ["Toe walks","20 steps","Walk on the balls of your feet, pushing off the big toe","Barefoot on the balls of your feet, pushing off through the big toe each step."],
+  ["Tibialis raises","2 x 15","Back on a wall, heels a foot out, lift your toes to your shins","Back against a wall, heels a foot out, legs straight. Lift your toes toward your shins, lower slowly."],
+  ["Hamstring pulls","10 each leg","On your back, hold behind one thigh, straighten the knee to the ceiling","On your back, hold behind one thigh at 90 degrees. Straighten the knee toward the ceiling, lower, repeat."],
+  ["Pelvic tilt reset","10 x 3 s","On your back, knees bent, press your low back flat into the floor","On your back, knees bent. Flatten your low back into the floor, hold 3 s, release. Then stretch each hip flexor 30 s."],
+  ["Chin tucks at the wall","10 x 3 s","Head on the wall, pull your chin straight back, eyes level","Back of the head on the wall, pull the chin straight back to make a double chin. Eyes level."]
 ];
 const JROT = [["wbs","Wild blueberry smoothie","1 big glass with breakfast. It is your carbs before the easy run"],["celery","Celery juice","16 oz with breakfast"],["oj","Fresh orange juice","8 oz with breakfast"],["pom","Pomegranate fizz","4 oz juice topped with water, with breakfast"],["celery","Celery juice","16 oz with breakfast"],["oj","Fresh orange juice","8 oz with breakfast"],["cooler","Watermelon coconut cooler","1 big glass right after the long run"]];
 const protNow = k => Math.floor(daysBetween(parse("2026-12-28"),parse(k))/14)%2===0 ? ["whey","1 scoop whey in 10-12 oz water, within the hour"] : ["Vega","1.5 scoops Vega Sport in 10-12 oz water, within the hour"];
@@ -982,22 +982,22 @@ const mins24 = t => { const m = /^(\d+):(\d+) (am|pm)$/.exec(t); return m ? ((+m
 function postureCard(d, fold) {
   const nQ = POSTURE_DAILY.filter((x,i)=>d.done&&d.done["q"+i]).length;
     return '<section class="card" id="postureCard"'+(fold?' data-fold="posture"':'')+'><div class="row">'+ring(tPct(nQ,POSTURE_DAILY.length),nQ===POSTURE_DAILY.length?"var(--good)":"var(--sky)",46,5,"","pq")+'<div class="grow"><span class="eyebrow">Every day, 8 minutes</span><h2>Posture</h2></div><span class="val">'+nQ+' / '+POSTURE_DAILY.length+'</span></div><ol class="g-plist">'
-      + POSTURE_DAILY.map((x,i)=>{ const on=d.done&&d.done["q"+i]; return '<li class="'+(on?"done":"")+'"><span class="g-pn">'+(i+1)+'</span><span class="txt"><b>'+esc(x[0])+'</b><span class="small mute">'+esc(x[1])+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="q'+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
-      + '<details class="tip"><summary>How to do each move</summary><ul class="g-plan">'+POSTURE_DAILY.map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span>'+demo(x[0])+'</li>').join("")+'</ul></details>'
+      + POSTURE_DAILY.map((x,i)=>{ const on=d.done&&d.done["q"+i]; return '<li class="'+(on?"done":"")+'"><span class="g-pn">'+(i+1)+'</span><span class="txt"><b>'+esc(x[0])+' <span class="g-dose">'+esc(x[1])+'</span></b><span class="small mute">'+esc(x[2])+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="q'+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
+      + '<details class="tip"><summary>More detail and demo videos</summary><ul class="g-plan">'+POSTURE_DAILY.map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[3])+'</span>'+demo(x[0])+'</li>').join("")+'</ul></details>'
       + '<details class="tip"><summary>What this does, honestly</summary><ul class="g-plan"><li><b>It will not grow bone</b><span>At 21 your growth plates are closed. No exercise, hang or gummy changes that.</span></li><li><b>What you can get back</b><span>Your spine squashes about 1 percent through the day, and slouching hides more. Standing tall, hanging and loose hips can show roughly 1 cm you already have.</span></li><li><b>Pelvic tilt</b><span>Some forward tilt is normal. Each degree is worth about 1 mm of height, so nobody gains inches from fixing it.</span></li><li><b>Left out</b><span>Paid height courses, the Achilles growth spurt claim, box drop landings on top of your run plan, and drinking 2 liters of salted water.</span></li></ul></details></section>';
 }
 const POSTURE_BOARD = [
-  ["Calf stretch, knee straight","45 s each leg","Stand on the slant board, heel down, knee locked, hips forward until the calf pulls."],
-  ["Calf stretch, knee bent","45 s each leg","Same spot, bend the knee over the toes. This one reaches the lower calf and Achilles."],
-  ["Big toe calf raises","2 x 10 slow","Barefoot on the floor behind the board with your big toes tucked under its low edge, other toes flat. Rise onto the balls of your feet for 2 s, lower for 3 s. No board yet: do them with your big toes propped on a rolled towel."]
+  ["Calf stretch, knee straight","45 s each leg","Stand on the board, heel down, knee locked, hips forward","Stand on the slant board, heel down, knee locked, hips forward until the calf pulls."],
+  ["Calf stretch, knee bent","45 s each leg","Same spot, bend the knee over the toes","Same spot, bend the knee over the toes. This one reaches the lower calf and Achilles."],
+  ["Big toe calf raises","2 x 10 slow","Big toes under the low edge of the board, rise 2 s, lower 3 s","Barefoot on the floor behind the board with your big toes tucked under its low edge, other toes flat. Rise onto the balls of your feet for 2 s, lower for 3 s. No board yet: do them with your big toes propped on a rolled towel."]
 ];
 function viewPosture() {
   const d = day(cur), nB = POSTURE_BOARD.filter((x,i)=>d.done&&d.done["qb"+i]).length, li = a => '<ul class="g-plan">'+a.map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join("")+'</ul>';
   let h = miniCoach() + postureCard(d, false);
   h += '<section class="card"><div class="row">'+ring(tPct(nB,POSTURE_BOARD.length),nB===POSTURE_BOARD.length?"var(--good)":"var(--gold)",46,5,"","pb")+'<div class="grow"><span class="eyebrow">3 minutes, after the list</span><h2>Slant board</h2></div><span class="val">'+nB+' / '+POSTURE_BOARD.length+'</span></div><ol class="g-plist">'
-    + POSTURE_BOARD.map((x,i)=>{ const on=d.done&&d.done["qb"+i]; return '<li class="'+(on?"done":"")+'"><span class="g-pn">'+(i+1)+'</span><span class="txt"><b>'+esc(x[0])+'</b><span class="small mute">'+esc(x[1])+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="qb'+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
-    + '<details class="tip"><summary>How to do each move</summary><ul class="g-plan">'+POSTURE_BOARD.map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span></li>').join("")+'</ul></details>'
-    + '<details class="tip"><summary>About the board</summary>'+li([["It is in your cart","A wooden adjustable slant board, about 30 dollars. It is the board legmaxxing stands at in his big toe reel."],["Until it arrives","Stretch your calves on a stair edge and do the raises with a rolled towel under your big toes."]])+'</details></section>';
+    + POSTURE_BOARD.map((x,i)=>{ const on=d.done&&d.done["qb"+i]; return '<li class="'+(on?"done":"")+'"><span class="g-pn">'+(i+1)+'</span><span class="txt"><b>'+esc(x[0])+' <span class="g-dose">'+esc(x[1])+'</span></b><span class="small mute">'+esc(x[2])+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="qb'+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
+    + '<details class="tip"><summary>More detail and demo videos</summary><ul class="g-plan">'+POSTURE_BOARD.map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[3])+'</span></li>').join("")+'</ul></details>'
+    + '<details class="tip"><summary>About the board</summary>'+li([["It is in your cart","A wooden adjustable slant board, about 30 dollars. It is the board legmaxxing stands at in his big toe reel."],["Until it arrives","Stretch your calves on a stair edge and do the raises with a rolled towel under your big toes."],["What you need","A bar to hang from (the gym one), a wall, bare feet and your mat. The board is the only thing to buy and it is already in the cart."]])+'</details></section>';
   h += '<section class="card">'+gHead("grid","var(--sky)","Through the day")
     + '<details class="tip"><summary>Sitting and screens</summary>'+li([["Get up every 30 to 45 minutes","One minute of standing or walking. Moving often matters more than sitting perfectly straight"],["Screen at eye level","Top of the screen level with your eyes, laptop on a stand or a stack of books"],["Phone up to your face","Lift the phone, do not drop your head to it"]])+'</details>'
     + '<details class="tip"><summary>Standing and walking</summary>'+li([["Tall cue","Crown of the head to the ceiling, ribs over hips, weight spread across heel, big toe and little toe"],["Both backpack straps","Even load, snug and high on the back"],["Roomy shoes","A wide toe box when you can, and the toe spreaders at night"]])+'</details>'
@@ -2026,7 +2026,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 51;
+const APP_V = 52;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : dow!==6; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night except Saturday"; };
