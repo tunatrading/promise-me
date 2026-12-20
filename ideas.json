@@ -1,6 +1,106 @@
 [
- {"id":"2026w51-burrito-bowl","n":"Chicken burrito bowl","slot":"dinner","k":1020,"p":65,"ing":["8 oz chicken thighs","1.5 cups cooked rice","1/2 cup black beans","1 oz shredded cheese","1/2 avocado","salsa"],"steps":["Season the thighs with salt, cumin and chili powder. Pan-cook 6 min a side to 165 F, then slice.","Warm the rice and beans.","Build the bowl and top with cheese, avocado and salsa."],"why":"Uses rice and thighs you already buy","src":"https://fitmencook.com/recipes/high-calorie-meal-recipes/"},
- {"id":"2026w51-smash-burger","n":"Double smash burger and potato wedges","slot":"dinner","k":1040,"p":60,"ing":["8 oz 85/15 ground beef","1 brioche bun","1 slice cheddar","1 medium potato","1 tsp oil","pickles"],"steps":["Cut the potato into wedges, toss with oil and salt, roast at 425 F for 30 min.","Press two 4 oz beef balls flat in a hot pan, 2 min a side, cheese on the second patty.","Stack on the toasted bun with pickles."],"why":"A burger night that still fits the numbers","src":"https://us.myprotein.com/thezone/recipe/high-protein-1000kcal-bulking-burger"},
- {"id":"2026w51-breakfast-burrito","n":"Sausage, egg and cheese breakfast burrito","slot":"breakfast","k":755,"p":46,"ing":["3 eggs","3 oz breakfast sausage","1 large flour tortilla","1 oz shredded cheese","hot sauce"],"steps":["Brown the sausage, then scramble the eggs in the same pan.","Add cheese, roll in the warmed tortilla and toast seam-side down for a minute."],"why":"Weekend swap for the eggs and toast","src":"https://www.muscleandstrength.com/articles/5-easy-high-protein-breakfast-options-for-muscle-gains"},
- {"id":"2026w51-protein-oats","n":"Peanut butter banana protein oats","slot":"breakfast","k":810,"p":49,"ing":["80 g oats","1 scoop whey","300 ml whole milk","1 tbsp peanut butter","1 banana"],"steps":["Stir oats, whey and milk in a jar the night before, or microwave 2 min in the morning.","Top with peanut butter and sliced banana."],"why":"No cooking, uses what is already in your kitchen","src":"https://fitnessvolt.com/bulking-breakfast-ideas/"}
+ {
+  "id": "2026w51-burrito-bowl",
+  "n": "Chicken burrito bowl",
+  "slot": "dinner",
+  "k": 1020,
+  "p": 65,
+  "ing": [
+   "8 oz chicken thighs",
+   "1.5 cups cooked rice",
+   "1/2 cup black beans",
+   "1 oz shredded cheese",
+   "1/2 avocado",
+   "salsa"
+  ],
+  "steps": [
+   "Season the thighs with salt, cumin and chili powder. Pan-cook 6 min a side to 165 F, then slice.",
+   "Warm the rice and beans.",
+   "Build the bowl and top with cheese, avocado and salsa."
+  ],
+  "why": "Uses rice and thighs you already buy",
+  "src": "https://fitmencook.com/recipes/high-calorie-meal-recipes/"
+ },
+ {
+  "id": "2026w51-smash-burger",
+  "n": "Double smash burger and potato wedges",
+  "slot": "dinner",
+  "k": 1040,
+  "p": 60,
+  "ing": [
+   "8 oz 85/15 ground beef",
+   "1 brioche bun",
+   "1 slice cheddar",
+   "1 medium potato",
+   "1 tsp oil",
+   "pickles"
+  ],
+  "steps": [
+   "Cut the potato into wedges, toss with oil and salt, roast at 425 F for 30 min.",
+   "Press two 4 oz beef balls flat in a hot pan, 2 min a side, cheese on the second patty.",
+   "Stack on the toasted bun with pickles."
+  ],
+  "why": "A burger night that still fits the numbers",
+  "src": "https://us.myprotein.com/thezone/recipe/high-protein-1000kcal-bulking-burger"
+ },
+ {
+  "id": "2026w51-breakfast-burrito",
+  "n": "Sausage, egg and cheese breakfast burrito",
+  "slot": "breakfast",
+  "k": 755,
+  "p": 46,
+  "ing": [
+   "3 eggs",
+   "3 oz breakfast sausage",
+   "1 large flour tortilla",
+   "1 oz shredded cheese",
+   "hot sauce"
+  ],
+  "steps": [
+   "Brown the sausage, then scramble the eggs in the same pan.",
+   "Add cheese, roll in the warmed tortilla and toast seam-side down for a minute."
+  ],
+  "why": "Weekend swap for the eggs and toast",
+  "src": "https://www.muscleandstrength.com/articles/5-easy-high-protein-breakfast-options-for-muscle-gains"
+ },
+ {
+  "id": "2026w51-protein-oats",
+  "n": "Peanut butter banana protein oats",
+  "slot": "breakfast",
+  "k": 810,
+  "p": 49,
+  "ing": [
+   "80 g oats",
+   "1 scoop whey",
+   "300 ml whole milk",
+   "1 tbsp peanut butter",
+   "1 banana"
+  ],
+  "steps": [
+   "Stir oats, whey and milk in a jar the night before, or microwave 2 min in the morning.",
+   "Top with peanut butter and sliced banana."
+  ],
+  "why": "No cooking, uses what is already in your kitchen",
+  "src": "https://fitnessvolt.com/bulking-breakfast-ideas/"
+ },
+ {
+  "id": "2026w51-athlete-bowl",
+  "n": "Chicken, rice and black bean bowl",
+  "slot": "dinner",
+  "k": 1050,
+  "p": 90,
+  "ing": [
+   "8 oz chicken breast",
+   "2 cups cooked white rice",
+   "3/4 cup black beans, rinsed",
+   "salsa or hot sauce"
+  ],
+  "steps": [
+   "Season the chicken with salt, garlic powder and paprika. Bake at 425 F for 18 to 20 min to 165 F, then slice.",
+   "Warm the rice and beans.",
+   "Build the bowl and top with salsa."
+  ],
+  "why": "From your saved brodie.hurdles reel. Very low fat, about 18 g fiber, and it preps well",
+  "src": "https://www.instagram.com/reel/DgVz2KzJnEw/"
+ }
 ]
