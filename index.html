@@ -966,21 +966,21 @@ const GUIDE = "https://claude.ai/artifact/3wWgRtrbpG3p2ANfVFZnYi";
 // u = what one serving takes out of your stock
 const MEALS = {
   bagel:{n:"Steak, egg and cheese bagel sandwich",k:767,p:70,f:30,u:{p_bagel:1},r:"bagel"},
-  eggs:{n:"4 eggs, 2 toast, banana, Fairlife milk",k:670,p:44,f:27,u:{eggs:4,bread:2,banana:1,milk:0.15}},
+  eggs:{n:"4 eggs, 2 toast, banana, Fairlife milk",k:630,p:44,f:23,u:{eggs:4,bread:2,banana:1,milk:0.15}},
   pancakes:{n:"Banana pancakes + 3 eggs",k:1025,p:45,f:34,u:{banana:3,eggs:6,oats:60},r:"pancakes"},
   hg:{n:"Honey garlic thighs, rice, broccoli",k:800,p:50,f:22,u:{p_hg:1},r:"hg"},
   sheet:{n:"Sheet-pan thighs, rice, potatoes",k:850,p:48,f:28,u:{p_sheet:1},r:"sheet"},
   left:{n:"Leftovers or eat out",k:800,p:40,f:30,u:{}},
   rollup:{n:"Banana roll-up",k:430,p:15,f:5,u:{tortilla:1,banana:1,yogurt:3},r:"rollup"},
   yog:{n:"Greek yogurt, granola, honey",k:350,p:20,f:8,u:{yogurt:8,granola:1}},
-  hb:{n:"Honey banana bagel + Fairlife milk",k:530,p:23,f:7,u:{bagels:1,banana:1,milk:0.15},r:"hb"},
-  pbt:{n:"PB toast + Fairlife milk",k:530,p:32,f:25,u:{bread:2,pb:32,milk:0.23},r:"pbt"},
+  hb:{n:"Honey banana bagel + Fairlife milk",k:490,p:23,f:3,u:{bagels:1,banana:1,milk:0.15},r:"hb"},
+  pbt:{n:"PB toast + Fairlife milk",k:470,p:32,f:18,u:{bread:2,pb:32,milk:0.23},r:"pbt"},
   ban:{n:"Banana before training",k:105,p:1,f:0,u:{banana:1}},
-  shake:{n:"Mass shake",k:1000,p:68,f:26,u:{milk:0.32,oats:100,banana:1,pb:15,whey:1},r:"shake"},
+  shake:{n:"Mass shake",k:920,p:68,f:17,u:{milk:0.32,oats:100,banana:1,pb:15,whey:1},r:"shake"},
   pasta:{n:"Lean beef pasta",k:1050,p:70,f:25,u:{p_pasta:1},r:"pasta"},
   orange:{n:"Orange chicken, rice, broccoli",k:700,p:65,f:20,u:{thighs:0.75,veg:1},r:"orange"},
   bowl:{n:"Lean beef rice bowl",k:820,p:60,f:31,u:{beef:0.5,avocado:0.25,rice:0.35},r:"bowl"},
-  casein:{n:"Casein shake in Fairlife milk",k:300,p:43,f:8,u:{casein:1,milk:0.23}},
+  casein:{n:"Casein shake in Fairlife milk",k:240,p:43,f:1,u:{casein:1,milk:0.23}},
   d_bowl:{n:"Honey berry yogurt bowl",k:470,p:36,f:9,r:"d_bowl"},
   d_bark:{n:"Strawberry honey frozen yogurt bark",k:315,p:35,f:5,r:"d_bark"},
   d_pud:{n:"Honey lemon casein pudding",k:285,p:41,f:5,r:"d_pud"},
@@ -1021,7 +1021,7 @@ const RECIPES = {
   bagel:{n:"Steak, egg and cheese bagel sandwiches",by:"thejosephabell",makes:"5 sandwiches, Sunday prep, freezer",steps:["Season 1.5 lb top sirloin with salt, pepper and garlic powder. Sear 3-4 min per side on medium-high to 125 F, rest 5 min, dice.","Cook 5 slices of bacon until crisp. In the same pan cook 5 eggs.","Toast 5 bagels. Build each: egg, steak, a slice of cheddar, bacon, a small drizzle of honey.","Wrap each in foil or parchment, bag and freeze. To eat: unwrap, wrap in a damp paper towel, microwave 2-2.5 min, flipping halfway."]},
   pasta:{n:"Lean beef pasta",by:"hanscoolin",makes:"3 portions, Sunday prep",steps:["Boil a 16 oz box of pasta in salted water and drain.","Brown 1.5 lb 93/7 lean ground beef with salt, pepper and garlic powder. Add a 24 oz jar of marinara and simmer 10 min.","Mix with the pasta. No added oil. Split into 3 containers. Add 1 tbsp parmesan when you eat it."]},
   sheet:{n:"Sheet-pan thighs and roasted potatoes",makes:"3 lunches, Wednesday prep",steps:["Oven to 425 F. Start 4 cups dry rice.","Toss 2 lb thighs with olive oil, salt, pepper, garlic powder and paprika. Bake 22-25 min to 165 F.","Cube 2 lb potatoes, toss with olive oil and salt, roast 35-40 min in the same oven, flipping halfway.","Portion 3 lunches (thighs, rice, potatoes). Keep the extra rice for the orange chicken nights."]},
-  shake:{n:"Mass shake",by:"hanscoolin",makes:"90 seconds, about 1,000 kcal, 68 g protein, 26 g fat",steps:["Blend 500 ml Fairlife 2% milk, 100 g oats, 1 banana, 1 tbsp peanut butter, 1 scoop whey and 1 tbsp honey."]},
+  shake:{n:"Mass shake",by:"hanscoolin",makes:"90 seconds, about 920 kcal, 68 g protein, 17 g fat",steps:["Blend 500 ml Fairlife fat free milk, 100 g oats, 1 banana, 1 tbsp peanut butter, 1 scoop whey and 1 tbsp honey."]},
   orange:{n:"Orange chicken, rice, broccoli",by:"salaarfit",makes:"Cook fresh, 30 min, about 700 kcal and 65 g protein",steps:["Cube 12 oz boneless thighs. Toss with 15 g cornstarch, garlic powder, onion powder, salt and pepper. Spray with oil.","Bake at 425 F for 20-25 min, or air fry at 400 F for 15-18 min.","Sauce: simmer 100 g orange juice, 100 g low-sodium soy sauce, 1/2 tbsp garlic and ginger paste, a splash of rice vinegar, orange zest and chili flakes for 10 min. Thicken with a cornstarch and water slurry.","Toss the chicken in the sauce. Serve over 1 to 1.5 cups of the prepped rice with a bag of microwaved broccoli."]},
   bowl:{n:"Lean beef rice bowl",makes:"Cook fresh, 10 min, about 820 kcal, 60 g protein, 31 g fat",steps:["Brown 8 oz 93/7 lean beef with salt, garlic powder and a splash of soy sauce.","Serve over 1.5 cups rice with 1/4 cup cheddar, salsa and a quarter avocado."]},
   pancakes:{n:"Banana oat pancakes",by:"shaun_alisa",makes:"Saturday, before the long run",steps:["Mash 1 banana and slice 2. Mix with 3 eggs and 60 g oats.","Cook in an oiled pan on medium and flip when golden. Top with honey and cinnamon. Eat with 3 more eggs."]},
@@ -1031,8 +1031,8 @@ const RECIPES = {
   d_mango:{n:"Mango cottage cheese soft serve",makes:"Dessert, 3 min, about 340 kcal and 25 g protein",steps:["Blend 1 cup 2% cottage cheese, 1 cup frozen mango and 1 tbsp honey until smooth.","Eat as soft serve, or freeze 1 hour for a firmer scoop. Peaches or pineapple work too."]},
   d_apple:{n:"Warm honey cinnamon apple bowl",makes:"Dessert, 4 min, about 385 kcal and 35 g protein",steps:["Dice 1 apple, add cinnamon and 1 tbsp honey, microwave 2 minutes until soft.","Stir 1/2 scoop vanilla whey into 1 cup Greek yogurt.","Spoon the warm apples over the yogurt."]},
   rollup:{n:"Banana roll-up",by:"vikashravurii",makes:"Pre-workout, 3 min",steps:["Spread Greek yogurt on a high-fiber tortilla. Add a banana, honey, cinnamon, and crushed vanilla wafers. Roll it up."]},
-  pbt:{n:"PB toast + milk",by:"hanscoolin",makes:"Late snack, 2 min",steps:["2 slices of bread, 2 tbsp peanut butter, a drizzle of honey, and 12 oz Fairlife 2% milk."]},
-  hb:{n:"Honey banana bagel + milk",makes:"Carb snack around training, 2 min, about 530 kcal, 23 g protein, 7 g fat",steps:["Toast a bagel. Top with a sliced banana and 1 tbsp honey.","Drink 1 cup Fairlife 2% milk with it."]}
+  pbt:{n:"PB toast + milk",by:"hanscoolin",makes:"Late snack, 2 min",steps:["2 slices of bread, 2 tbsp peanut butter, a drizzle of honey, and 12 oz Fairlife fat free milk."]},
+  hb:{n:"Honey banana bagel + milk",makes:"Carb snack around training, 2 min, about 490 kcal, 23 g protein, 3 g fat",steps:["Toast a bagel. Top with a sliced banana and 1 tbsp honey.","Drink 1 cup Fairlife fat free milk with it."]}
 };
 const PREP = {
   sun:{n:"Sunday prep (about 2 hours)",makes:"5 breakfast sandwiches, 4 honey garlic lunches, 3 beef pasta dinners",steps:["Oven to 425 F. Start 3 cups dry rice in the rice cooker. No cooker yet? On the stove: add 4.5 cups water, bring to a boil, then cover on low for 18 min and rest 10.","Chicken thighs into the oven (honey garlic recipe).","While they bake, make the sandwich fillings on the stove.","Start the pasta water and brown the beef.","When the chicken is out, roast the broccoli at 425 F for 20 min.","Portion into containers, label with the day, cool 20 min, then fridge.","Blend and strain a jug of freak juice (recipe under Recipes). Into the fridge."],use:{thighs:3,sirloin:1.5,bacon:1,eggs:5,bagels:5,beef:1.5,pasta:1,marinara:1,rice:1.3,veg:2},add:{p_bagel:5,p_hg:4,p_pasta:3}},
@@ -1041,14 +1041,14 @@ const PREP = {
 // [id, name, unit, full amount after a shop, low line, tap step, group]
 const STOCK = [
   ["p_bagel","Bagel sandwiches (freezer)","",5,1,1,"Prepped meals"],["p_hg","Honey garlic lunches","",4,0,1,"Prepped meals"],["p_pasta","Beef pasta dinners","",3,0,1,"Prepped meals"],["p_sheet","Sheet-pan lunches","",3,0,1,"Prepped meals"],
-  ["thighs","Chicken thighs, boneless","lb",6.5,1,1,"Protein"],["beef","Lean ground beef 93/7","lb",2,0.4,0.5,"Protein"],["sirloin","Top sirloin steak","lb",1.5,0,0.5,"Protein"],["eggs","Eggs","",18,5,1,"Protein"],["bacon","Bacon","pack",1,0,1,"Protein"],["cheddar","Cheddar","lb",1,0.2,0.25,"Protein"],["yogurt","Greek yogurt","oz",32,8,8,"Protein"],["milk","Fairlife 2% milk (52 oz)","bottles",4,1,0.25,"Protein"],
+  ["thighs","Chicken thighs, boneless","lb",6.5,1,1,"Protein"],["beef","Lean ground beef 93/7","lb",2,0.4,0.5,"Protein"],["sirloin","Top sirloin steak","lb",1.5,0,0.5,"Protein"],["eggs","Eggs","",18,5,1,"Protein"],["bacon","Bacon","pack",1,0,1,"Protein"],["cheddar","Cheddar","lb",1,0.2,0.25,"Protein"],["yogurt","Greek yogurt","oz",32,8,8,"Protein"],["milk","Fairlife fat free milk, lactose free (52 oz)","bottles",4,1,0.25,"Protein"],
   ["oats","Old-fashioned oats","g",1190,300,100,"Carbs"],["rice","White rice","lb",5,1.5,0.5,"Carbs"],["pasta","Pasta","box",1,0,1,"Carbs"],["bagels","Bagels","",8,4,1,"Carbs"],["bread","Bread","slices",20,4,2,"Carbs"],["potatoes","Potatoes","lb",5,2.5,1,"Carbs"],["tortilla","High-fiber tortillas","",8,2,1,"Carbs"],["granola","Granola","servings",8,2,1,"Carbs"],
   ["juicekit","Freak juice produce: watermelon 1 lb, 2 beets, red grapes 3/4 lb, 2 oranges, 1/2 cucumber, 1 apple, 2 limes, ginger, turmeric","batches",2,0,1,"Fruit and veg"],["ojkit","Orange chicken sauce: orange juice, low-sodium soy, rice vinegar, 1 orange, garlic and ginger paste","sets",1,0,1,"Pantry and supplements"],["banana","Bananas","",18,4,1,"Fruit and veg"],["avocado","Avocados","",3,0.5,0.5,"Fruit and veg"],["lemon","Lemons","",7,1,1,"Fruit and veg"],["veg","Frozen broccoli or mixed veg","bags",3,1,1,"Fruit and veg"],
   ["pb","Peanut butter","g",794,150,50,"Pantry and supplements"],["marinara","Marinara","jar",1,0,1,"Pantry and supplements"],["honey","Honey","bottle",1,0,1,"Pantry and supplements"],["whey","Whey","scoops",30,6,1,"Pantry and supplements"],["casein","Casein","scoops",30,6,1,"Pantry and supplements"],["cherry","Tart cherry concentrate","bottles",1,0,1,"Pantry and supplements"]
 ];
 const FOODS = [
  {n:"Banana",k:105,p:1,u:{banana:1}},
- {n:"Fairlife 2% milk, 1 cup",k:120,p:13,u:{milk:0.15}},
+ {n:"Fairlife fat free milk, 1 cup",k:80,p:13,u:{milk:0.15}},
  {n:"2 eggs",k:140,p:12,u:{eggs:2}},
  {n:"Whey scoop in water",k:120,p:24,u:{whey:1}}
 ];
@@ -1332,7 +1332,7 @@ function routine(k) {
     [Math.max(T+180,19*60)+30,"Walk after dinner","Training","S","10 easy minutes outside"],
     [L-180,(runDay?"Fascia routine":"Posture routine"),"Training","M","About 10 min. Toe spreaders on. Jaw trainer every other day"],
     [L-150,"Orange glasses on","Sleep","S","Lay out tomorrow"],
-    [L-90,"Casein shake","Food","S","1 scoop in 12 oz Fairlife 2% milk. Low carb on purpose this close to bed"],
+    [L-90,"Casein shake","Food","S","1 scoop in 12 oz Fairlife fat free milk. Low carb on purpose this close to bed"],
     [L-60,"Tart cherry + magnesium","Sleep","S","1 tbsp tart cherry concentrate in water (less sugar than the juice this close to bed). Magnesium glycinate 200 mg"],
     [L-55,"Nightly debrief","Tracking","S",""],
     [L-45,"Phone across the room","Sleep","S","Then shower"],
@@ -1891,7 +1891,7 @@ function mealsCard() {
   const pre = dow!==0 && dow!==6 && plan(cur).type!=="rest", ids = [mp[0],mp[1]].concat(pre?["ban"]:[],[mp[3],"casein"]), fat = ids.reduce((a,id)=>a+(MEALS[id].f||0),0), got = ids.filter(id=>(day(cur).food||[]).some(f=>f.m===id)).length;
   return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / '+ids.length+'</span></div><ul class="t-meals">'
       + mealRow("Breakfast · "+fmtT(W+30), mp[0]) + mealRow("Lunch · "+fmtT(mins(s.lunch)), mp[1]) + (pre?mealRow("Before training · "+fmtT(T-60), "ban"):"") + mealRow("Dinner after training · "+fmtT(Math.max(T+180,19*60)), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
-      + '</ul><details class="t-opt"'+([mp[2],"shake"].some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Optional top-ups if you are behind</summary><ul class="t-meals">'+mealRow("Carb snack before training", mp[2], 1)+mealRow("After training", "shake", 1)+'</ul></details><details class="t-opt"'+(DESSERTS.some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Protein desserts</summary><ul class="t-meals">'+DESSERTS.map(id=>mealRow(id==="d_pud"?"Swap for the casein shake":"Best right after dinner", id, 1)).join("")+'</ul></details><p class="t-hint">These meals land near your '+fmtN(s.kcal)+' kcal target with about '+fat+' g of fat (aim 70 to 100 g). Most carbs sit at lunch, before training and at dinner after training. The bedtime shake is low carb. All milk is Fairlife 2%. Tap Log as you eat each one. Tap Logged to undo it. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
+      + '</ul><details class="t-opt"'+([mp[2],"shake"].some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Optional top-ups if you are behind</summary><ul class="t-meals">'+mealRow("Carb snack before training", mp[2], 1)+mealRow("After training", "shake", 1)+'</ul></details><details class="t-opt"'+(DESSERTS.some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Protein desserts</summary><ul class="t-meals">'+DESSERTS.map(id=>mealRow(id==="d_pud"?"Swap for the casein shake":"Best right after dinner", id, 1)).join("")+'</ul></details><p class="t-hint">These meals land near your '+fmtN(s.kcal)+' kcal target with about '+fat+' g of fat (aim 70 to 100 g). Most carbs sit at lunch, before training and at dinner after training. The bedtime shake is low carb. All milk is Fairlife fat free. Tap Log as you eat each one. Tap Logged to undo it. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
 }
 let openRecipe = "";
 function viewKitchen() {
@@ -1944,7 +1944,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 38;
+const APP_V = 39;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : true; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night"; };
