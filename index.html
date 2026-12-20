@@ -191,7 +191,7 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
 .lowrow{color:var(--marker)}
 a{color:var(--sky-ink)}
 .seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.ci-q{margin-top:14px}.ci-l{font-weight:600;font-size:14px;margin-bottom:6px}.ci-l small{font-weight:500;opacity:.6;margin-left:6px}
+.ci-k{font-size:12px;opacity:.65;margin-top:6px}.ci-q{margin-top:14px}.ci-l{font-weight:600;font-size:14px;margin-bottom:6px}.ci-l small{font-weight:500;opacity:.6;margin-left:6px}
 .ci-sc{display:grid;gap:3px}.ci-sc button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#ffffff0a;color:inherit;font-weight:700;font-size:13px;padding:0}
 .ci-sc button.on{background:var(--violet);border-color:var(--violet);color:#14101f}
 .ci-g{margin-top:18px}.ci-h{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px}.ci-h .grow{min-width:0}.ci-h small{display:block;opacity:.6}
@@ -1590,7 +1590,7 @@ function ciCard(d) {
   const c = ciCfg(); if (!c) return "";
   const v = d.checkin||{}, need = ciNeed(c), n = need.filter(i=>ciHas(v,i)).length;
   if (!(ciOpen || cur<todayKey() || (cur===todayKey() && ciLate()) || Object.keys(v).length)) return "";
-  let h = '<section class="card" id="ciCard">'+gHead("star","var(--violet)",CI_TITLE,'<span class="val" id="ciN">'+n+' / '+need.length+'</span>')+(c.hint?'<div class="small mute" style="margin-top:6px">'+esc(c.hint)+'</div>':''), grp = "";
+  let h = '<section class="card" id="ciCard">'+gHead("star","var(--violet)",CI_TITLE,'<span class="val" id="ciN">'+n+' / '+need.length+'</span>')+(c.hint?'<div class="ci-k">'+esc(c.hint)+'</div>':''), grp = "";
   c.items.forEach(i => {
     if (i.group && i.group!==grp) { grp = i.group; h += '<div class="eyebrow ci-g">'+esc(grp)+'</div>'; }
     const id = esc(i.id), val = v[i.id];
