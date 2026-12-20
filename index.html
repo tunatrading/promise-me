@@ -191,6 +191,11 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
 .lowrow{color:var(--marker)}
 a{color:var(--sky-ink)}
 .seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ci-q{margin-top:14px}.ci-l{font-weight:600;font-size:14px;margin-bottom:6px}.ci-l small{font-weight:500;opacity:.6;margin-left:6px}
+.ci-sc{display:grid;gap:3px}.ci-sc button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#ffffff0a;color:inherit;font-weight:700;font-size:13px;padding:0}
+.ci-sc button.on{background:var(--violet);border-color:var(--violet);color:#14101f}
+.ci-g{margin-top:18px}.ci-h{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px}.ci-h .grow{min-width:0}.ci-h small{display:block;opacity:.6}
+.ci-bars{display:flex;gap:2px;align-items:flex-end;height:28px;width:112px;flex:none}.ci-bars i{flex:1;background:var(--violet);border-radius:2px;min-height:2px}.ci-bars i.e{background:var(--line);height:2px}
 .coach{display:flex;gap:10px;align-items:flex-end}
 .rocco{width:96px;height:auto;flex:none;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 100%}
 .rocco .blink{animation:blink 4.6s infinite;transform-origin:60px 57px}
@@ -1415,6 +1420,7 @@ function routine(k) {
     [L-5,"Check the 5 boxes","All","S","X the calendar"],
     [L,"Lights out","Sleep","L","Room at 65-68 F and fully dark, or a sleep mask. Water by the bed"]
   ];
+  if (ciCfg()) it.push([L-50,CI_TITLE,"Tracking","S","Your daily scores, about 1 minute. Tap to open"]);
   if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+6,"Measure day","Tracking","S","Waist, chest, arms, thighs, neck. Save them on Gym, Tape measure"]);
   { const jw = juiceWk(k), fr = jw[0]==="juice";
     if (fr) it.push([sat ? W+35 : 14*60,"Juice of the week: Freak juice","Food","S","10 oz from the fridge jug"+(runDay?", plus 1/2 tsp maca":"")+". Your one juice a day this week"]);
@@ -1572,6 +1578,51 @@ function roccoMood() {
   const lvl = score>=92 ? 4 : score>=66 ? 3 : score>=48 ? 2 : score>=30 ? 1 : 0;
   return {m:MOODS[lvl][0], lvl:lvl, label:MOODS[lvl][1]};
 }
+/* ---------- end of day check-in: the questions come from his private settings doc (meta/checkin), never from this file ---------- */
+const CI_TITLE = "End of day check-in", CI_ID = "r"+CI_TITLE.slice(0,14).replace(/\W+/g,"");
+let ciOpen = false;
+const ciCfg = () => { const c = S.meta.checkin; return c && Array.isArray(c.items) && c.items.length ? c : null; };
+const ciNum = i => i.type==="scale" || i.type==="num";
+const ciNeed = c => c.items.filter(i=>i.type!=="text" && !i.opt);
+const ciHas = (v, i) => v[i.id]!=null && v[i.id]!=="";
+const ciLate = () => { const s = settings(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr; return nowMin()>=L-120; };
+function ciCard(d) {
+  const c = ciCfg(); if (!c) return "";
+  const v = d.checkin||{}, need = ciNeed(c), n = need.filter(i=>ciHas(v,i)).length;
+  if (!(ciOpen || cur<todayKey() || (cur===todayKey() && ciLate()) || Object.keys(v).length)) return "";
+  let h = '<section class="card" id="ciCard">'+gHead("star","var(--violet)",CI_TITLE,'<span class="val" id="ciN">'+n+' / '+need.length+'</span>')+(c.hint?'<p class="t-hint">'+esc(c.hint)+'</p>':''), grp = "";
+  c.items.forEach(i => {
+    if (i.group && i.group!==grp) { grp = i.group; h += '<div class="eyebrow ci-g">'+esc(grp)+'</div>'; }
+    const id = esc(i.id), val = v[i.id];
+    h += '<div class="ci-q"><div class="ci-l">'+esc(i.label)+(i.hint?'<small>'+esc(i.hint)+'</small>':'')+'</div>';
+    if (i.type==="scale") { const lo = i.min||0, hi = i.max==null ? 10 : i.max, a = []; for (let x=lo;x<=hi;x++) a.push(x);
+      h += '<div class="ci-sc" style="grid-template-columns:repeat('+a.length+',1fr)">'+a.map(x=>'<button class="'+(val===x?"on":"")+'" data-a="ciSet" data-id="'+id+'" data-v="'+x+'" aria-label="'+esc(i.label)+' '+x+'">'+x+'</button>').join("")+'</div>'; }
+    else if (i.type==="choice") h += '<div class="seg">'+(i.opts||[]).map(o=>'<button class="'+(val===o?"on":"")+'" data-a="ciSet" data-id="'+id+'" data-v="'+esc(o)+'" data-s="1">'+esc(o)+'</button>').join("")+'</div>';
+    else if (i.type==="num") h += '<input type="number" inputmode="decimal" step="'+(i.step||0.5)+'" min="0" data-c="ci" data-id="'+id+'" value="'+(val==null?"":esc(val))+'" placeholder="'+esc(i.unit||"")+'" aria-label="'+esc(i.label)+'">';
+    else h += '<textarea rows="2" data-c="ci" data-id="'+id+'" data-s="1" placeholder="'+esc(i.unit||"Optional")+'" aria-label="'+esc(i.label)+'">'+esc(val||"")+'</textarea>';
+    h += '</div>';
+  });
+  return h+ciHist(c)+'</section>';
+}
+function ciHist(c) {
+  const rec = Object.keys(S.days).filter(k=>S.days[k].checkin && Object.keys(S.days[k].checkin).length).sort();
+  if (!rec.length) return "";
+  const ks = []; for (let i=13;i>=0;i--) ks.push(addDays(todayKey(),-i));
+  const val = (k,i) => { const x = ((S.days[k]||{}).checkin||{})[i.id]; return x==null||x==="" ? null : +x; };
+  const avg = a => { const b = a.filter(x=>x!=null&&!isNaN(x)); return b.length ? Math.round(b.reduce((p,q)=>p+q,0)/b.length*10)/10 : null; };
+  let h = '<details class="tip"><summary>History: '+rec.length+(rec.length===1?" day":" days")+' saved</summary><p class="t-hint">Bars are the last 14 days, oldest on the left.'+(c.review?" Review day: "+esc(faceDate(c.review))+".":"")+'</p>';
+  c.items.filter(ciNum).forEach(i => { const vs = ks.map(k=>val(k,i)), hi = i.type==="scale" ? (i.max==null?10:i.max) : Math.max(1,...vs.filter(x=>x!=null)), a1 = avg(vs.slice(7)), a0 = avg(vs.slice(0,7));
+    h += '<div class="ci-h"><div class="grow"><b>'+esc(i.label)+'</b><small>'+(a1==null?"No scores in the last 7 days":"7-day average "+a1+(a0==null?"":", the 7 days before "+a0))+'</small></div><div class="ci-bars">'+vs.map(x=>x==null?'<i class="e"></i>':'<i style="height:'+Math.max(8,Math.round(x/hi*100))+'%"></i>').join("")+'</div></div>'; });
+  const notes = rec.slice(-14).reverse().map(k=>[k, c.items.filter(i=>!ciNum(i)).map(i=>((S.days[k].checkin||{})[i.id])).filter(Boolean).join(". ")]).filter(x=>x[1]);
+  if (notes.length) h += '<div class="eyebrow ci-g">Notes</div>'+notes.map(x=>'<p class="t-hint"><b>'+esc(faceDate(x[0]))+'</b> '+esc(x[1])+'</p>').join("");
+  return h+'<div class="row" style="margin-top:12px"><button class="btn ghost" data-a="ciCopy">Copy all days</button><span class="t-hint grow" id="ciMsg"></span></div></details>';
+}
+function ciText() { const c = ciCfg(); if (!c) return "";
+  const rec = Object.keys(S.days).filter(k=>S.days[k].checkin && Object.keys(S.days[k].checkin).length).sort();
+  return ["Date"].concat(c.items.map(i=>i.label)).join("\t")+"\n"+rec.map(k=>[k].concat(c.items.map(i=>{ const x = S.days[k].checkin[i.id]; return x==null ? "" : String(x).replace(/\s+/g," "); })).join("\t")).join("\n"); }
+function ciSave(id, v) { const c = ciCfg(); if (!c) return;
+  editDay(cur, d => { d.checkin = d.checkin||{}; if (v==null || v==="") delete d.checkin[id]; else d.checkin[id] = v;
+    d.done = d.done||{}; if (ciNeed(c).every(i=>ciHas(d.checkin,i))) d.done[CI_ID] = true; else delete d.done[CI_ID]; }); }
 const nowMin = () => { let n = new Date().getHours()*60+new Date().getMinutes(); if (n<180) n += 1440; return n; };
 function coach() {
   const t = todayKey(), d = day(cur), tg = targets(cur), f = totals(cur), bx = boxes(cur), n = boxCount(cur), p = plan(cur), s = settings(), dt = parse(cur);
@@ -1617,6 +1668,7 @@ function coach() {
   if (shopN.length) attn.push(["Groceries: "+shopN.length+" low","goShop",""]);
   const weak = bodyRanks().filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc);
   { const dq = day(cur).done||{}, nq = POSTURE_DAILY.filter((x,i)=>dq["q"+i]).length; if (nq<POSTURE_DAILY.length) attn.unshift(["Posture: "+nq+" / "+POSTURE_DAILY.length,"goPosture",""]); }
+  { const cc = ciCfg(); if (cc && cur===todayKey() && ciLate() && !ciNeed(cc).every(i=>ciHas(day(cur).checkin||{},i))) attn.unshift([CI_TITLE,"goCheckin",""]); }
   if (weak.length>1) attn.push(["Weakest: "+weak[0].n,"goProgress",""]);
   if (c.isAsk && ask.length>1) attn.unshift(["Skip the check-in","askSkip",""]);
   c.attn = attn.slice(0,3);
@@ -1638,7 +1690,7 @@ function questions(now, all) {
   const ok = id => all || !(SNZ.u[id]>now);
   if (!bx.sleep && now>=mins(s.wake)+20 && (all || now<mins(s.wake)+360) && ok("sleep")) out.push({id:"sleep", q:"Did you sleep on time?", sub:"Lights out on time last night with 8 hours in bed.", yes:"Yes"});
   routine(k).forEach(r => {
-    if ((d.done&&d.done[r.id]) || r.t>now-20 || (!all && r.t<now-180) || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake|^Warm-up|^Cooldown|^BCAA/.test(r.txt)) return;
+    if ((d.done&&d.done[r.id]) || r.t>now-20 || (!all && r.t<now-180) || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake|^Warm-up|^Cooldown|^BCAA|^End of day/.test(r.txt)) return;
     const m = stepMeal(r,k), wz = stepWater(r), head = r.txt.split(". ")[0]; if (m==="shake") return;
     if (m) { if ((d.food||[]).some(f=>f.m===m)) return; out.push({id:r.id, q:"Did you eat this?", sub:MEALS[m].n+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
     else if (wz) { if ((d.water||0)>=wz) return; out.push({id:r.id, q:"Did you drink it?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
@@ -1816,6 +1868,7 @@ function viewToday() {
     + '<div class="row"><span class="t-hint grow">Tap a full bottle to empty it.</span><button class="btn ghost" data-a="waterUndo"'+(w?"":" disabled")+'>Undo</button></div></section>';
   /* weigh-in */
   h += '<section class="card t-weigh"'+(d.weight?' data-fold="weigh"':'')+'><div class="row"><h2 class="grow">Morning weigh-in</h2>'+(d.weight?'<span class="val">'+fmtN(d.weight)+' lb</span>':'')+'</div><div class="row"><span class="t-wt"><input id="wt" type="number" inputmode="decimal" step="0.1" placeholder="0.0" value="'+(d.weight||"")+'" aria-label="Weight in pounds"></span><button class="btn solid" data-a="weight">Save</button></div></section>';
+  h += ciCard(d);
   /* routine timeline */
   const doneIds = R.filter(r=>d.done&&d.done[r.id]).map(r=>r.id), frR = tFresh("r", doneIds);
   h += '<section class="card" data-fold="routine"><div class="row">'+ring(tPct(doneIds.length,R.length),"var(--good)",46,5,"","rt")+'<div class="grow"><div class="eyebrow">'+(next?"Next at "+fmtT(next.t):"Timeline")+'</div><h2>Full routine</h2></div><span class="val">'+doneIds.length+' / '+R.length+'</span></div><ol class="tl t-tl">'
@@ -2030,7 +2083,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 54;
+const APP_V = 55;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : dow!==6; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night except Saturday"; };
@@ -2425,7 +2478,10 @@ const A = {
     act(()=>editDay(cur,d=>{ d.wlog=(d.wlog||[]).concat(+b.dataset.oz); d.water=(d.water||0)+ +b.dataset.oz; })); },
   waterUndo(){ act(()=>editDay(cur,d=>{ const l=d.wlog||[]; const oz=l.length?l.pop():32; d.wlog=l; d.water=Math.max(0,(d.water||0)-oz); })); },
   weight(){ const w=num($("wt").value); act(()=>editDay(cur,d=>{ if (w>0) d.weight=w; else delete d.weight; })); },
-  step(b){ const id=b.dataset.id; actMsg="Done"; act(()=>editDay(cur,d=>{ d.done=d.done||{}; if (d.done[id]) delete d.done[id]; else d.done[id]=true; })); },
+  goCheckin(){ ciOpen = true; if (tab!=="today") go("today"); else render(); setTimeout(()=>{ const el = document.getElementById("ciCard"); if (el) el.scrollIntoView({block:"start",behavior:"smooth"}); }, 60); },
+  ciSet(b){ const id = b.dataset.id, raw = b.dataset.v, v = b.dataset.s ? raw : +raw, was = (day(cur).checkin||{})[id]; ciOpen = true; act(()=>ciSave(id, was===v ? null : v)); },
+  async ciCopy(){ const m = document.getElementById("ciMsg"); try { await navigator.clipboard.writeText(ciText()); if (m) m.textContent = "Copied. Paste it into Notes or a message."; } catch(e) { if (m) m.textContent = "Copying was blocked here."; } },
+  step(b){ const id=b.dataset.id; if (id===CI_ID && ciCfg()) return A.goCheckin(); actMsg="Done"; act(()=>editDay(cur,d=>{ d.done=d.done||{}; if (d.done[id]) delete d.done[id]; else d.done[id]=true; })); },
   set(b){
     const id=b.dataset.ex, i=+b.dataset.i, cur0=(((S.lifts[cur]||{}).ex||{})[id]||[])[i];
     if (cur0 && cur0.r>0) { openEx = id; act(()=>editLift(cur,L=>{ L.ex[id][i]=null; })); return; }
@@ -2540,6 +2596,9 @@ function addFood(n,k,p,u,m) {
 
 $("view").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b); });
 $("view").addEventListener("click", e => { const sm = e.target.closest("summary"), d = sm && sm.parentNode; if (d && d.dataset.sec) setTimeout(() => { UI[d.dataset.sec] = d.open; try { localStorage.setItem("promiseme.ui", JSON.stringify(UI)); } catch(e2) {} }, 0); });
+$("view").addEventListener("change", e => { const t = e.target; if (t.dataset.c!=="ci") return; const c = ciCfg(); if (!c) return;
+  const v = t.dataset.s ? t.value.trim().slice(0,400) : (t.value===""||isNaN(+t.value) ? null : +t.value); ciOpen = true; ciSave(t.dataset.id, v);
+  const n = document.getElementById("ciN"), dd = day(cur).checkin||{}; if (n) n.textContent = ciNeed(c).filter(i=>ciHas(dd,i)).length+" / "+ciNeed(c).length; });
 $("view").addEventListener("change", e => { if (e.target.dataset.c==="swap") act(()=>editDay(cur,d=>{ if (e.target.value) d.wo=e.target.value; else delete d.wo; })); });
 document.querySelector(".tabs").addEventListener("click", e => { const b=e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
 $("prevDay").addEventListener("click", () => { cur = addDays(cur,-1); render(); });
