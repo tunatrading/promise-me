@@ -1625,11 +1625,15 @@ function ciSave(id, v) { const c = ciCfg(); if (!c) return;
     d.done = d.done||{}; if (ciNeed(c).every(i=>ciHas(d.checkin,i))) d.done[CI_ID] = true; else delete d.done[CI_ID]; }); }
 /* ---------- volume: one extra set on his priority muscles, switched on by him once the first block went well ---------- */
 const VOL_UP = [["lowerA","ezcurl"],["upperB","hammer"],["upperA","ohtri"]], VOL_BASE = {};
-const volOn = () => !!(S.meta.settings||{}).volUp;
+const VOL_FROM = "2027-01-26";
+/* curls "still going up": the best set of the latest logged session beats the best set of the first one (estimated 1-rep max) */
+function curlsUp() { return ["ezcurl","curl"].some(id => { const b = Object.keys(S.lifts).sort().map(k => Math.max(0, ...((((S.lifts[k]||{}).ex||{})[id])||[]).filter(x=>x&&x.r>0&&x.w>0).map(x=>x.w*(1+x.r/30)))).filter(v=>v>0); return b.length>1 && b[b.length-1]>b[0]; }); }
+const volAuto = () => cur>=VOL_FROM && curlsUp();
+const volOn = () => { const v = (S.meta.settings||{}).volUp; return v===true || v===false ? v : volAuto(); };
 function applyVol() { VOL_UP.forEach(x => { const r = WORKOUTS[x[0]].ex.find(e=>e[0]===x[1]); if (!r) return; const key = x.join("."); if (VOL_BASE[key]==null) VOL_BASE[key] = r[1]; r[1] = VOL_BASE[key]+(volOn()?1:0); }); }
 function volTip() { const on = volOn();
   return '<details class="tip"><summary>Volume rules (science-based lifting)</summary><ul class="g-plan">'+[["More hard sets, more growth, up to a point","Studies pooled in 2024 show growth rising with weekly sets per muscle, with smaller gains from each extra set"],["Aim for 10 to 20 hard sets per muscle a week","Your week now: shoulders 15, back 13, quads 12, abs 11, chest 10, biceps and forearms "+(on?12:10)+", triceps "+(on?6:5)+" plus all your pressing"],["Raise it slowly","Add 1 set to one or two priority lifts. Hold that for 4 to 6 weeks. Only add more if those lifts still go up and you recover"],["Never add sets everywhere at once","You also run 3 days a week, so recovery is shared"],["Every set counts only if it is hard","Stop 0 to 2 reps before you could not do another"],["6 to 12 reps for most lifts","Lower reps need more sets. Very high reps pile up fatigue"]].map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join("")+'</ul>'
-    + '<p class="small mute">Your priority is arms. After 4 weeks of lifting (from Jan 26), if your curls are still going up, add a set to EZ-bar curls, hammer curls and overhead triceps.</p><button class="btn '+(on?"solid":"ghost")+'" data-a="volUp">'+(on?"Extra arm set is on. Tap to remove":"Add 1 set to my arm lifts")+'</button></details>'; }
+    + '<p class="small mute">Your priority is arms. From Jan 26 the app adds 1 set to EZ-bar curls, hammer curls and overhead triceps by itself, as long as your logged curls have gone up since the first session. '+(on?"It is on now.":cur<VOL_FROM?"Not yet, the first 4 weeks come first.":"It is off because your logged curls have not gone up yet.")+'</p><button class="btn '+(on?"solid":"ghost")+'" data-a="volUp">'+(on?"Extra arm set is on. Tap to remove":"Add it now anyway")+'</button></details>'; }
 const nowMin = () => { let n = new Date().getHours()*60+new Date().getMinutes(); if (n<180) n += 1440; return n; };
 function coach() {
   const t = todayKey(), d = day(cur), tg = targets(cur), f = totals(cur), bx = boxes(cur), n = boxCount(cur), p = plan(cur), s = settings(), dt = parse(cur);
@@ -2094,7 +2098,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 58;
+const APP_V = 59;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : dow!==6; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night except Saturday"; };
@@ -2489,7 +2493,7 @@ const A = {
     act(()=>editDay(cur,d=>{ d.wlog=(d.wlog||[]).concat(+b.dataset.oz); d.water=(d.water||0)+ +b.dataset.oz; })); },
   waterUndo(){ act(()=>editDay(cur,d=>{ const l=d.wlog||[]; const oz=l.length?l.pop():32; d.wlog=l; d.water=Math.max(0,(d.water||0)-oz); })); },
   weight(){ const w=num($("wt").value); act(()=>editDay(cur,d=>{ if (w>0) d.weight=w; else delete d.weight; })); },
-  volUp(){ const st = clone(S.meta.settings||{}); st.volUp = !st.volUp; S.meta.settings = st; save("meta/settings"); applyVol(); toast(st.volUp ? "One more set on your arm lifts" : "Back to the base sets"); render(); },
+  volUp(){ const st = clone(S.meta.settings||{}); st.volUp = !volOn(); S.meta.settings = st; save("meta/settings"); applyVol(); toast(st.volUp ? "One more set on your arm lifts" : "Back to the base sets"); render(); },
   goCheckin(){ ciOpen = true; if (tab!=="today") go("today"); else render(); setTimeout(()=>{ const el = document.getElementById("ciCard"); if (el) el.scrollIntoView({block:"start",behavior:"smooth"}); }, 60); },
   ciSet(b){ const id = b.dataset.id, raw = b.dataset.v, v = b.dataset.s ? raw : +raw, was = (day(cur).checkin||{})[id]; ciOpen = true; act(()=>ciSave(id, was===v ? null : v)); },
   async ciCopy(){ const m = document.getElementById("ciMsg"); try { await navigator.clipboard.writeText(ciText()); if (m) m.textContent = "Copied. Paste it into Notes or a message."; } catch(e) { if (m) m.textContent = "Copying was blocked here."; } },
