@@ -837,7 +837,7 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
 .g-fstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.g-fth{flex:none;width:72px;border:2px solid transparent;border-radius:14px;background:none;padding:0;color:var(--mute);font-size:11px}.g-fth.on{border-color:var(--marker)}.g-fth img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;margin-bottom:3px}
 .g-fbig{display:flex;flex-direction:column;gap:10px}
 .g-fs b{font:700 14.5px/1.2 var(--display)}.g-fs span{font-size:12px;color:var(--mute);font-weight:500}.g-fs.on b{color:var(--good)}
-.tabs{gap:2px}.tabs button:not(.home){font-size:12.5px;padding:11px 0;min-width:0}.tabs button.wide{flex:1.5}
+.tabs{gap:2px;padding-left:5px;padding-right:5px}.tabs button:not(.home){font-size:11px;letter-spacing:-.3px;padding:11px 0;min-width:0}.tabs button.home{width:68px;height:68px;margin-left:2px;margin-right:2px}.tabs button.wide{flex:1.5}
 .g-fl{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;min-width:0}.g-fl .eyebrow{flex:none}.g-fs{width:100%;box-sizing:border-box;min-width:0;white-space:normal}.g-fs b,.g-fs span{white-space:normal;overflow-wrap:anywhere;text-align:left}
 .t-bw small{font-size:10.5px;letter-spacing:0;white-space:normal;text-align:center;line-height:1.25}.t-bw.now small{color:var(--sky);font-weight:800}.t-bw.now .t-bot:not(.full){border-color:var(--sky);box-shadow:0 0 16px #4fb4ff66,inset 0 0 14px #4fb4ff1f}
 .g-demo{color:var(--sky);font-weight:700;text-decoration:none;white-space:nowrap}.g-plan .g-demo{margin-top:4px;align-self:flex-start;padding:6px 0;font-size:13px}
@@ -871,8 +871,9 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
     <button data-tab="food">Food</button>
     <button data-tab="face">Face</button>
     <button data-tab="today" class="home" aria-label="Today, home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.6 11a1 1 0 0 0 .64 1.77H5V20a1 1 0 0 0 1 1h4v-5.5h4V21h4a1 1 0 0 0 1-1v-7.23h1.76A1 1 0 0 0 21.4 11z"/></svg><span>Today</span></button>
-    <button data-tab="kitchen" class="wide">Kitchen</button>
-    <button data-tab="progress" class="wide">Gym</button>
+    <button data-tab="posture">Posture</button>
+    <button data-tab="kitchen">Kitchen</button>
+    <button data-tab="progress">Gym</button>
   </nav>
 </div>
 
@@ -980,10 +981,35 @@ const protNow = k => Math.floor(daysBetween(parse("2026-12-28"),parse(k))/14)%2=
 const mins24 = t => { const m = /^(\d+):(\d+) (am|pm)$/.exec(t); return m ? ((+m[1])%12+(m[3]==="pm"?12:0))*60+(+m[2]) : 600; };
 function postureCard(d, fold) {
   const nQ = POSTURE_DAILY.filter((x,i)=>d.done&&d.done["q"+i]).length;
-    return '<section class="card" id="postureCard"'+(fold?' data-fold="posture"':'')+'><div class="row">'+ring(tPct(nQ,POSTURE_DAILY.length),nQ===POSTURE_DAILY.length?"var(--good)":"var(--sky)",46,5,"","pq")+'<div class="grow"><span class="eyebrow">Every day, 8 minutes, stand taller</span><h2>Posture</h2></div><span class="val">'+nQ+' / '+POSTURE_DAILY.length+'</span></div><ol class="g-plist">'
+    return '<section class="card" id="postureCard"'+(fold?' data-fold="posture"':'')+'><div class="row">'+ring(tPct(nQ,POSTURE_DAILY.length),nQ===POSTURE_DAILY.length?"var(--good)":"var(--sky)",46,5,"","pq")+'<div class="grow"><span class="eyebrow">Every day, 8 minutes</span><h2>Posture</h2></div><span class="val">'+nQ+' / '+POSTURE_DAILY.length+'</span></div><ol class="g-plist">'
       + POSTURE_DAILY.map((x,i)=>{ const on=d.done&&d.done["q"+i]; return '<li class="'+(on?"done":"")+'"><span class="g-pn">'+(i+1)+'</span><span class="txt"><b>'+esc(x[0])+'</b><span class="small mute">'+esc(x[1])+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="q'+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
       + '<details class="tip"><summary>How to do each move</summary><ul class="g-plan">'+POSTURE_DAILY.map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span>'+demo(x[0])+'</li>').join("")+'</ul></details>'
       + '<details class="tip"><summary>What this does, honestly</summary><ul class="g-plan"><li><b>It will not grow bone</b><span>At 21 your growth plates are closed. No exercise, hang or gummy changes that.</span></li><li><b>What you can get back</b><span>Your spine squashes about 1 percent through the day, and slouching hides more. Standing tall, hanging and loose hips can show roughly 1 cm you already have.</span></li><li><b>Pelvic tilt</b><span>Some forward tilt is normal. Each degree is worth about 1 mm of height, so nobody gains inches from fixing it.</span></li><li><b>Left out</b><span>Paid height courses, the Achilles growth spurt claim, box drop landings on top of your run plan, and drinking 2 liters of salted water.</span></li></ul></details></section>';
+}
+const POSTURE_BOARD = [
+  ["Calf stretch, knee straight","45 s each leg","Stand on the slant board, heel down, knee locked, hips forward until the calf pulls."],
+  ["Calf stretch, knee bent","45 s each leg","Same spot, bend the knee over the toes. This one reaches the lower calf and Achilles."],
+  ["Big toe calf raises","2 x 10 slow","Barefoot on the floor behind the board with your big toes tucked under its low edge, other toes flat. Rise onto the balls of your feet for 2 s, lower for 3 s. No board yet: do them with your big toes propped on a rolled towel."]
+];
+function viewPosture() {
+  const d = day(cur), nB = POSTURE_BOARD.filter((x,i)=>d.done&&d.done["qb"+i]).length, li = a => '<ul class="g-plan">'+a.map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join("")+'</ul>';
+  let h = miniCoach() + postureCard(d, false);
+  h += '<section class="card"><div class="row">'+ring(tPct(nB,POSTURE_BOARD.length),nB===POSTURE_BOARD.length?"var(--good)":"var(--gold)",46,5,"","pb")+'<div class="grow"><span class="eyebrow">3 minutes, after the list</span><h2>Slant board</h2></div><span class="val">'+nB+' / '+POSTURE_BOARD.length+'</span></div><ol class="g-plist">'
+    + POSTURE_BOARD.map((x,i)=>{ const on=d.done&&d.done["qb"+i]; return '<li class="'+(on?"done":"")+'"><span class="g-pn">'+(i+1)+'</span><span class="txt"><b>'+esc(x[0])+'</b><span class="small mute">'+esc(x[1])+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="qb'+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
+    + '<details class="tip"><summary>How to do each move</summary><ul class="g-plan">'+POSTURE_BOARD.map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span></li>').join("")+'</ul></details>'
+    + '<details class="tip"><summary>About the board</summary>'+li([["It is in your cart","A wooden adjustable slant board, about 30 dollars. It is the board legmaxxing stands at in his big toe reel."],["Until it arrives","Stretch your calves on a stair edge and do the raises with a rolled towel under your big toes."]])+'</details></section>';
+  h += '<section class="card">'+gHead("grid","var(--sky)","Through the day")
+    + '<details class="tip"><summary>Sitting and screens</summary>'+li([["Get up every 30 to 45 minutes","One minute of standing or walking. Moving often matters more than sitting perfectly straight"],["Screen at eye level","Top of the screen level with your eyes, laptop on a stand or a stack of books"],["Phone up to your face","Lift the phone, do not drop your head to it"]])+'</details>'
+    + '<details class="tip"><summary>Standing and walking</summary>'+li([["Tall cue","Crown of the head to the ceiling, ribs over hips, weight spread across heel, big toe and little toe"],["Both backpack straps","Even load, snug and high on the back"],["Roomy shoes","A wide toe box when you can, and the toe spreaders at night"]])+'</details>'
+    + '<details class="tip"><summary>Sleeping</summary>'+li([["Back or side","With the contour pillow from your cart so the neck stays in line"],["Sleep is the real decompression","Your discs refill overnight. You are tallest right after waking, so 8 hours does more than any hang"]])+'</details>'
+    + '<details class="tip"><summary>Your lifting already helps</summary>'+li([["Pulling work","Pull-ups, rows and face pulls strengthen the upper back that holds your shoulders back"],["Dead hang","Counts as move 1 on lift days, do it after your last set"]])+'</details></section>';
+  h += '<section class="card">'+gHead("star","var(--gold)","What the research says")
+    + '<details class="tip"><summary>Posture exercises work</summary>'+li([["Forward head","Pooled trials show neck and upper back exercise improves head position. Chin tucks plus pulling work are the usual recipe"],["Rounded upper back","Strengthening the back extensors and opening the chest reduces the curve in trials"],["How long","Expect 8 to 12 weeks of doing it at least 3 days a week before it holds without thinking"]])+'</details>'
+    + '<details class="tip"><summary>Height through the day</summary>'+li([["You shrink about 1 percent","Roughly 1.5 to 2 cm by evening as the discs lose water, most of it in the first hours after you get up"],["Hanging and traction","They give some of it back for a short while. Nothing shows a lasting gain"],["Measure fairly","Same time each morning, or you are measuring the time of day"]])+'</details>'
+    + '<details class="tip"><summary>Feet</summary>'+li([["Short foot training","Pooled trials show a higher arch and better balance after 4 to 8 weeks"],["For your running","Stronger feet and calves take load off the shins and Achilles as miles go up"]])+'</details>'
+    + '<details class="tip"><summary>Height at 21</summary>'+li([["Bones are done","Growth plates close in the late teens. No stretch, board, hang, gummy or course adds bone length"],["What is real","Standing at your full height all day. For most people that is about 1 cm, plus looking taller from open shoulders and a level head"],["Left out","Paid height courses, the Achilles growth spurt claim, box drop landings, salt loading, sea moss and goat milk for growth"]])+'</details>'
+    + '<details class="tip"><summary>Track it</summary>'+li([["Sunday scan","The physique scan on Gym scores posture from your photos. Add a side-on photo each week"],["Wall test, monthly","Heels, hips and shoulder blades on a wall. Note whether the back of your head touches without tipping the chin up"]])+'</details></section>';
+  return h;
 }
 function supps(k) { const r = routine(k), f = re => r.find(x=>re.test(x.txt)), at = x => x ? fmtT(x.t) : "", out = [];
   const mv = f(/^Multivitamin/), cr = r.find(x=>/creatine/i.test(x.txt+" "+x.sub)), bc = f(/^BCAA/), pr = f(/^Protein after/), fj = f(/^Freak juice/), ca = f(/^Casein/), tc = f(/^Tart cherry/);
@@ -1375,7 +1401,7 @@ function routine(k) {
     [T+105,"Mass shake","Food","S","Optional top-up, only if you are behind on calories. It replaces the protein scoop"],
     [Math.max(T+180,19*60),"Dinner: "+MEALS[mp[3]].n,"Food","M",mac(mp[3])+(mp[3]==="orange"?". Start cooking 30 min before":"")+". Glass of water (8 oz)"],
     [Math.max(T+180,19*60)+30,"Walk after dinner","Training","S","10 easy minutes outside"],
-    [L-180,"Posture","Training","M","8 moves, about 8 min. Tick them on the Posture card on Train. Toe spreaders on"+(runDay?". Then roll calves, quads and glutes, 60 s each":"")],
+    [L-180,"Posture","Training","M","8 moves, about 8 min. Tick them on the Posture tab. Toe spreaders on"+(runDay?". Then roll calves, quads and glutes, 60 s each":"")],
     [L-150,"Orange glasses on","Sleep","S","Lay out tomorrow"],
     [L-90,"Casein + chia shake","Food","S","1 scoop casein and 2 tbsp chia seeds in 12 oz Fairlife fat free milk. Shake, then wait 5 min so the chia swells. About 10 g fiber"],
     [L-60,"Tart cherry + magnesium","Sleep","S","1 tbsp tart cherry concentrate in water (less sugar than the juice this close to bed). Magnesium glycinate 200 mg"],
@@ -1797,7 +1823,6 @@ function viewToday() {
     h += '<section class="card" data-fold="sauna"><div class="row">'+ring(tPct(sn,3),"var(--warn)",46,5,"","sa")+'<div class="grow"><span class="eyebrow">Sauna this week</span><h2>'+(d.sauna?"Done today":"Sauna")+'</h2></div><span class="val">'+sn+' / 3</span></div>'
       + '<button class="btn '+(d.sauna?"ghost":"solid")+'" data-a="sauna">'+(d.sauna?"Sauna logged. Tap to undo":"I did a sauna session")+'</button>'
       + '<p class="t-hint">Aim for 3 to 4 a week, after training or on rest days, never before lifting. Start with 10 to 15 minutes at 170 to 190 F and build to two rounds of 15. Logging one adds 20 oz to today\'s water. Skip it the night before the race.</p></section>'; }
-  h += postureCard(d, true);
   h += '<section class="card" data-fold="chall"><div class="row">'+ring(tPct(ch.v,ch.goal),ch.done?"var(--good)":"var(--gold)",46,5,'<span class="t-ic" style="--c:var(--gold);background:none">'+T_IC.flag+'</span>',"chall")+'<div class="grow"><div class="eyebrow">This week\'s challenge</div><h2>'+esc(ch.n)+'</h2></div><span class="'+(ch.done?"chip up":"val")+'">'+(ch.done?"Won +100":ch.v+" / "+ch.goal)+'</span></div>'
     + '<div class="t-track" style="--c:'+(ch.done?"var(--good)":"var(--gold)")+'"><b data-ak="challb" style="width:'+tPct(ch.v,ch.goal)+'%"></b></div><p class="t-hint">'+(ch.done?"Done. The 100 bonus points are yours.":cl+" to go by Sunday night for 100 bonus points.")+'</p></section>';
   h += '<div class="small mute" style="text-align:center;opacity:.6">Version '+APP_V+'</div>';
@@ -1879,7 +1904,6 @@ function viewTrain() {
       + '<details class="tip"><summary>More from Jake Parker</summary><ul class="g-plan">'+[["You can train harder than you think","Most people stop far from failure. If the last rep looked like the first, add weight or reps"],["Abs grow like any other muscle","Weighted crunches, 2 to 3 hard sets, twice a week. Let your back round and extend. Your cable crunches on Upper A and Lower B do this"],["Same days, every week","Pick your training days and go no matter what. Four steady days beat six one week and two the next"],["Same meals on repeat","Once the meals hit your numbers, eat them again and again. Swap rice for potatoes or beef for chicken when bored"],["Most carbs around training","Before and after the session. Keep fat moderate so there is room for carbs"],["Bounce back fast","A trip or a bad day will happen. What counts is how quickly you are back to the routine"],["Sleep 7 to 8 hours, walk daily","8,000 steps is the floor. Your 3 runs cover the cardio"],["Creatine is not magic","Training and food do most of the work"]].map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join("")+'</ul></details>'
       + (p.type==="lift" ? '<button class="btn '+(L.finished?"ghost":"red")+' hold" data-hold="finish">'+(L.finished?"Workout finished. Hold to reopen":"Hold to finish workout")+'</button>' : '')+'</section>';
   }
-  h += postureCard(d, false);
   if (p.type==="rest" || parse(cur).getDay()===0) {
     const nP = POSTURE.filter((x,i)=>d.done&&d.done["p"+i]).length;
     h += '<section class="card g-post"><div class="row"><div class="grow"><div class="eyebrow">10 minutes</div><h2>Posture routine</h2></div>'+ring(100*nP/POSTURE.length, nP===POSTURE.length?"var(--good)":"var(--sky)", 52, 6, '<b class="g-rn" style="font-size:16px">'+nP+'<small class="g-rs">/'+POSTURE.length+'</small></b>', "gpost")+'</div><ol class="g-plist">'
@@ -2002,7 +2026,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 50;
+const APP_V = 51;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : dow!==6; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night except Saturday"; };
@@ -2195,7 +2219,7 @@ function render() {
   header(); akN = 0;
   const v = $("view"), top = v.scrollTop;
   v.classList.toggle("enter", entering);
-  v.innerHTML = tab==="train" ? viewTrain() : tab==="food" ? viewFood() : tab==="kitchen" ? viewKitchen() : tab==="progress" ? viewProgress() : tab==="face" ? viewFace() : viewToday();
+  v.innerHTML = tab==="train" ? viewTrain() : tab==="food" ? viewFood() : tab==="kitchen" ? viewKitchen() : tab==="progress" ? viewProgress() : tab==="face" ? viewFace() : tab==="posture" ? viewPosture() : viewToday();
   foldAll(v); tips(v); v.scrollTop = top; justCompleted = false;
   v.querySelectorAll("[data-count]").forEach(el => {     // numbers roll from their old value; the body score rolls up from 0 when you arrive
     const to = +el.dataset.count, ck = el.dataset.ck, k = ck ? cur+ck : "", from = ck ? (prevC[k]!==undefined ? prevC[k] : to) : (entering ? 0 : to), t0 = performance.now();
@@ -2351,7 +2375,7 @@ const A = {
   noop(){},
   goWater(){ const e = document.querySelector('.t-bot'); if (e) e.scrollIntoView({block:'center',behavior:'smooth'}); },
   heroMore(){ heroOpen = !heroOpen; render(); },
-  goFood(){ go("food"); }, goTrain(){ go("train"); }, goShop(){ kview = "stock"; go("kitchen"); }, goProgress(){ go("progress"); }, goPosture(){ go("train"); setTimeout(()=>{ const e=$("postureCard"); if (e) e.scrollIntoView({block:"start",behavior:"smooth"}); },350); },
+  goFood(){ go("food"); }, goTrain(){ go("train"); }, goShop(){ kview = "stock"; go("kitchen"); }, goProgress(){ go("progress"); }, goPosture(){ go("posture"); },
   goNow(){ cur = todayKey(); go("today"); },
   goSetup(){ cur = SETUP_DAY; go("today"); },
   /* TODAY-ACTIONS: new actions for Today, Food, Kitchen go right below this line */
@@ -2550,7 +2574,7 @@ $("timerSkip").addEventListener("click", stopTimer);
 /* ---------- start ---------- */
 function start(d) {
   const hsh = (location.hash||"").slice(1);
-  tab = ["today","train","food","kitchen","progress","face"].includes(d&&d.tab) ? d.tab : ["today","train","food","kitchen","progress","face"].includes(hsh) ? hsh : "today";
+  tab = ["today","train","food","kitchen","progress","face","posture"].includes(d&&d.tab) ? d.tab : ["today","train","food","kitchen","progress","face","posture"].includes(hsh) ? hsh : "today";
   if (d && d.cur && /^\d{4}-\d\d-\d\d$/.test(d.cur)) cur = d.cur;
   render(); stravaReturn(); initSync();
   loadIdeas(); faceLoad();
