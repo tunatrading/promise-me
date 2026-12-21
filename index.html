@@ -1467,7 +1467,7 @@ function routine(k) {
     [L-150,"Orange glasses on","Sleep","S","Lay out tomorrow"],
     [L-90,"Casein + chia shake","Food","S","1 scoop casein and 2 tbsp chia seeds in 12 oz Fairlife fat free milk. Shake, then wait 5 min so the chia swells. About 10 g fiber"],
     [L-60,"Tart cherry + magnesium","Sleep","S","1 tbsp tart cherry concentrate in water (less sugar than the juice this close to bed). Magnesium glycinate 200 mg"],
-    k>=key(START) ? [L-75,"2 kiwis + warm honey milk","Sleep","S","2 kiwis. Warm 8 oz Fairlife fat free milk, not boiling. Steep a chamomile tea bag in it 3 to 5 min, then stir in 1 tsp honey, no more this close to bed. About 100 kcal, 13 g protein. No caffeine in it"] : [L-75,"Kiwi and chamomile tea","Sleep","S","2 kiwis and a cup of chamomile tea. No caffeine in it"],
+    [L-75,"Kiwi and chamomile tea","Sleep","S","2 kiwis and a cup of chamomile tea. No caffeine in it"],
     [L-55,"Nightly debrief","Tracking","S",""],
     [L-45,"Phone across the room","Sleep","S","Then shower: silicone scrubber, body cream after"],
     [L-40,"PM face and teeth","Tracking","S","Water floss, brush, tongue scraper. Cleanser, "+(difNight(k)?"Differin (pea size), ":"Hydro-Drops, ")+"under-eye serum, eye cream, "+(difNight(k)?"":"lipid serum, ")+"moisturizer, Aquaphor on the lips. Steps are on the Face tab"],
@@ -2170,7 +2170,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 71;
+const APP_V = 72;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : dow!==6; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night except Saturday"; };
