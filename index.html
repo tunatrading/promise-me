@@ -191,7 +191,8 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
 .lowrow{color:var(--marker)}
 a{color:var(--sky-ink)}
 .seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.ci-k{font-size:12px;opacity:.65;margin-top:6px}.ci-q{margin-top:14px}.ci-l{font-weight:600;font-size:14px;margin-bottom:6px}.ci-l small{font-weight:500;opacity:.6;margin-left:6px}
+.ci-k{font-size:12px;opacity:.65;margin-top:6px}.carbd{border-left:3px solid var(--c);padding:6px 0 6px 10px;margin:10px 0 4px;font-size:13px}.carbd b{display:block;color:var(--c);font-size:14px}.carbd span{opacity:.75}
+.ci-q{margin-top:14px}.ci-l{font-weight:600;font-size:14px;margin-bottom:6px}.ci-l small{font-weight:500;opacity:.6;margin-left:6px}
 .ci-sc{display:grid;gap:3px}.ci-sc button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#ffffff0a;color:inherit;font-weight:700;font-size:13px;padding:0}
 .ci-sc button.on{background:var(--violet);border-color:var(--violet);color:#14101f}
 .ci-g{margin-top:18px}.ci-h{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px}.ci-h .grow{min-width:0}.ci-h small{display:block;opacity:.6}
@@ -1067,6 +1068,11 @@ const MEALS = {
   pasta:{n:"Lean beef chickpea pasta",k:1050,p:85,f:25,u:{p_pasta:1},r:"pasta"},
   orange:{n:"Orange chicken, quinoa, broccoli",k:700,p:65,f:20,u:{thighs:0.75,veg:1},r:"orange"},
   bowl:{n:"Beef quinoa bowl",k:820,p:60,f:31,u:{beef:0.5,avocado:0.25,rice:0.35},r:"bowl"},
+  hg_low:{n:"Honey garlic thighs, cauliflower rice, broccoli",k:630,p:48,f:36,u:{p_hg:1,cauli:1},r:"hg"},
+  left_low:{n:"Leftovers or eat out: protein and veg, no rice or bread",k:600,p:45,f:28,u:{}},
+  pasta_low:{n:"Half-pasta beef bowl, extra spinach, olive oil",k:905,p:70,f:39,u:{p_pasta:1},r:"pasta"},
+  sheet_hi:{n:"Sheet-pan thighs, extra quinoa, potatoes, veg",k:1110,p:59,f:32,u:{p_sheet:1,veg:0.33},r:"sheet"},
+  orange_hi:{n:"Orange chicken, extra quinoa, broccoli",k:920,p:73,f:24,u:{thighs:0.75,veg:1},r:"orange"},
   casein:{n:"Casein + chia in Fairlife milk",k:360,p:47,f:10,u:{casein:1,milk:0.23,chia:2}},
   d_bowl:{n:"Honey berry yogurt bowl",k:430,p:38,f:3,r:"d_bowl"},
   d_bark:{n:"Strawberry honey frozen yogurt bark",k:290,p:36,f:1,r:"d_bark"},
@@ -1088,7 +1094,14 @@ function syncIdeaMeals() { rotation().forEach(x => { const id = "idea_"+x.id; ME
   RECIPES[id] = {n:String(x.n).slice(0,60), makes:"New in your rotation · about "+Math.round(x.k)+" kcal, "+Math.round(x.p||0)+" g protein", steps:(x.ing&&x.ing.length?["You need: "+x.ing.join(", ")+"."]:[]).concat(x.steps||[]).map(t=>String(t).slice(0,300)), src:okUrl(x.src)}; }); }
 // Fresh-cooked slots can rotate: weekend breakfasts and the cook-fresh dinners. Prepped batches stay as they are.
 const FRESH = {eggs:1, pancakes:1, orange:1, bowl:1, left:1};
-function mealPlan(k) {
+/* Carb cycling from Dec 29 (schyllerwade reel pattern, scaled to the bulk): low Tue + Sun, high Thu + Sat, medium the rest */
+const CARB = {low:{n:"Low carb day",g:"about 250 to 300 g carbs",c:"var(--sky)",tip:"Cauliflower rice with 1 tbsp olive oil in place of quinoa. No carb top-ups. The banana before training stays."},
+  med:{n:"Medium carb day",g:"about 350 to 400 g carbs",c:"var(--gold)",tip:"The plan as written."},
+  high:{n:"High carb day",g:"about 450 to 500 g carbs",c:"var(--good)",tip:"1 extra cup of quinoa at lunch and at dinner, plus the carb refuel after training."}};
+const CARB_SWAP = {low:{hg:"hg_low",left:"left_low",pasta:"pasta_low"}, high:{sheet:"sheet_hi",orange:"orange_hi"}, med:{}};
+const carbDay = k => k<key(START) ? null : ["low","med","low","med","high","med","high"][parse(k).getDay()];
+function mealPlan(k) { const mp = mealPlan0(k), cd = carbDay(k); return cd ? mp.map(id => CARB_SWAP[cd][id]||id) : mp; }
+function mealPlan0(k) {
   const d = parse(k), dow = d.getDay(), mp = MEALPLAN[dow].slice(), rot = rotation(); if (!rot.length) return mp;
   syncIdeaMeals(); const wk = Math.floor(daysBetween(START, d)/7), tg = targets(k);
   const tot = a => [a[0],a[1],a[3],"casein"].reduce((x,id)=>[x[0]+MEALS[id].k, x[1]+MEALS[id].p],[0,0]);
@@ -1110,10 +1123,10 @@ const RECIPES = {
   cooler:{n:"Watermelon coconut cooler",by:"justic3j",makes:"1 big glass, about 150 kcal. After the long run or a sauna",steps:["2 cups watermelon, 1 cup coconut water, 1/2 cucumber.","A pinch of sea salt and 1 tsp honey.","Blend. Strain it if you want it thinner."]},
   pom:{n:"Pomegranate fizz",by:"adelman.aspires",makes:"1 glass, about 75 kcal",steps:["4 oz 100% pomegranate juice over ice.","Top with 8 oz sparkling or plain water and a squeeze of lime."]},
   juice:{n:"Freak juice jug (beet juice)",by:"fionn.james",makes:"About 48 oz, 4 to 5 glasses. Sunday and Wednesday prep on freak juice weeks, keeps 4 days in the fridge",steps:["You need: 3 cups watermelon, 2 beets, 1.5 cups red grapes, 2 oranges, 1/2 cucumber, 1 apple, 2 limes, 1 inch ginger, 1 inch turmeric with a pinch of black pepper, 1 cup water.","Peel the beets, oranges and limes. Chop everything to fit the blender.","Blend with the water until smooth, in two rounds if the blender is small.","Strain through a nut-milk bag into the 64 oz glass jug and refrigerate. Drink 10 oz a day."]},
-  hg:{n:"Honey garlic chicken thighs",by:"foodiligence",makes:"4 portions, Sunday prep",steps:["Cut 3 lb boneless thighs into 1-inch chunks. Toss with 1 tbsp avocado or olive oil, salt, pepper and 3 tbsp tapioca starch or arrowroot.","Spread on a lined sheet pan. Bake at 425 F for 20-25 min, flipping once, until 165 F inside and browned.","Sauce: simmer 1/2 cup honey, 1/3 cup coconut aminos, 1 tbsp honey and 1 tbsp apple cider vinegar (in place of mirin), 8-10 minced garlic cloves, 1 tsp pepper flakes and a splash of water for 3-4 min until thick. Toss the chicken in it.","Portion about 1.5 cups chicken + 1.5 cups quinoa + broccoli per container."]},
+  hg:{n:"Honey garlic chicken thighs",by:"foodiligence",makes:"4 portions, Sunday prep",steps:["Cut 3 lb boneless thighs into 1-inch chunks. Toss with 1 tbsp avocado or olive oil, salt, pepper and 3 tbsp tapioca starch or arrowroot.","Spread on a lined sheet pan. Bake at 425 F for 20-25 min, flipping once, until 165 F inside and browned.","Sauce: simmer 1/2 cup honey, 1/3 cup coconut aminos, 1 tbsp honey and 1 tbsp apple cider vinegar (in place of mirin), 8-10 minced garlic cloves, 1 tsp pepper flakes and a splash of water for 3-4 min until thick. Toss the chicken in it.","Portion about 1.5 cups chicken + 1.5 cups quinoa + broccoli per container.","Low carb days (Sunday dinner, Tuesday lunch): pack those 2 containers without quinoa. When you eat, microwave a bag of frozen cauliflower rice and stir in 1 tbsp olive oil."]},
   bagel:{n:"Steak, egg and cheese English muffin sandwiches",by:"thejosephabell",makes:"5 sandwiches, Sunday prep, freezer",steps:["Season 1.5 lb top sirloin with salt, pepper and garlic powder. Sear 3-4 min per side on medium-high to 125 F, rest 5 min, dice.","Cook 5 slices of bacon until crisp. In the same pan cook 10 eggs.","Toast 5 Ezekiel English muffins. Build each: 2 eggs, steak, a slice of cheddar, bacon, a small drizzle of honey.","Wrap each in foil or parchment, bag and freeze. To eat: unwrap, wrap in a damp paper towel, microwave 2-2.5 min, flipping halfway. Eat with a quarter avocado."]},
-  pasta:{n:"Lean beef chickpea pasta",by:"hanscoolin",makes:"3 portions, Sunday prep",steps:["Boil 16 oz chickpea pasta (two 8 oz Banza boxes) in salted water. It foams and goes soft fast, so pull it a minute early and rinse.","Brown 1.5 lb 93/7 lean ground beef with salt, pepper and garlic powder. Add a 24 oz jar of marinara and simmer 10 min.","Stir in 2 big handfuls of fresh spinach at the end until it wilts.","Mix with the pasta. No added oil. Split into 3 containers. Add 1 tbsp parmesan when you eat it."]},
-  sheet:{n:"Sheet-pan thighs and roasted potatoes",makes:"3 lunches, Wednesday prep",steps:["Oven to 425 F. Rinse 4 cups dry quinoa and start it.","Toss 2 lb thighs with olive oil, salt, pepper, garlic powder and paprika. Bake 22-25 min to 165 F.","Cube 2 lb potatoes, toss with olive oil and salt, roast 35-40 min in the same oven, flipping halfway.","Portion 3 lunches (thighs, quinoa, potatoes). Add a cup of frozen veg to each when you heat it, plus half an avocado on Saturday. Keep the extra quinoa for the orange chicken nights."]},
+  pasta:{n:"Lean beef chickpea pasta",by:"hanscoolin",makes:"3 portions, Sunday prep",steps:["Boil 16 oz chickpea pasta (two 8 oz Banza boxes) in salted water. It foams and goes soft fast, so pull it a minute early and rinse.","Brown 1.5 lb 93/7 lean ground beef with salt, pepper and garlic powder. Add a 24 oz jar of marinara and simmer 10 min.","Stir in 2 big handfuls of fresh spinach at the end until it wilts.","Mix with the pasta. No added oil. Split into 3 containers. Add 1 tbsp parmesan when you eat it.","Tuesday is a low carb day: give that container half the pasta, a big extra handful of spinach and 1 tbsp olive oil."]},
+  sheet:{n:"Sheet-pan thighs and roasted potatoes",makes:"3 lunches, Wednesday prep",steps:["Oven to 425 F. Rinse 5 cups dry quinoa and start it.","Toss 2 lb thighs with olive oil, salt, pepper, garlic powder and paprika. Bake 22-25 min to 165 F.","Cube 2 lb potatoes, toss with olive oil and salt, roast 35-40 min in the same oven, flipping halfway.","Portion 3 lunches (thighs, quinoa, potatoes). Add a cup of frozen veg to each when you heat it, plus half an avocado on Saturday. Keep the extra quinoa for the orange chicken nights. Thursday and Saturday are high carb days: add 1 extra cup of quinoa to that lunch and to dinner."]},
   shake:{n:"Mass shake",by:"hanscoolin",makes:"90 seconds, about 830 kcal, 64 g protein, 9 g fat",steps:["Blend 500 ml Fairlife fat free milk, 100 g gluten-free oats, 1 banana, 1 scoop whey and 1 tbsp honey. No peanut butter."]},
   orange:{n:"Orange chicken, quinoa, broccoli",by:"salaarfit",makes:"Cook fresh, 30 min, about 700 kcal and 65 g protein",steps:["Cube 12 oz boneless thighs. Toss with 15 g tapioca starch or arrowroot, garlic powder, onion powder, salt and pepper. Spray with avocado-oil spray.","Bake at 425 F for 20-25 min, or air fry at 400 F for 15-18 min.","Sauce: simmer 100 g orange juice, 100 g coconut aminos, 1/2 tbsp garlic and ginger paste, a splash of apple cider vinegar, orange zest and chili flakes for 10 min. Thicken with a tapioca starch or arrowroot and water slurry.","Toss the chicken in the sauce. Serve over 1 to 1.5 cups of the prepped quinoa with a bag of microwaved broccoli."]},
   bowl:{n:"Beef quinoa bowl",makes:"Cook fresh, 10 min, about 820 kcal, 60 g protein, 31 g fat",steps:["Brown 8 oz 93/7 lean beef with salt, garlic powder and a splash of coconut aminos.","Serve over 1.5 cups quinoa with 1/4 cup cheddar, salsa and a quarter avocado."]},
@@ -1130,14 +1143,14 @@ const RECIPES = {
 };
 const PREP = {
   sun:{n:"Sunday prep (about 2 hours)",makes:"5 breakfast sandwiches, 4 honey garlic lunches, 3 chickpea pasta dinners",steps:["Oven to 425 F. Rinse 3 cups dry quinoa and start it in the rice cooker. No cooker yet? On the stove: add 6 cups water, bring to a boil, then cover on low for 15 min and rest 10.","Chicken thighs into the oven (honey garlic recipe).","While they bake, make the sandwich fillings on the stove.","Start the pasta water and brown the beef.","When the chicken is out, roast the broccoli at 425 F for 20 min.","Portion into containers, label with the day, cool 20 min, then fridge.","Freak juice weeks only: blend and strain a jug of freak juice (recipe under Recipes). Into the fridge."],use:{thighs:3,sirloin:1.5,bacon:1,eggs:10,bagels:5,beef:1.5,pasta:2,marinara:1,rice:1.3,veg:2,spinach:1},add:{p_bagel:5,p_hg:4,p_pasta:3}},
-  wed:{n:"Wednesday prep (about 1 hour)",makes:"3 lunches for Thursday to Saturday, extra quinoa for the orange chicken nights",steps:["Oven to 425 F. Rice cooker with 4 cups dry quinoa, rinsed first.","Sheet-pan thighs in for 22-25 min.","Potatoes in the same oven for 35-40 min.","Portion 3 lunches. Keep the extra quinoa in one container.","Freak juice weeks only: blend and strain a fresh jug of freak juice."],use:{thighs:2,potatoes:2,rice:1.7},add:{p_sheet:3}}
+  wed:{n:"Wednesday prep (about 1 hour)",makes:"3 lunches for Thursday to Saturday, extra quinoa for the orange chicken nights",steps:["Oven to 425 F. Rice cooker with 5 cups dry quinoa, rinsed first.","Sheet-pan thighs in for 22-25 min.","Potatoes in the same oven for 35-40 min.","Portion 3 lunches. Keep the extra quinoa in one container.","Freak juice weeks only: blend and strain a fresh jug of freak juice."],use:{thighs:2,potatoes:2,rice:2.1},add:{p_sheet:3}}
 };
 // [id, name, unit, full amount after a shop, low line, tap step, group]
 const STOCK = [
   ["p_bagel","English muffin sandwiches (freezer)","",5,1,1,"Prepped meals"],["p_hg","Honey garlic lunches","",4,0,1,"Prepped meals"],["p_pasta","Chickpea pasta dinners","",3,0,1,"Prepped meals"],["p_sheet","Sheet-pan lunches","",3,0,1,"Prepped meals"],
   ["thighs","Chicken thighs, boneless","lb",6.5,1,1,"Protein"],["beef","Lean ground beef 93/7","lb",2,0.4,0.5,"Protein"],["sirloin","Top sirloin steak","lb",1.5,0,0.5,"Protein"],["eggs","Eggs","",24,6,1,"Protein"],["bacon","Bacon","pack",1,0,1,"Protein"],["cheddar","Cheddar","lb",1,0.2,0.25,"Protein"],["yogurt","Nonfat Greek yogurt (Oikos Triple Zero)","oz",32,8,8,"Protein"],["milk","Fairlife fat free milk, lactose free (52 oz)","bottles",4,1,0.25,"Protein"],
   ["oats","Gluten-free old-fashioned oats","g",1190,300,100,"Carbs"],["rice","Quinoa","lb",5,1.5,0.5,"Carbs"],["pasta","Chickpea pasta (Banza, 8 oz box)","box",2,0,1,"Carbs"],["bagels","Ezekiel English muffins","",6,4,1,"Carbs"],["bread","Ezekiel bread","slices",20,4,2,"Carbs"],["potatoes","Potatoes","lb",5,2.5,1,"Carbs"],["tortilla","Quinoa or almond-flour tortillas","",8,2,1,"Carbs"],["granola","Gluten-free granola","servings",8,2,1,"Carbs"],
-  ["rotkit","Juice of the week ingredients (buy only this week\u2019s juice)","sets",1,0,1,"Fruit and veg"],["juicekit","Freak juice produce, freak juice weeks only: watermelon 1 lb, 2 beets, red grapes 3/4 lb, 2 oranges, 1/2 cucumber, 1 apple, 2 limes, ginger, turmeric","batches",2,0,1,"Fruit and veg"],["ojkit","Orange chicken sauce: orange juice, coconut aminos, apple cider vinegar, 1 orange, garlic and ginger paste, tapioca starch","sets",1,0,1,"Pantry and supplements"],["banana","Bananas","",18,4,1,"Fruit and veg"],["avocado","Avocados","",3,0.5,0.5,"Fruit and veg"],["lemon","Lemons","",7,1,1,"Fruit and veg"],["veg","Frozen broccoli or mixed veg","bags",4,1,1,"Fruit and veg"],["spinach","Fresh spinach","bags",1,0,1,"Fruit and veg"],
+  ["rotkit","Juice of the week ingredients (buy only this week\u2019s juice)","sets",1,0,1,"Fruit and veg"],["juicekit","Freak juice produce, freak juice weeks only: watermelon 1 lb, 2 beets, red grapes 3/4 lb, 2 oranges, 1/2 cucumber, 1 apple, 2 limes, ginger, turmeric","batches",2,0,1,"Fruit and veg"],["ojkit","Orange chicken sauce: orange juice, coconut aminos, apple cider vinegar, 1 orange, garlic and ginger paste, tapioca starch","sets",1,0,1,"Pantry and supplements"],["banana","Bananas","",18,4,1,"Fruit and veg"],["avocado","Avocados","",3,0.5,0.5,"Fruit and veg"],["lemon","Lemons","",7,1,1,"Fruit and veg"],["veg","Frozen broccoli or mixed veg","bags",4,1,1,"Fruit and veg"],["spinach","Fresh spinach","bags",1,0,1,"Fruit and veg"],["cauli","Frozen cauliflower rice","bags",2,0,1,"Fruit and veg"],
   ["pb","Peanut butter","g",794,150,50,"Pantry and supplements"],["marinara","Marinara","jar",1,0,1,"Pantry and supplements"],["honey","Honey","bottle",1,0,1,"Pantry and supplements"],["whey","Whey","scoops",30,6,1,"Pantry and supplements"],["casein","Casein","scoops",30,6,1,"Pantry and supplements"],["cherry","Tart cherry concentrate","bottles",1,0,1,"Pantry and supplements"],["chia","Chia seeds (12 oz bag)","tbsp",28,6,2,"Pantry and supplements"],["d3","Vitamin D3, 1,000 to 2,000 IU","bottle",1,0,1,"Pantry and supplements"]
 ];
 const FOODS = [
@@ -1425,8 +1438,8 @@ function routine(k) {
     [WP[0][1],"Bottle 1 done, start bottle 2","Water","S","Finish by "+fmtS(WP[1][1])+(sat||sun?"":", before training")],
     [WP[1][1],"Bottle 2 done, start bottle 3","Water","S","Sip through the evening. Finish by "+fmtS(WP[2][1])],
     [WP[2][1],"Bottle 3 done","Water","S","Just the dinner glass and small sips after this, so sleep is not broken"],
-    [T+105,"Mass shake","Food","S","Optional top-up, only if you are behind on calories. It replaces the protein scoop"],
-    [Math.max(T+180,19*60),"Dinner: "+MEALS[mp[3]].n,"Food","M",mac(mp[3])+(mp[3]==="orange"?". Start cooking 30 min before":"")+". Glass of water (8 oz)"],
+    [T+105,"Mass shake","Food","S",carbDay(k)==="low" ? "Low carb day: skip it unless you are far behind on calories" : "Optional top-up, only if you are behind on calories. It replaces the protein scoop"],
+    [Math.max(T+180,19*60),"Dinner: "+MEALS[mp[3]].n,"Food","M",mac(mp[3])+(MEALS[mp[3]].r==="orange"?". Start cooking 30 min before":"")+". Glass of water (8 oz)"],
     [Math.max(T+180,19*60)+30,"Walk after dinner","Training","S","10 easy minutes outside"],
     [L-180,"Posture","Training","M","8 moves, about 8 min. Tick them on the Health tab. Toe spreaders on"+(runDay?". Then roll calves, quads and glutes, 60 s each":"")],
     [L-150,"Orange glasses on","Sleep","S","Lay out tomorrow"],
@@ -1440,6 +1453,8 @@ function routine(k) {
     [L-5,"Check the 5 boxes","All","S","X the calendar"],
     [L,"Lights out","Sleep","L","Room at 65-68 F and fully dark, or a sleep mask. Water by the bed"]
   ];
+  if (carbDay(k)==="high" && dow===4 && p.type==="lift") it.push([T+100,"Pancake stack with honey","Food","S","High carb day, so this one is part of the plan. About 425 kcal, 18 g protein. Recipe in Kitchen, Snacks"]);
+  if (carbDay(k)==="high" && sat) it.push([B+45,"Honey banana Ezekiel toast","Food","S","High carb day refuel after the long run. About 370 kcal"]);
   if (ciCfg()) it.push([L-50,CI_TITLE,"Tracking","S","Your daily scores, about 1 minute. Tap to open"]);
   if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+6,"Measure day","Tracking","S","Waist, chest, arms, thighs, neck. Save them on Gym, Tape measure"]);
   { const jw = juiceWk(k), fr = jw[0]==="juice";
@@ -1700,6 +1715,7 @@ function coach() {
   if (shopN.length) attn.push(["Groceries: "+shopN.length+" low","goShop",""]);
   const weak = bodyRanks().filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc);
   { const dq = day(cur).done||{}, nq = POSTURE_DAILY.filter((x,i)=>dq["q"+i]).length; if (nq<POSTURE_DAILY.length) attn.unshift(["Posture: "+nq+" / "+POSTURE_DAILY.length,"goPosture",""]); }
+  { const cd = carbDay(cur); if (cd) attn.unshift([CARB[cd].n,"goFood",""]); }
   { const cc = ciCfg(); if (cc && cur===todayKey() && ciLate() && !ciNeed(cc).every(i=>ciHas(day(cur).checkin||{},i))) attn.unshift([CI_TITLE,"goCheckin",""]); }
   if (weak.length>1) attn.push(["Weakest: "+weak[0].n,"goProgress",""]);
   if (c.isAsk && ask.length>1) attn.unshift(["Skip the check-in","askSkip",""]);
@@ -1714,7 +1730,7 @@ if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}};
 const snzDay = () => { if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}}; };
 const snooze = (id,until) => { snzDay(); SNZ.u[id] = until; try { localStorage.setItem("promiseme.snz", JSON.stringify(SNZ)); } catch(e) {} };
 function stepMeal(r, k) { const mp = mealPlan(k), t = r.txt;
-  return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch/.test(t) ? mp[1] : /^Mass shake/.test(t) ? "shake" : /^Pre-workout/.test(t) ? "ban" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
+  return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch/.test(t) ? mp[1] : /^Pancake stack/.test(t) ? "pmix" : /^Honey banana/.test(t) ? "hb" : /^Mass shake/.test(t) ? "shake" : /^Pre-workout/.test(t) ? "ban" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
 function stepWater(r) { return /^Bottle 1 done/.test(r.txt) ? 32 : /^Bottle 2 done/.test(r.txt) ? 64 : /^Bottle 3 done/.test(r.txt) ? 96 : null; }
 function questions(now, all) {
   snzDay(); const k = todayKey(); if ((cur!==k && !all) || pre(k)) return [];
@@ -2066,7 +2082,7 @@ function rotationCard() { const rot = rotation(); if (!rot.length) return "";
 function mealsCard() {
   const s = settings(), dow = parse(cur).getDay(), mp = mealPlan(cur), W = mins(s.wake), T = trainT(cur), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr;
   const pre = dow!==0 && dow!==6 && plan(cur).type!=="rest", ids = [mp[0],mp[1]].concat(pre?["ban"]:[],[mp[3],"casein"]), fat = ids.reduce((a,id)=>a+(MEALS[id].f||0),0), got = ids.filter(id=>(day(cur).food||[]).some(f=>f.m===id)).length;
-  return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / '+ids.length+'</span></div><ul class="t-meals">'
+  return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / '+ids.length+'</span></div>'+(carbDay(cur)?'<div class="carbd" style="--c:'+CARB[carbDay(cur)].c+'"><b>'+CARB[carbDay(cur)].n+'</b><span>'+CARB[carbDay(cur)].g+'. '+CARB[carbDay(cur)].tip+'</span></div>':'')+'<ul class="t-meals">'
       + mealRow("Breakfast · "+fmtT(brkT(cur)), mp[0]) + mealRow("Lunch · "+fmtT(Math.max(mins(s.lunch),brkT(cur)+180)), mp[1]) + (pre?mealRow("Before training · "+fmtT(T-60), "ban"):"") + mealRow("Dinner after training · "+fmtT(Math.max(T+180,19*60)), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
       + '</ul><details class="t-opt"'+([mp[2],"shake","pmix"].some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Optional top-ups if you are behind</summary><ul class="t-meals">'+mealRow("Carb snack before training", mp[2], 1)+mealRow("Carbs after training", "pmix", 1)+mealRow("After training", "shake", 1)+'</ul></details><details class="t-opt"'+(DESSERTS.some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Protein desserts</summary><ul class="t-meals">'+DESSERTS.map(id=>mealRow(id==="d_pud"?"Swap for the casein shake":"Best right after dinner", id, 1)).join("")+'</ul></details><p class="t-hint">These meals land near your '+fmtN(s.kcal)+' kcal target with about '+fat+' g of fat (aim 70 to 100 g). Most carbs sit at lunch, before training and at dinner after training. The bedtime shake is low carb. All milk is Fairlife fat free. Tap Log as you eat each one. Tap Logged to undo it. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
 }
@@ -2121,7 +2137,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 62;
+const APP_V = 63;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : dow!==6; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night except Saturday"; };
