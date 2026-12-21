@@ -898,7 +898,7 @@ const PHASES = [
   {n:"Hold", from:"2027-07-13", to:"2027-09-22", lo:-0.3, hi:0.3, aim:"steady weight", goal:"stay near 160 lb", kd:-150}
 ];
 const phaseOf = k => PHASES.find(p=>k<=p.to) || PHASES[PHASES.length-1];
-const DEFAULTS = { wake:"08:00", lunch:"12:30", train:"17:00", lights:"00:00", kcal:3000, protein:150, water:96, foods:[] };
+const DEFAULTS = { wake:"08:00", breakfast:"09:30", lunch:"12:30", train:"17:00", lights:"00:00", kcal:3000, protein:150, water:96, foods:[] };
 
 const EX = {
   incdb:{n:"Incline dumbbell press",g:"Chest",inc:5,big:1},
@@ -1400,23 +1400,27 @@ function waterPlan(k) { const s = settings(), dow = parse(k).getDay(), W = mins(
   const r5 = x => Math.round(x/30)*30; return [[W, r5(e1)], [r5(e1), r5(e2)], [r5(e2), r5(e3)]]; }
 const fmtS = t => fmtT(t).replace(":00","");
 const trainT = k => { const s = settings(), dw = parse(k).getDay(), W = mins(s.wake); return dw===6 ? W+60 : dw===0 ? W+90 : mins(s.train); };
+// Breakfast: weekdays at his breakfast time (never sooner than 30 min after waking); Sat and Sun right after the morning run.
+function brkT(k) { const s = settings(), W = mins(s.wake), dow = parse(k).getDay(), p = plan(k);
+  if ((dow===6 || dow===0) && p.type==="run") return trainT(k)+(dow===6?90:50);
+  return Math.max(W+30, mins(s.breakfast||"09:30")); }
 function routine(k) {
   const s = settings(), p = plan(k), dow = p.dow;
   const W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, lunch = mins(s.lunch);
   const sat = dow===6, sun = dow===0, runDay = p.type==="run";
-  const T = trainT(k);
+  const T = trainT(k), B = brkT(k), wkRun = (sat||sun) && runDay;
   const WP = waterPlan(k), mp = mealPlan(k), mac = id => "About "+fmtN(MEALS[id].k)+" kcal, "+MEALS[id].p+" g protein";
   // [time, title, tag, size (L anchors the day, M is a main block, S is a quick thing), detail]
   const it = [
     [W,"Wake","Sleep","L","No snooze, feet on the floor. No phone for 30 min"],
-    [W+2,"Start bottle 1","Water","S","16 oz right away with a pinch of salt and lemon, through a straw. Finish by "+fmtS(WP[0][1])],
+    [W+2,"Morning shot, then bottle 1","Water","S","Juice of 1 key lime or half a lime, 1 tbsp olive oil, 2 pinches of salt, 1/16 tsp cayenne. Through a straw. Then 16 oz water to start bottle 1. Finish by "+fmtS(WP[0][1])],
     [W+5,"Weigh in + photos","Tracking","S","Front, side, back"],
     [W+8,"Morning mobility outside","Training","S","Mat in the daylight, about 5 min. Videos are on Train, Moves guide. Deep squat hold 1 min with a gentle sway, seated glute twist 30 s each side, 10 slow 90/90 hip switches, kneeling sit 1 min on a pillow or block"],
     [W+13,"Morning abs","Training","M","Same mat, about 8 min. 4 rounds in a row: 10 cross-body mountain climbers each side, 10 plank shoulder taps each side, 40 s bicycle tucks, 30 s hollow hold. Rest 45 s between rounds"],
     [W+22,"AM face and teeth","Tracking","S","Swish plain water first, since the lemon water softens enamel, then brush. Cleanser, spray, "+(vitC(k)?"vitamin C, ":"")+"Hydro-Drops, eye cream, Weleda, SPF 50. Steps are on the Face tab"],
-    [W+27,"Multivitamin, omega-3, vitamin D3","Food","S","1st Step: 1 capful (about 1 fl oz). Your omega-3. Vitamin D3, 1,000 to 2,000 IU. All with breakfast"],
-    [W+30,"Breakfast: "+MEALS[mp[0]].n,"Food","M",mac(mp[0])+(sat||sun?". Creatine 4-5 g (1 level tsp)":"")],
-    [lunch,"Prepped lunch: "+MEALS[mp[1]].n,"Food","M",mac(mp[1])],
+    [B-3,"Multivitamin, omega-3, vitamin D3","Food","S","1st Step: 1 capful (about 1 fl oz). Your omega-3. Vitamin D3, 1,000 to 2,000 IU. All with breakfast"],
+    [B,"Breakfast: "+MEALS[mp[0]].n,"Food","M",mac(mp[0])+(sat||sun?". Creatine 4-5 g (1 level tsp)":"")+(wkRun?". Plus your after-run protein: "+protNow(k)[1]:"")],
+    [Math.max(lunch,B+180),"Prepped lunch: "+MEALS[mp[1]].n,"Food","M",mac(mp[1])],
     [WP[0][1],"Bottle 1 done, start bottle 2","Water","S","Finish by "+fmtS(WP[1][1])+(sat||sun?"":", before training")],
     [WP[1][1],"Bottle 2 done, start bottle 3","Water","S","Sip through the evening. Finish by "+fmtS(WP[2][1])],
     [WP[2][1],"Bottle 3 done","Water","S","Just the dinner glass and small sips after this, so sleep is not broken"],
@@ -1438,8 +1442,8 @@ function routine(k) {
   if (ciCfg()) it.push([L-50,CI_TITLE,"Tracking","S","Your daily scores, about 1 minute. Tap to open"]);
   if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+6,"Measure day","Tracking","S","Waist, chest, arms, thighs, neck. Save them on Gym, Tape measure"]);
   { const jw = juiceWk(k), fr = jw[0]==="juice";
-    if (fr) it.push([sat ? W+35 : 14*60,"Juice of the week: Freak juice","Food","S","10 oz from the fridge jug"+(runDay?", plus 1/2 tsp maca":"")+". Your one juice a day this week"]);
-    else { it.push([sat ? T+80 : W+33,"Juice of the week: "+jw[1],"Food","S",jw[2]+(sat?" right after the long run":" with breakfast")+". Your one juice a day this week. Recipe in Kitchen, Drinks"]);
+    if (fr) it.push([sat ? B+5 : 14*60,"Juice of the week: Freak juice","Food","S","10 oz from the fridge jug"+(runDay?", plus 1/2 tsp maca":"")+". Your one juice a day this week"]);
+    else { it.push([sat ? T+80 : B+3,"Juice of the week: "+jw[1],"Food","S",jw[2]+(sat?" right after the long run":" with breakfast")+". Your one juice a day this week. Recipe in Kitchen, Drinks"]);
       if (runDay) it.push([14*60,"Maca in water","Food","S","1/2 tsp maca stirred into a glass of water"]); } }
   if (sun || dow===3) it.push([L-50,"Fresh pillowcase","Tracking","S","Clean one tonight. Twice a week keeps oil off your skin"]);
   if (sun) it.push([W+18,"Weekly face photo","Tracking","S","Same spot, same light. Add it on the Face tab"]);
@@ -1448,7 +1452,8 @@ function routine(k) {
     it.push([T, p.title, "Training", "M", (p.run ? p.run+". " : "")+(p.type==="run" ? "Starts "+fmtT(T)+(sat?". Past 75 min, take a honey gel or 2 dates":"") : fmtT(T)+" to "+fmtT(T+90)+", about 90 min")]);
     if (p.type==="lift") it.push([T-10,"Warm-up","Training","S","5 min easy bike or treadmill, then the warm-up sets on Train"]);
     if (runDay) it.push([T+(sat?75:sun?35:45),"Cooldown","Training","S","Right after the run: 5 min walk, then calves and hips, 30 s each side"]);
-    if (p.type!=="rest") it.push([T+(sat?90:sun?50:runDay?55:95),"Protein after training","Food","S",protNow(k)[1]]);
+    if (p.type!=="rest" && !wkRun) it.push([T+(runDay?55:95),"Protein after training","Food","S",protNow(k)[1]]);
+    if (wkRun) it.push([T-45,"Before the run: banana + honey","Food","S","1 banana with a drizzle of honey and a few sips of water. Small, since breakfast comes after the run"]);
     it.push([T-5,"BCAA in your bottle (optional)","Food","S","1 serving of your GNC or RAW BCAA in your training water. Use them up, do not rebuy"]);
     if (!sat && !sun) it.push([T-60,"Pre-workout: banana + creatine","Food","S","1 banana for fast carbs. Creatine 4-5 g (1 level tsp) in water"]);
   }
@@ -2061,7 +2066,7 @@ function mealsCard() {
   const s = settings(), dow = parse(cur).getDay(), mp = mealPlan(cur), W = mins(s.wake), T = trainT(cur), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr;
   const pre = dow!==0 && dow!==6 && plan(cur).type!=="rest", ids = [mp[0],mp[1]].concat(pre?["ban"]:[],[mp[3],"casein"]), fat = ids.reduce((a,id)=>a+(MEALS[id].f||0),0), got = ids.filter(id=>(day(cur).food||[]).some(f=>f.m===id)).length;
   return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / '+ids.length+'</span></div><ul class="t-meals">'
-      + mealRow("Breakfast · "+fmtT(W+30), mp[0]) + mealRow("Lunch · "+fmtT(mins(s.lunch)), mp[1]) + (pre?mealRow("Before training · "+fmtT(T-60), "ban"):"") + mealRow("Dinner after training · "+fmtT(Math.max(T+180,19*60)), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
+      + mealRow("Breakfast · "+fmtT(brkT(cur)), mp[0]) + mealRow("Lunch · "+fmtT(Math.max(mins(s.lunch),brkT(cur)+180)), mp[1]) + (pre?mealRow("Before training · "+fmtT(T-60), "ban"):"") + mealRow("Dinner after training · "+fmtT(Math.max(T+180,19*60)), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
       + '</ul><details class="t-opt"'+([mp[2],"shake","pmix"].some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Optional top-ups if you are behind</summary><ul class="t-meals">'+mealRow("Carb snack before training", mp[2], 1)+mealRow("Carbs after training", "pmix", 1)+mealRow("After training", "shake", 1)+'</ul></details><details class="t-opt"'+(DESSERTS.some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Protein desserts</summary><ul class="t-meals">'+DESSERTS.map(id=>mealRow(id==="d_pud"?"Swap for the casein shake":"Best right after dinner", id, 1)).join("")+'</ul></details><p class="t-hint">These meals land near your '+fmtN(s.kcal)+' kcal target with about '+fat+' g of fat (aim 70 to 100 g). Most carbs sit at lunch, before training and at dinner after training. The bedtime shake is low carb. All milk is Fairlife fat free. Tap Log as you eat each one. Tap Logged to undo it. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
 }
 let openRecipe = "";
@@ -2115,7 +2120,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 60;
+const APP_V = 61;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : dow!==6; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night except Saturday"; };
@@ -2282,7 +2287,7 @@ function viewProgress() {
     + '</div><div class="row"><span class="small mute grow">'+(b1?"Last measured "+MON[parse(b1.date).getMonth()]+" "+parse(b1.date).getDate()+".":"No measurements yet.")+'</span><button class="btn solid" data-a="measure">Save</button></div></section>';
 
   h += '<section class="card" data-fold="settings">'+gHead("gear","var(--mute)","Settings")+'<div class="small mute">When class times change, move these and the routine re-times itself. Saturday long runs stay an hour after waking.</div>'
-    + '<div class="row"><label class="f">Wake<input type="time" id="sWake" value="'+s.wake+'"></label><label class="f">Lunch<input type="time" id="sLunch" value="'+s.lunch+'"></label></div>'
+    + '<div class="row"><label class="f">Wake<input type="time" id="sWake" value="'+s.wake+'"></label><label class="f">Breakfast<input type="time" id="sBrk" value="'+(s.breakfast||"09:30")+'"></label><label class="f">Lunch<input type="time" id="sLunch" value="'+s.lunch+'"></label></div>'
     + '<div class="row"><label class="f">Training<input type="time" id="sTrain" value="'+s.train+'"></label><label class="f">Lights out<input type="time" id="sLights" value="'+s.lights+'"></label></div>'
     + '<div class="row"><label class="f">Calories<input type="number" inputmode="numeric" id="sKcal" value="'+s.kcal+'"></label><label class="f">Protein g<input type="number" inputmode="numeric" id="sProt" value="'+s.protein+'"></label><label class="f">Water oz<input type="number" inputmode="numeric" id="sWater" value="'+s.water+'"></label></div>'
     + '<div class="row"><button class="btn ghost grow" data-a="copy">Copy all my data</button><button class="btn solid grow" data-a="saveSettings">Save settings</button></div><div class="small mute" id="setMsg"></div></section>';
@@ -2595,7 +2600,7 @@ const A = {
   },
   saveSettings(){
     const s=clone(S.meta.settings||{}), t=(id,k)=>{ const v=$(id).value; if (/^\d\d:\d\d/.test(v)) s[k]=v.slice(0,5); }, n=(id,k)=>{ const v=num($(id).value); if (v>0) s[k]=Math.round(v); };
-    t("sWake","wake"); t("sLunch","lunch"); t("sTrain","train"); t("sLights","lights"); n("sKcal","kcal"); n("sProt","protein"); n("sWater","water");
+    t("sWake","wake"); t("sBrk","breakfast"); t("sLunch","lunch"); t("sTrain","train"); t("sLights","lights"); n("sKcal","kcal"); n("sProt","protein"); n("sWater","water");
     S.meta.settings=s; save("meta/settings"); render(); $("setMsg").textContent="Saved. The routine on Today uses the new times."; uploadSchedule();
   },
   bumpKcal(b){ const st=clone(S.meta.settings||{}); st.kcal = settings().kcal+(+(b&&b.dataset.d)||200); S.meta.settings=st; save("meta/settings"); toast("Calorie target is now "+fmtN(st.kcal)); render(); },
