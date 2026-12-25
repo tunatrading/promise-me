@@ -82,5 +82,77 @@
   ],
   "why": "No cooking, uses what is already in your kitchen",
   "src": "https://fitnessvolt.com/bulking-breakfast-ideas/"
+ },
+ {
+  "id": "2026w52-turkey-sweet-potato",
+  "n": "Turkey sweet potato skillet over quinoa",
+  "slot": "dinner",
+  "k": 1060,
+  "p": 63,
+  "ing": [
+   "8 oz 93/7 ground turkey",
+   "1 medium sweet potato (200 g), diced small",
+   "1/2 bell pepper and 1/2 onion, diced",
+   "1/4 cup black beans, rinsed",
+   "1 cup cooked quinoa",
+   "1/4 cup cheddar",
+   "1 tbsp olive oil",
+   "cumin, paprika, garlic powder, salt"
+  ],
+  "steps": [
+   "Cook the sweet potato in the olive oil with a splash of water, lid on, about 8 min until soft.",
+   "Add the turkey, pepper, onion and spices. Brown 6 to 8 min, then stir in the beans.",
+   "Serve over the quinoa with the cheddar on top."
+  ],
+  "why": "One pan, 25 minutes, uses your prepped quinoa and adds two more plants",
+  "src": "https://www.budgetbytes.com/sweet-potato-and-ground-turkey-skillet/"
+ },
+ {
+  "id": "2026w52-greek-chicken-bowl",
+  "n": "Greek lemon chicken quinoa bowl",
+  "slot": "dinner",
+  "k": 940,
+  "p": 79,
+  "ing": [
+   "10 oz boneless chicken thighs",
+   "1.5 cups cooked quinoa",
+   "1/2 cup nonfat Greek yogurt",
+   "1/2 cucumber",
+   "1 tomato",
+   "1/4 red onion",
+   "10 olives",
+   "1 tbsp olive oil",
+   "1 lemon, garlic, oregano, salt"
+  ],
+  "steps": [
+   "Toss the thighs with half the oil, lemon juice, garlic, oregano and salt. Bake at 425 F for 20 to 22 min to 165 F, then slice.",
+   "Stir the yogurt with grated cucumber, a little garlic, lemon and salt.",
+   "Bowl up the quinoa, chicken, chopped tomato, red onion and olives. Spoon the yogurt sauce over and add the rest of the oil."
+  ],
+  "why": "Fresh flavors, a lot of protein, and the yogurt sauce counts as a fermented food",
+  "src": "https://www.skinnytaste.com/chicken-tzatziki-bowls/"
+ },
+ {
+  "id": "2026w52-steak-egg-hash",
+  "n": "Steak, egg and potato hash",
+  "slot": "breakfast",
+  "k": 750,
+  "p": 62,
+  "ing": [
+   "6 oz top sirloin, diced",
+   "3 eggs",
+   "250 g potatoes, diced small",
+   "1/2 bell pepper and 1/4 onion, diced",
+   "1 handful spinach",
+   "2 tsp avocado oil or ghee",
+   "salt, pepper, garlic powder"
+  ],
+  "steps": [
+   "Microwave the diced potatoes 4 min, then crisp them in the oil with the pepper and onion, about 6 min.",
+   "Push to the side, sear the steak 2 to 3 min, then stir in the spinach.",
+   "Make three wells, crack in the eggs, cover and cook 3 min."
+  ],
+  "why": "A weekend breakfast with no bread, built from foods already on your list",
+  "src": "https://whatmollymade.com/steak-and-potato-breakfast-hash/"
  }
 ]
