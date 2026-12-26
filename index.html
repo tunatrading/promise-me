@@ -2013,7 +2013,7 @@ function exCard(k, row, isToday) {
     + (changed ? '<span class="g-was"><span class="strike">'+fmtW(topW0)+'</span><span class="small mute">last time</span></span>' : '')
     + '<div class="g-big'+(changed?" newv":"")+'">'+gTarget(sg,lo,hi)+'</div>'
     + '<div class="g-why"><span class="chip '+(sg.tone==="up"?"up":sg.tone==="down"?"down":"sky")+'">'+(sg.tone==="up"?"Go up":sg.tone==="down"?"Back off":sg.tone==="new"?"New":"Hold")+'</span><span class="small">'+esc(sg.text)+'</span></div>'+rotBtn(id, sg.tone==="down" && /^No progress/.test(sg.text))+'</div>';
-  let meta = "";
+  let meta = '<div><span class="g-k">Effort</span><span>'+(plan(k).workout==="test" ? "Test day: stay a little lighter, 1 to 2 reps left in the tank." : "The last reps should slow down on their own. If they do not, the set was too easy. Stop with 0 to 2 reps left.")+'</span></div>';
   if (hist.length) meta += '<div><span class="g-k">Last time</span><span>'+MON[parse(hist[0].k).getMonth()]+" "+parse(hist[0].k).getDate()+': '+hist[0].sets.map(s=>(s.w?fmtN(s.w)+" x ":"")+s.r).join(", ")+'</span></div>';
   if (BAR[id] && sg.w>=45) {
     const side = (sg.w-45)/2, pl = []; let rem = side; [45,35,25,10,5,2.5].forEach(x => { while (rem>=x-0.001) { pl.push(x); rem -= x; } });
@@ -2191,7 +2191,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 75;
+const APP_V = 76;
 // Differin (adapalene) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 function difNight(k) { const wk = Math.floor(daysBetween(START, parse(k))/7), dow = parse(k).getDay(); return wk<4 ? [1,3,5].includes(dow) : wk<8 ? [0,1,3,5].includes(dow) : dow!==6; }
 const difPlan = k => { const wk = Math.floor(daysBetween(START, parse(k))/7); return wk<4 ? "Mon, Wed, Fri" : wk<8 ? "Sun, Mon, Wed, Fri" : "every night except Saturday"; };
