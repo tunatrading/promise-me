@@ -850,8 +850,24 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
 /* === END-SCREEN-CSS === */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-#cook{position:fixed;inset:0;z-index:90;background:var(--paper,#0b0a0d);color:var(--ink);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow:hidden}
-#cook.on{display:flex}
+#cook,#gym{position:fixed;inset:0;z-index:90;background:var(--paper,#0b0a0d);color:var(--ink);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow:hidden}
+#cook.on,#gym.on{display:flex}
+.gy-clock{font-variant-numeric:tabular-nums;font-weight:700;opacity:.7}
+.gy-rest{border-radius:18px;padding:14px 16px;background:var(--card);border:1.5px solid var(--line);display:flex;align-items:center;gap:12px}
+.gy-rest b{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.gy-rest span{flex:1;font-size:14px;line-height:1.3}
+.gy-rest button{border:1.5px solid var(--line);border-radius:99px;padding:8px 12px;font-weight:700;background:none;color:var(--ink);min-height:40px}
+.gy-rest.go{background:var(--good);border-color:var(--good);color:#04130a;animation:ckp .6s 6}
+.gy-rest.go button{border-color:#04130a55;color:#04130a}
+.gy-tgt{background:var(--card);border-radius:16px;padding:14px 16px}
+.gy-tgt .g-big b{font-size:34px}
+.gy-set{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;font-size:17px;font-weight:700}
+.gy-set.on{color:var(--good)}
+.gy-set button{margin-left:auto;border:0;background:none;color:var(--ink);opacity:.6;font-size:13px;text-decoration:underline;min-height:36px}
+.gy-in{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gy-in label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.gy-in input{font-size:28px;font-weight:800;text-align:center;padding:12px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%;min-width:0}
+.gy-log{font-size:19px;min-height:60px}
 .ck-top{display:flex;align-items:center;gap:10px}
 .ck-top b{flex:1;font-size:15px}
 .ck-bar{height:6px;border-radius:99px;background:#ffffff1f;margin:10px 0;overflow:hidden}
@@ -2113,7 +2129,8 @@ function viewTrain() {
   let h = miniCoach() + '<section class="card g-sess"><div class="row"><div class="grow"><div class="eyebrow" data-scramble>'+(p.type==="lift"?"Lift day":p.type==="run"?"Run day":"Recovery day")+'</div><h2 class="g-h1">'+(entering?words(p.title):esc(p.title))+'</h2><div class="small mute">'+(p.workout&&p.type==="lift"?esc(WORKOUTS[p.workout].sub):esc(p.sub||"Posture routine counts as today's training."))+'</div>'
     + (done?'<span class="chip up" style="align-self:flex-start;margin-top:8px">Box ticked</span>':'')+'</div>'
     + (wo ? ring(100*nDone/wo.ex.length, allDone?"var(--good)":"var(--marker)", 76, 8, '<span><b class="g-rn">'+nDone+'</b><small class="g-rs"> / '+wo.ex.length+'</small><br><small class="g-rl">lifts</small></span>', "gsess") : '')+'</div>'
-    + (wo ? '<div class="g-segs" aria-hidden="true">'+wo.ex.map(r=>'<i><b data-ak="gs'+r[0]+'" class="'+(isDone(r)?"ok":"")+'" style="width:'+Math.min(100,Math.round(100*nOf(r)/r[1]))+'%"></b></i>').join("")+'</div>' : '')+'</section>';
+    + (wo ? '<div class="g-segs" aria-hidden="true">'+wo.ex.map(r=>'<i><b data-ak="gs'+r[0]+'" class="'+(isDone(r)?"ok":"")+'" style="width:'+Math.min(100,Math.round(100*nOf(r)/r[1]))+'%"></b></i>').join("")+'</div>' : '')
+    + (wo && !L.finished ? '<button class="btn red" data-a="gymOpen" style="margin-top:12px">'+((ckGet("promiseme.gym",null)||{}).day===cur?"Back to gym mode":"Start gym mode")+'</button><div class="small mute">One exercise at a time, with a rest timer. Or log below.</div>' : '')+'</section>';
   if (p.type==="run") {
     const r = d.run||{}, pace = gPace(r.dist,r.min);
     h += '<section class="card g-run"><div class="row"><span class="eyebrow grow">Run</span><span class="chip sky">Week '+Math.min(Math.max(p.week,1),16)+'</span></div><h2 class="g-title">'+esc(p.run)+'</h2>'
@@ -2267,7 +2284,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 105;
+const APP_V = 106;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 to leave 5 days after the Jan 1 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2716,7 +2733,88 @@ function cookOpen(pk) { const sv = ckGet("promiseme.cook", null); cook = {pk, at
   cookIv = setInterval(() => { const el = $("ckTm"); if (!el) return; const now = Date.now(); ckTimers().forEach(t => { if (t.end<=now && now-t.end<4000 && !rung[t.n+t.end]) { rung[t.n+t.end] = 1; ckBeep(); } }); el.innerHTML = ckTimerRow(); }, 1000);
   renderCook(); }
 
+/* ---------- Gym mode: one exercise at a time, big log button, automatic rest timer. Opens from the Train tab. ---------- */
+let gym = null, gymIv = null, gymLock = null;
+const gyWo = () => WORKOUTS[plan(cur).workout];
+const gyLog = id => (((S.lifts[cur]||{}).ex||{})[id]||[]);
+const gyN = r => gyLog(r[0]).filter(x=>x&&x.r>0).length;
+const gySave = () => ckSet("promiseme.gym", gym ? {day:cur, at:gym.at, t0:gym.t0, rest:gym.rest} : null);
+function gyNext(from) { const ex = gyWo().ex, n = ex.length; for (let j=1;j<=n;j++) { const i = (from+j)%n; if (gyN(ex[i])<ex[i][1]) return i; } return n; }
+function gyBeep() { try { [0,.35,.7].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination); o.frequency.value = 880; g.gain.value = .25; o.start(actx.currentTime+t); o.stop(actx.currentTime+t+.22); }); } catch(e) {} buzz([300,150,300,150,300]); }
+function gyEl() { let el = $("gym"); if (!el) { el = document.createElement("div"); el.id = "gym"; document.body.appendChild(el);
+    el.addEventListener("click", e => { const b = e.target.closest("[data-gy]"); if (b) GY[b.dataset.gy](b); }); } return el; }
+function gyRestHtml() { const r = gym && gym.rest; if (!r) return ""; const left = r.end-Date.now(), go = left<=0;
+  return '<div class="gy-rest'+(go?" go":"")+'"><b>'+(go?"GO":ckClock(left))+'</b><span>'+(go?esc(r.go):"Rest. Then: "+esc(r.go))+'</span>'+(go?'<button data-gy="rskip">OK</button>':'<button data-gy="radd">+30 s</button><button data-gy="rskip">Skip</button>')+'</div>'; }
+function renderGym() {
+  const el = gyEl(); if (!gym) { el.className = ""; el.innerHTML = ""; return; }
+  const wo = gyWo(); if (!wo) { gym = null; el.className = ""; el.innerHTML = ""; return; }
+  const n = wo.ex.length, nDone = wo.ex.filter(r=>gyN(r)>=r[1]).length, test = plan(cur).workout==="test", L = S.lifts[cur]||{};
+  let body = "", nav = "";
+  if (gym.at<0) {
+    body = '<div class="ck-n">Before you start</div><h2 class="ck-h">'+esc(wo.n)+'</h2><div class="ck-note">'+esc(test ? "Today you find your weights. One set on each of the "+n+" exercises. Pick a weight you can lift for the reps shown with 1 to 2 reps left, and log it. The app remembers it for next time." : wo.sub+". "+n+" exercises.")+'</div>'
+      + '<div class="ck-sub">How it works</div><ul class="ck-out"><li>One exercise on the screen at a time.</li><li>Do the set, type the weight and reps, tap Log set.</li><li>A rest timer starts by itself and tells you what is next.</li><li>Machine taken? Tap Skip for now. It comes back at the end.</li></ul>'
+      + '<div class="ck-note">Keep this screen open and the phone unlocked so the timer can ring. Turn the ringer on if you want the beep. A locked phone will not ring, so the timer also turns green and says GO.</div>';
+    nav = '<button class="btn red grow" data-gy="start">'+(nDone?"Continue workout":"Start workout")+'</button>';
+  } else if (gym.at<n) { const row = wo.ex[gym.at], id = row[0], sets = row[1], lo = row[2], hi = row[3], e = EX[id], sg = suggest(id,sets,lo,hi,history(id,cur)), lg = gyLog(id), cnt = gyN(row);
+    let rows = "", shown = false;
+    for (let i=0;i<Math.max(sets,lg.length);i++) { const x = lg[i], on = x && x.r>0;
+      if (on) rows += '<div class="gy-set on">&#10003; Set '+(i+1)+': '+(x.w?fmtN(x.w)+" lb x ":"")+x.r+' reps<button data-gy="undo" data-i="'+i+'">Undo</button></div>';
+      else if (!shown) { shown = true; const pr = sg.reps && sg.reps[i]!=null ? sg.reps[i]+1 : (hi===0?"":lo);
+        rows += '<div class="gy-in"><label>Weight (lb)<input type="number" inputmode="decimal" step="any" id="gyW" placeholder="'+(sg.w!=null?sg.w:(e.bw?"0":"lb"))+'"></label><label>Reps<input type="number" inputmode="numeric" id="gyR" placeholder="'+(pr||"reps")+'"></label></div>'
+          + '<button class="btn red gy-log" data-gy="log" data-i="'+i+'">Log set '+(i+1)+(sets>1?" of "+sets:"")+'</button>'; }
+      else rows += '<div class="gy-set">Set '+(i+1)+'</div>'; }
+    body = gyRestHtml().replace('<div class="gy-rest','<div id="gyRest" class="gy-rest') + (gym.rest?"":'<div id="gyRest" hidden></div>')
+      + '<div class="ck-n">Exercise '+(gym.at+1)+' of '+n+' · '+cnt+' / '+sets+' sets</div><h2 class="ck-h">'+esc(e.n)+'</h2>'
+      + '<div class="gy-tgt"><div class="ck-sub">'+(sg.w==null?"First time. Find your weight":"Lift this today")+'</div><div class="g-big">'+gTarget(sg,lo,hi)+'</div><div class="small">'+esc(test?"Stay a little lighter today: 1 to 2 reps left in the tank.":sg.text)+'</div></div>'
+      + cueLine(id) + howTip(id) + (e.bw?'<div class="small mute">Weight 0 is bodyweight. Use a minus for machine assist, like -40.</div>':'') + rows;
+    nav = '<button class="btn ghost" data-gy="back">Back</button>'+(cnt>=sets?'<button class="btn red grow" data-gy="next">Next exercise</button>':'<button class="btn ghost grow" data-gy="skip">Machine taken? Skip for now</button>');
+  } else { const ns = Object.values(L.ex||{}).reduce((a,x)=>a+x.filter(y=>y&&y.r>0).length,0), left = n-nDone;
+    body = '<div class="ck-n">'+(left?"Almost there":"Finished")+'</div><h2 class="ck-h">'+(left?left+" exercise"+(left>1?"s":"")+" not logged":"Workout done")+'</h2>'
+      + '<ul class="ck-do"><li>'+ns+' sets logged in '+Math.max(1,Math.round((Date.now()-gym.t0)/60000))+' minutes.</li>'+(test?'<li>Your weights are saved. Next session the app tells you what to lift.</li>':'')+'</ul>'
+      + '<div class="ck-note">'+(L.finished?"This workout is already marked finished.":"Tap the red button to tick today\u2019s training box.")+'</div>';
+    nav = '<button class="btn ghost" data-gy="back">Back</button>'+(L.finished?'<button class="btn solid grow" data-gy="close">Close</button>':'<button class="btn red grow" data-gy="finish">Finish workout</button>');
+  }
+  el.className = "on";
+  el.innerHTML = '<div class="ck-top"><b>Gym mode <span class="gy-clock" id="gyClock"></span></b><button class="btn ghost" data-gy="close">Leave, keep my place</button></div>'
+    + '<div class="ck-bar"><i style="width:'+Math.round(100*nDone/n)+'%"></i></div><div class="ck-body" id="gyBody">'+body+'</div><div class="ck-nav">'+nav+'</div>';
+  gyTick();
+}
+function gyTick() { if (!gym) return; const c = $("gyClock"); if (c && gym.at>=0) c.textContent = "· "+ckClock(Date.now()-gym.t0);
+  const r = gym.rest, el = $("gyRest"); if (!r || !el) return; const left = r.end-Date.now();
+  if (left<=0 && !r.rung) { r.rung = 1; gySave(); if (left>-5000) gyBeep(); }
+  const tmp = document.createElement("div"); tmp.innerHTML = gyRestHtml(); const nw = tmp.firstChild; if (!nw) return;
+  if (el.hidden || el.className!==nw.className) { el.hidden = false; el.className = nw.className; el.innerHTML = nw.innerHTML; } else { const b = el.querySelector("b"), nb = nw.querySelector("b"); if (b && nb) b.textContent = nb.textContent; } }
+const GY = {
+  start(){ try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); actx.resume && actx.resume(); } catch(e) {} gym.at = gyNext(-1); if (!gym.t0) gym.t0 = Date.now(); gySave(); renderGym(); },
+  log(b){ const wo = gyWo(), row = wo.ex[gym.at], id = row[0], i = +b.dataset.i, e = EX[id], r = num(val("gyR")), w = num(val("gyW"));
+    if (!(r>0)) { const x = $("gyR"); if (x) x.focus(); toast("Type the reps you did"); return; }
+    if (!e.bw && !(Math.abs(w)>0)) { const x = $("gyW"); if (x) x.focus(); toast("Type the weight you used"); return; }
+    try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); actx.resume && actx.resume(); } catch(e2) {}
+    let best = 0, had = false; for (const k in S.lifts) ((S.lifts[k].ex||{})[id]||[]).forEach(x => { if (x&&x.r>0) { best = Math.max(best,e1rm(x)); if (k!==cur) had = true; } });
+    const isPR = had && w>0 && e1rm({w:w,r:r})>best+0.01;
+    editLift(cur, L => { const a = L.ex[id]||[]; while (a.length<i) a.push(null); a[i] = {w:w||0,r:Math.round(r)}; L.ex[id] = a; L.workout = plan(cur).workout; });
+    const done = gyN(row)>=row[1], nx = done ? gyNext(gym.at) : gym.at, sec = plan(cur).workout==="test" ? 60 : e.big ? 150 : 75;
+    if (nx>=wo.ex.length) { gym.rest = null; gym.at = nx; }
+    else { gym.rest = {end:Date.now()+sec*1000, go: done ? "start "+EX[wo.ex[nx][0]].n : "set "+(gyN(row)+1)+" of "+row[1]+", "+e.n}; gym.at = nx; }
+    gySave(); toast(isPR ? "New best: "+e.n.split(" (")[0] : "Set logged"); if (isPR) confetti(60); else confetti(9); render(); renderGym(); const bd = $("gyBody"); if (bd) bd.scrollTop = 0; },
+  undo(b){ const id = gyWo().ex[gym.at][0], i = +b.dataset.i; editLift(cur, L => { if (L.ex[id]) L.ex[id][i] = null; }); render(); renderGym(); },
+  radd(){ if (gym.rest) { gym.rest.end += 30000; gym.rest.rung = 0; gySave(); gyTick(); } },
+  rskip(){ gym.rest = null; gySave(); renderGym(); },
+  skip(){ const nx = gyNext(gym.at); gym.at = nx===gym.at ? gyWo().ex.length : nx; gym.rest = null; gySave(); renderGym(); },
+  next(){ gym.at = gyNext(gym.at); gySave(); renderGym(); },
+  back(){ const n = gyWo().ex.length; gym.at = gym.at>=n ? n-1 : Math.max(-1, gym.at-1); gym.rest = null; gySave(); renderGym(); },
+  finish(){ if (!(S.lifts[cur]||{}).finished) { editLift(cur, L => { L.finished = true; L.workout = plan(cur).workout; }); confetti(120); toast("Workout finished. Training box ticked"); } ckSet("promiseme.gym", null); GY.close(1); },
+  close(done){ if (done!==1) gySave(); gym = null; clearInterval(gymIv); gymIv = null; try { gymLock && gymLock.release(); } catch(e) {} gymLock = null; renderGym(); render(); }
+};
+function gymOpen() { if (!gyWo()) return; const sv = ckGet("promiseme.gym", null), ok = sv && sv.day===cur;
+  gym = {at: ok ? Math.min(sv.at, gyWo().ex.length) : -1, t0: ok ? sv.t0 : 0, rest: ok ? sv.rest : null}; if (gym.at>=0 && gym.at<gyWo().ex.length && gyN(gyWo().ex[gym.at])>=gyWo().ex[gym.at][1] && !gym.rest) gym.at = gyNext(gym.at-1);
+  try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {}
+  try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => gymLock = l).catch(()=>{}); } catch(e) {}
+  clearInterval(gymIv); gymIv = setInterval(gyTick, 500); renderGym(); }
+document.addEventListener("visibilitychange", () => { if (gym && document.visibilityState==="visible") { try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => gymLock = l).catch(()=>{}); } catch(e) {} gyTick(); } });
+
 const A = {
+  gymOpen(){ gymOpen(); },
   noop(){},
   goWater(){ const e = document.querySelector('.t-bot'); if (e) e.scrollIntoView({block:'center',behavior:'smooth'}); },
   heroMore(){ heroOpen = !heroOpen; render(); },
