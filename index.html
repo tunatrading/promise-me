@@ -1452,7 +1452,8 @@ function plan(k) {
   else p = w>=16 ? {type:"rest",title:"Rest, posture, meal prep"} : {type:"run",title:"Easy run",run:run(0),sub:"Recovery pace. A 30 min walk counts if you are beat. Meal prep this afternoon."};
   if (dow===0 && w<16) { p.runTitle = p.title; p.title = "Easy run, then Lower 1"; p.workout = "lower1"; p.liftT = 16*60+30; p.sub = "Easy run at "+fmtT(trainT(k))+". Light legs at 4:30 pm."; }
   if (dow===6 && w<16) { p.runTitle = p.title; p.title = "Long run, then Upper 1"; p.workout = "upper1"; p.liftT = 15*60+30; p.sub = "Run at "+fmtT(trainT(k))+", slow. Upper 1 at 3:30 pm."; }
-  if (k==="2026-12-29") p = {type:"lift",workout:"test",title:"Test day",sub:"First gym day. One set on each lift, 1 to 2 reps left in the tank, and log the weight. Pick up your running shoes today too."};
+  if (k==="2026-12-29") p = {type:"rest",title:"Shop day. Rest",sub:"Groceries today. Your first gym day is tomorrow at 9 am."};
+  if (k===D30) p = {type:"lift",workout:"test",title:"Test day, then an easy mile",sub:"First gym day, 9 am. One set on each lift, 1 to 2 reps left in the tank, and log the weight. Easy 1-mile run at 5:30 pm in the new shoes."};
   if (k===SETUP_DAY) p = {type:"rest",title:"Setup day. Rest",sub:"Groceries tonight, 6:30 to 8 pm. First meal prep is tomorrow at 10:15 am."};
   const o = day(k).wo;
   if (o && WORKOUTS[o]) p = {type:"lift",workout:o,title:WORKOUTS[o].n,swapped:1};
@@ -1496,11 +1497,23 @@ function waterPlan(k) { const s = settings(), dow = parse(k).getDay(), W = mins(
   const e1 = W+240, e3 = L-180, T = (dow===6||dow===0) ? 0 : mins(s.train), e2 = Math.min(e3-150, Math.max(e1+180, T ? T-30 : 0, e1+ (e3-e1)/2 - 30));
   const r5 = x => Math.round(x/30)*30; return [[W, r5(e1)], [r5(e1), r5(e2)], [r5(e2), r5(e3)]]; }
 const fmtS = t => fmtT(t).replace(":00","");
-const trainT = k => { const s = settings(), dw = parse(k).getDay(), W = mins(s.wake); return dw===6 ? W+60 : dw===0 ? W+90 : mins(s.train); };
+const D30 = "2026-12-30";   // first gym day moved here: test day at 9 am, easy mile at 5:30 pm
+const trainT = k => { if (k===D30) return 9*60; const s = settings(), dw = parse(k).getDay(), W = mins(s.wake); return dw===6 ? W+60 : dw===0 ? W+90 : mins(s.train); };
 // Breakfast: weekdays at his breakfast time (never sooner than 30 min after waking); Sat and Sun right after the morning run.
-function brkT(k) { const s = settings(), W = mins(s.wake), dow = parse(k).getDay(), p = plan(k);
+function brkT(k) { if (k===D30) return 10*60+45; const s = settings(), W = mins(s.wake), dow = parse(k).getDay(), p = plan(k);
   if ((dow===6 || dow===0) && p.type==="run") return trainT(k)+(dow===6?90:50);
   return Math.max(W+30, mins(s.breakfast||"09:30")); }
+const dinT = (k,T) => k==="2027-01-02" || k===D30 ? 20*60 : Math.max(T+180,19*60);
+function d30Fix(it, L) {   // Wed Dec 30 only: gym at 9, pancakes after, cook at 11:30, easy mile at 5:30 pm
+  const out = it.filter(Boolean).filter(x => !/^(Protein after training|Mass shake)/.test(x[1])).map(x => { x = x.slice();
+    if (/^Pre-workout/.test(x[1])) { x[0] = 8*60+3; x[4] = "One banana and 4 to 5 g of creatine in water, before the 9 am gym session"; }
+    else if (/breathwork/.test(x[1])) { x[0] = 21*60; x[4] = "Tonight instead of the morning, because the gym is at 9. "+(x[4]||""); }
+    else if (x[1]==="First meal prep") { x[0] = 11*60+30; x[4] = "About 2 hours. Start once the containers arrive. Open Kitchen and tap Start cooking mode. Lunch comes out of it, around 1:45"; }
+    else if (/^Juice of the week/.test(x[1])) x[0] = 15*60;
+    return x; });
+  out.push([15*60+1,"Maca capsules","Food","S","The serving on your label, with the juice"],
+    [16*60+45,"Banana before the run","Food","S","One banana, 45 minutes before the easy mile"],[18*60+5,"Protein after the run","Food","S","1 scoop of whey in water"],[17*60+30,"Easy 1-mile run","Training","M","Very easy, in the new shoes. You should be able to talk the whole way. Walk breaks are fine"],[17*60+45,"Cooldown","Training","S","5-minute walk, then calf and hip stretches"]);
+  return out; }
 function routine(k) {
   const s = settings(), p = plan(k), dow = p.dow;
   const W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, lunch = mins(s.lunch);
@@ -1523,8 +1536,8 @@ function routine(k) {
     [WP[1][1],"Bottle 2 done, start bottle 3","Water","S","Sip through the evening. Finish by "+fmtS(WP[2][1])],
     [WP[2][1],"Bottle 3 done","Water","S","Just the dinner glass and small sips after this, so sleep is not broken"],
     [T+105,"Mass shake","Food","S",carbDay(k)==="low" ? "Low carb day: skip it unless you are far behind on calories" : "Optional top-up, only if you are behind on calories. It replaces the protein scoop"],
-    [k==="2027-01-02"?20*60:Math.max(T+180,19*60),"Dinner: "+MEALS[mp[3]].n,"Food","M",mac(mp[3])+plantTxt(3,k)+(MEALS[mp[3]].r==="orange"?". Start cooking 30 min before":"")+". Glass of water (8 oz)"],
-    [(k==="2027-01-02"?20*60:Math.max(T+180,19*60))+30,"Walk after dinner","Training","S","10 easy minutes outside. Muscles soak up the carbs"],
+    [dinT(k,T),"Dinner: "+MEALS[mp[3]].n,"Food","M",mac(mp[3])+plantTxt(3,k)+(MEALS[mp[3]].r==="orange"?". Start cooking 30 min before":"")+". Glass of water (8 oz)"],
+    [dinT(k,T)+30,"Walk after dinner","Training","S","10 easy minutes outside. Muscles soak up the carbs"],
     [L-180,"Posture","Training","M","8 moves, about 8 min. Tick them on the Health tab. Toe spreaders on"+(runDay?". Then roll calves, quads and glutes, 60 s each":"")],
     [L-150,"Orange glasses on","Sleep","S","Lay out tomorrow"],
     [L-90,"Casein + chia shake","Food","S","1 scoop casein and 2 tbsp chia seeds in 12 oz Fairlife fat free milk. Shake, then wait 5 min so the chia swells. About 10 g fiber"],
@@ -1571,8 +1584,8 @@ function routine(k) {
     if (!sat && !sun) it.push([T-60,"Pre-workout: banana + creatine","Food","S","1 banana for fast carbs. Creatine 4-5 g (1 level tsp) in water"]);
   }
   if (dow===3 && k!==FIRST_PREP) it.push([L-200,"Second meal prep batch","Food","M",(k===FIRST_PREP?"About 50 min":"About 1 hour")+". Kitchen, Start cooking mode"]);
-  if (k==="2026-12-29") it.push([19*60+30,"After the shop: put away and lay out","Food","S","Meat, eggs and dairy go in the fridge. Muffins and Ezekiel bread go in the freezer. Lay out the pans and tools for tomorrow\u2019s 10:15 am cook"]);
-  return it.filter(Boolean).map((x,i)=>({t:x[0],txt:x[1],tag:x[2],sz:x[3]||"S",sub:x[4]||"",id:"r"+x[1].slice(0,14).replace(/\W+/g,"")})).sort((a,b)=>a.t-b.t);
+  if (k==="2026-12-29") it.push([19*60+30,"After the shop: put away and lay out","Food","S","Meat, eggs and dairy go in the fridge. Muffins and Ezekiel bread go in the freezer. Lay out the pans and tools for tomorrow\u2019s 11:30 am cook"]);
+  return (k===D30 ? d30Fix(it, L) : it.filter(Boolean)).map((x,i)=>({t:x[0],txt:x[1],tag:x[2],sz:x[3]||"S",sub:x[4]||"",id:"r"+x[1].slice(0,14).replace(/\W+/g,"")})).sort((a,b)=>a.t-b.t);
 }
 
 /* ---------- progressive overload ---------- */
@@ -2193,7 +2206,7 @@ function mealsCard() {
   const s = settings(), dow = parse(cur).getDay(), mp = mealPlan(cur), W = mins(s.wake), T = trainT(cur), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr;
   const pl = plan(cur), wkd = dow!==0 && dow!==6, pre = cur>=key(START) ? (wkd ? cur!==SETUP_DAY : !!pl.workout) : (wkd && pl.type!=="rest"), banT = wkd ? T-60 : (pl.liftT||T)-45, ids = [mp[0],mp[1]].concat(pre?["ban"]:[],[mp[3],"casein"]), fat = ids.reduce((a,id)=>a+(MEALS[id].f||0),0), got = ids.filter(id=>(day(cur).food||[]).some(f=>f.m===id)).length;
   return '<section class="card"><div class="row"><h2 class="grow">'+(cur===todayKey()?"Today's":DOW[dow]+"'s")+' meals</h2><span class="val">'+got+' / '+ids.length+'</span></div>'+(carbDay(cur)?'<div class="carbd" style="--c:'+CARB[carbDay(cur)].c+'"><b>'+CARB[carbDay(cur)].n+'</b><span>'+CARB[carbDay(cur)].g+'. '+CARB[carbDay(cur)].tip+'</span></div>':'')+'<ul class="t-meals">'
-      + mealRow("Breakfast · "+fmtT(brkT(cur))+(plantAdd(0,cur)?" · + "+plantAdd(0,cur):""), mp[0]) + mealRow("Lunch · "+fmtT(Math.max(mins(s.lunch),brkT(cur)+180))+(plantAdd(1,cur)?" · + "+plantAdd(1,cur):""), mp[1]) + (pre?mealRow((pl.type==="rest"?"Afternoon":"Before training")+" · "+fmtT(banT), "ban"):"") + mealRow("Dinner after training · "+fmtT(Math.max(T+180,19*60))+(plantAdd(3,cur)?" · + "+plantAdd(3,cur):""), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
+      + mealRow("Breakfast · "+fmtT(brkT(cur))+(plantAdd(0,cur)?" · + "+plantAdd(0,cur):""), mp[0]) + mealRow("Lunch · "+fmtT(Math.max(mins(s.lunch),brkT(cur)+180))+(plantAdd(1,cur)?" · + "+plantAdd(1,cur):""), mp[1]) + (pre?mealRow((pl.type==="rest"?"Afternoon":"Before training")+" · "+fmtT(banT), "ban"):"") + mealRow("Dinner after training · "+fmtT(dinT(cur,T))+(plantAdd(3,cur)?" · + "+plantAdd(3,cur):""), mp[3]) + mealRow("Before bed · "+fmtT(L-90), "casein")
       + '</ul><details class="t-opt"'+([mp[2],"shake","pmix"].some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Optional top-ups if you are behind</summary><ul class="t-meals">'+mealRow("Carb snack before training", mp[2], 1)+mealRow("Carbs after training", "pmix", 1)+mealRow("After training", "shake", 1)+'</ul></details><details class="t-opt"'+(DESSERTS.some(id=>(day(cur).food||[]).some(f=>f.m===id))?" open":"")+'><summary>Protein desserts</summary><ul class="t-meals">'+DESSERTS.map(id=>mealRow(id==="d_pud"?"Swap for the casein shake":"Best right after dinner", id, 1)).join("")+'</ul></details><details class="t-opt"><summary>Getting carbs into muscle</summary><ul class="g-plan">'+[["Walk 10 minutes after every meal","Working muscle pulls sugar out of the blood, so more of the meal goes to muscle"],["Most carbs around training","Banana before, a carb-heavy dinner after"],["Carb cycling","More carbs on the run plus lift days (Sat, Sun), fewer on the rest days (Mon, Fri)"],["Low carb before bed","The casein shake is nearly all protein"]].map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join("")+'</ul></details><p class="t-hint">These meals land near your '+fmtN(s.kcal)+' kcal target with about '+fat+' g of fat (aim 70 to 100 g). Most carbs sit at lunch, before training and at dinner after training. The bedtime shake is low carb. All milk is Fairlife fat free. Tap Log as you eat each one. Tap Logged to undo it. Recipes and prep days are on the Kitchen tab. <a href="'+GUIDE+'" target="_blank" rel="noopener">Full meal guide</a></p></section>';
 }
 let openRecipe = "";
@@ -2254,7 +2267,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 103;
+const APP_V = 104;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 to leave 5 days after the Jan 1 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
