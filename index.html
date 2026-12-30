@@ -826,7 +826,7 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
 .g-goal{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}.g-goal b{font:700 15px/1.2 var(--display)}.g-goal span{color:var(--mute)}
 .g-ph{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.g-ph i{height:6px;border-radius:4px;background:var(--line)}.g-ph i.done{background:var(--good)}.g-ph i.on{background:var(--marker);box-shadow:0 0 10px var(--marker)}
 .g-plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.g-plan li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);font-size:12.5px;color:var(--mute)}.g-plan li b{color:var(--ink);font:700 14px/1.2 var(--display)}.g-plan li.on{border-color:var(--marker)}
-.g-mts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g-mt{background:#ffffff0d;border-radius:14px;padding:10px 12px 6px;display:flex;flex-direction:column;gap:1px;min-width:0}.g-mt span{font-size:12px;color:var(--mute)}.g-mt b{font-size:20px;font-weight:800}.g-mt b small{font-size:11px;font-weight:600;color:var(--mute);margin-left:3px}.g-mt em{font-style:normal;font-size:11px;color:var(--mute)}.g-mt em.up{color:var(--good)}.g-mt em.dn{color:var(--hero)}.g-mt svg{width:100%;height:36px;margin-top:2px}.g-waist{display:flex;align-items:center;gap:14px}.g-waist svg{flex:1;height:44px}.g-tape{flex-wrap:wrap}.g-tape .f{flex:1 1 40%}
+.g-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g-slot{position:relative;aspect-ratio:3/4;border-radius:14px;background:#ffffff0d;border:1.5px dashed #ffffff30;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}.g-slot.on{border:1.5px solid var(--good)}.g-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.g-slot i{font-style:normal;font-size:26px;color:var(--mute)}.g-slot span{position:absolute;left:0;right:0;bottom:0;padding:4px 2px;font-size:11px;font-weight:700;text-align:center;background:#000000a6;color:#fff}.g-mts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g-mt{background:#ffffff0d;border-radius:14px;padding:10px 12px 6px;display:flex;flex-direction:column;gap:1px;min-width:0}.g-mt span{font-size:12px;color:var(--mute)}.g-mt b{font-size:20px;font-weight:800}.g-mt b small{font-size:11px;font-weight:600;color:var(--mute);margin-left:3px}.g-mt em{font-style:normal;font-size:11px;color:var(--mute)}.g-mt em.up{color:var(--good)}.g-mt em.dn{color:var(--hero)}.g-mt svg{width:100%;height:36px;margin-top:2px}.g-waist{display:flex;align-items:center;gap:14px}.g-waist svg{flex:1;height:44px}.g-tape{flex-wrap:wrap}.g-tape .f{flex:1 1 40%}
 .t-idea{border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 0 28px color-mix(in srgb,var(--gold) 18%,transparent)}.t-idea h2{font-size:20px;margin:0}.t-ik{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--mute)}.t-ik b{font:800 22px/1 var(--display);color:var(--ink)}.t-ik b+b,.t-ik b:nth-of-type(2){margin-left:12px}
 .t-new2{font:700 10px/1 var(--body);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#0b0a0d;background:var(--gold);border-radius:6px;padding:3px 5px;vertical-align:middle}
 .t-tl .t-sub{display:block;font-size:12px;line-height:1.3;color:var(--mute);margin-top:2px}
@@ -1438,7 +1438,7 @@ async function initSync() {
   if (db) await pull();
   clearTimeout(slow);
   migPrep();
-  stravaSync();
+  stravaSync(); scanSrvCheck();
 }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
@@ -2297,7 +2297,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 111;
+const APP_V = 112;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2314,11 +2314,36 @@ function faceDb() { return new Promise((res, rej) => { try { const r = indexedDB
 async function faceTx(mode, fn) { const d = await faceDb(); return new Promise((res, rej) => { const tx = d.transaction("photos", mode), st = tx.objectStore("photos"), q = fn(st); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }); }
 async function faceLoad() { try { allPics = ((await faceTx("readonly", st => st.getAll()))||[]).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)); facePics = allPics.filter(x=>x.kind!=="body"); bodyPics = allPics.filter(x=>x.kind==="body"); } catch(e) { faceOK = false; } if (tab==="face" || tab==="progress") render(); }
 function faceShrink(file) { return new Promise((res, rej) => { const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const m = 1100, k = Math.min(1, m/Math.max(img.width,img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg",0.85)); }; img.onerror = rej; img.src = u; }); }
-document.addEventListener("change", async e => { const t = e.target; if ((t.id!=="faceFile" && t.id!=="bodyFile") || !t.files[0]) return;
-  const kind = t.id==="bodyFile" ? "body" : "face", files = [...t.files].slice(0,3); let n = 0;
-  for (const f of files) { try { const data = await faceShrink(f); await faceTx("readwrite", st => st.put({id:"f"+Date.now().toString(36)+n, date:todayKey(), data, kind})); n++; } catch(err) {} }
+const PSLOTS = [["face","Face"],["front","Front"],["back","Back"],["left","Left side"],["right","Right side"],["legs","Legs"]], BPSLOTS = PSLOTS.slice(1);
+const weekPic = slot => { const t = parse(todayKey()); return allPics.filter(x=>x.slot===slot && daysBetween(parse(x.date), t)<7).slice(-1)[0] || null; };
+document.addEventListener("change", async e => { const t = e.target, slot = t.dataset ? t.dataset.slot : ""; if ((t.id!=="faceFile" && t.id!=="bodyFile" && !slot) || !t.files[0]) return;
+  const kind = slot ? (slot==="face"?"face":"body") : t.id==="bodyFile" ? "body" : "face", files = [...t.files].slice(0, slot?1:6); let n = 0;
+  for (const f of files) { try { const data = await faceShrink(f), rec = {id:"f"+Date.now().toString(36)+n, date:todayKey(), data, kind}; if (slot) rec.slot = slot; await faceTx("readwrite", st => st.put(rec)); n++; } catch(err) {} }
   toast(n ? (n>1?n+" photos":"Photo")+" saved on this phone" : "Could not save that photo");
-  faceLoad(); });
+  await faceLoad(); if (n) scanMaybe(kind, slot ? 0 : n); });
+/* ---------- automatic scan: the installed app sends this week's photos to the private scan function ---------- */
+let scanSrv = null;
+const scanUrl = () => PM.api.replace(/\/api$/, "/scan");
+async function scanCall(body) { const r = await fetch(scanUrl(), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({code:syncCode()}, body))}); if (!r.ok) throw new Error("scan "+r.status); return r.json(); }
+async function scanSrvCheck() { if (!PM) return; try { const r = await scanCall({op:"status"}); scanSrv = {ready:!!r.ready}; } catch(e) { scanSrv = {ready:false}; } if (tab==="face" || tab==="progress") render(); }
+function scanPics(kind) { if (kind==="face") { const p = weekPic("face") || facePics[facePics.length-1]; return p ? [{p:p, l:"Face"}] : []; }
+  const sl = BPSLOTS.map(x=>({p:weekPic(x[0]), l:x[1]})).filter(x=>x.p); if (sl.length) return sl;
+  const last = bodyPics[bodyPics.length-1]; return last ? bodyPics.filter(x=>x.date===last.date).slice(-6).map(p=>({p:p, l:""})) : []; }
+const scanFull = kind => { const ps = scanPics(kind), lab = ps.filter(x=>x.l).map(x=>x.l); return scanPrompt(kind)+(kind==="body" && lab.length ? " The photos are, in order: "+lab.join(", ")+"." : ""); };
+const scanDue = kind => { const l = scans()[kind].slice(-1)[0]; return !l || daysBetween(parse(l.date), parse(todayKey()))>=6; };
+function scanMaybe(kind, many) { if (!scanSrv || !scanSrv.ready || scanBusy || !scanDue(kind)) return;
+  if (kind==="body" && !many && BPSLOTS.some(x=>!weekPic(x[0]))) return;
+  scanAuto(kind); }
+async function scanAuto(kind) { const ps = scanPics(kind); if (!ps.length) { scanMsg[kind] = "Add this week's photos first."; render(); return; }
+  scanBusy = kind; scanMsg[kind] = ""; render();
+  const WHY = {setup:"Automatic scan is not set up yet. Use the two steps below for now.", cap:"Weekly scan limit reached. It opens again in a few days.", refused:"Claude declined to read those photos. They are still saved here.", key:"The Claude key was not accepted. Check it in Supabase.", busy:"Claude is busy right now. Try again in a minute.", long:"The reply was cut short. Try again."};
+  try { const r = await scanCall({op:"run", kind:kind, prompt:scanFull(kind), images:ps.map(x=>x.p.data.split(",")[1])});
+    if (!r.ok) scanMsg[kind] = WHY[r.why] || "The scan did not work. Your photos are still saved here. Try again.";
+    else { let o = null; try { const a = r.text.indexOf("{"), b = r.text.lastIndexOf("}"); o = JSON.parse(r.text.slice(a,b+1)); } catch(e) {}
+      if (o && o.ok===false) scanMsg[kind] = "Claude could not judge the photos: "+String(o.reason||"try clearer ones").slice(0,160);
+      else { const sc = scanParse(kind, o); if (!sc) scanMsg[kind] = "The reply had no scores. Your photos are still saved here. Try again."; else { scanSave(kind, sc); toast((kind==="face"?"Face":"Physique")+" scan saved"); confetti(40); } } }
+  } catch(e) { scanMsg[kind] = "Could not reach the scan. Your photos are still saved here. Try again."; }
+  scanBusy = ""; if (tab==="face" || tab==="progress") render(); }
 const faceDate = k => MON[parse(k).getMonth()]+" "+parse(k).getDate();
 /* Weekly scan (juan, 2026-12-19, from the avigrondin reel): Claude reads a face or physique photo and scores it.
    Reports are kept in localStorage on this device only. They are never written to the synced data. */
@@ -2384,9 +2409,10 @@ function scanCard(kind) {
   if (scanBusy===kind) h += '<div class="small">Claude is reading the photo...</div>';
   else {
     if (can) h += '<label class="btn red g-fadd">'+(r?"Scan a new photo":"Scan a photo with Claude")+'<input type="file" accept="image/*" '+(kind==="body"?"multiple ":"")+'data-scan="'+kind+'" hidden></label>';
-    else h += '<button class="btn red" data-a="scanSend" data-k="'+kind+'">1. Send photos and prompt to Claude</button><div class="eyebrow">2. Paste Claude\'s reply here</div><textarea class="g-scp" id="scanTxt'+kind+'" placeholder="Paste the whole reply here">'+esc(scanDraft[kind]||"")+'</textarea><button class="btn solid" data-a="scanPasteSave" data-k="'+kind+'">Save scan</button>';
+    else if (PM && scanSrv && scanSrv.ready) h += '<button class="btn red" data-a="scanAuto" data-k="'+kind+'">'+(scanDue(kind)?"Scan this week\'s photos":"Scan again now")+'</button><div class="small mute">Runs by itself once a week when you add '+(kind==="face"?"your face photo":"all 5 body photos")+'.</div>';
+    else h += (PM ? '<div class="small mute">Automatic scan: not set up yet. Use the two steps for now.</div>' : '')+'<button class="btn red" data-a="scanSend" data-k="'+kind+'">1. Send photos and prompt to Claude</button><div class="eyebrow">2. Paste Claude\'s reply here</div><textarea class="g-scp" id="scanTxt'+kind+'" placeholder="Paste the whole reply here">'+esc(scanDraft[kind]||"")+'</textarea><button class="btn solid" data-a="scanPasteSave" data-k="'+kind+'">Save scan</button>';
     if (scanMsg[kind]) h += '<div class="small">'+esc(scanMsg[kind])+'</div>'; }
-  h += '<details class="tip"><summary>Info</summary><div class="small mute">'+(can ? "The photo goes to Claude once to be read. The scan does not keep it." : "This installed app cannot run Claude by itself. Step 1 copies the prompt and opens the share sheet with your latest weekly photos and the prompt together. Pick Claude and send. Step 2 saves the scores here.")
+  h += '<details class="tip"><summary>Info</summary><div class="small mute">'+(can ? "The photo goes to Claude once to be read. The scan does not keep it." : PM && scanSrv && scanSrv.ready ? "The automatic scan sends this week's photos to Claude through your private server to be read. The server does not store them. Anthropic may keep API data for a limited time." : "This installed app cannot run Claude by itself. Step 1 copies the prompt and opens the share sheet with your latest weekly photos and the prompt together. Pick Claude and send. Step 2 saves the scores here.")
     + ' Scores and notes are saved on this phone only. They are not uploaded or synced. Each new scan is given your last scores, weaknesses and fix list, so it builds on them. A score is one opinion of one photo, so use the same spot and light each week and watch the trend.</div>'
     + (r ? '<div class="row"><button class="btn ghost grow" data-a="scanCopy" data-k="'+kind+'">Copy result</button><button class="btn ghost hold grow" data-k="'+kind+'" data-hold="scanDel">Hold to delete</button></div>' : '')+'</details>';
   return h+'</section>'; }
@@ -2396,11 +2422,12 @@ function photoCard(kind) {
   if (!faceOK) h += '<div class="small mute">Photos work in the installed phone app, not in this viewer.</div>';
   else {
     if (pics.length>1 && pics[0].date!==last.date) { const a = pics[0]; h += '<div class="g-fcmp"><figure><img src="'+a.data+'" alt="First photo"><figcaption>'+faceDate(a.date)+'</figcaption></figure><figure><img src="'+last.data+'" alt="Latest photo"><figcaption>'+faceDate(last.date)+' · latest</figcaption></figure></div>'; }
-    h += '<label class="btn '+(due?"red":"ghost")+' g-fadd">'+(due?(body?"Add this week\'s photos":"Add this week\'s photo"):"Add another photo")+'<input type="file" accept="image/*" '+(body?'multiple id="bodyFile"':'id="faceFile"')+' hidden></label>';
+    if (body) h += '<div class="eyebrow">This week: tap each one</div><div class="g-slots">'+PSLOTS.map(x=>{ const p = weekPic(x[0]); return '<label class="g-slot'+(p?" on":"")+'">'+(p?'<img src="'+p.data+'" alt="">':'<i>+</i>')+'<span>'+x[1]+'</span><input type="file" accept="image/*" data-slot="'+x[0]+'" hidden></label>'; }).join("")+'</div>';
+    h += '<label class="btn '+(due&&!body?"red":"ghost")+' g-fadd">'+(body?"Or add up to 6 at once":due?"Add this week\'s photo":"Add another photo")+'<input type="file" accept="image/*" '+(body?'multiple id="bodyFile"':'id="faceFile"')+' hidden></label>';
     if (pics.length) h += '<div class="g-fstrip">'+pics.slice().reverse().map(x=>'<button class="g-fth'+(faceBig===x.id?" on":"")+'" data-a="faceOpen" data-id="'+x.id+'"><img src="'+x.data+'" alt=""><span>'+faceDate(x.date)+'</span></button>').join("")+'</div>';
     const big = pics.find(x=>x.id===faceBig);
     if (big) h += '<div class="g-fbig"><img src="'+big.data+'" alt="Photo from '+faceDate(big.date)+'"><div class="row"><button class="btn ghost hold grow" data-id="'+big.id+'" data-hold="faceDel">Hold to delete</button><button class="btn solid grow" data-a="faceShare" data-id="'+big.id+'">Share or save</button></div></div>';
-    h += '<div class="small mute">Photos stay on this phone only. They are not uploaded or synced, so use Share or save to keep a copy in your camera roll. '+(body?"Front, side and back, up to 3 at a time. Same spot, same light, same pose, once a week.":"Same spot, same light, once a week.")+'</div>';
+    h += '<div class="small mute">Photos are saved on this phone only and are never synced, so use Share or save to keep a copy in your camera roll. '+(PM && scanSrv && scanSrv.ready ? "With the automatic scan on, this week's photos are sent to Claude once to be read. " : "")+(body?"Face, front, back, both sides and legs. Same spot, same light, same pose, once a week.":"Same spot, same light, once a week.")+'</div>';
   }
   return h+'</section>'; }
 // Enamel-safe whitening (plan thread research, 2026-12-18): hydroxyapatite daily, low-abrasion baking soda paste 2 nights a week, no bleach.
@@ -2924,14 +2951,15 @@ const A = {
   faceStep(b){ const k = b.dataset.k; act(()=>editDay(cur,d=>{ const f = Object.assign({},d.face); if (f[k]) delete f[k]; else f[k] = true; if (Object.keys(f).length) d.face = f; else delete d.face; })); },
   teethStep(b){ const k = b.dataset.k; act(()=>editDay(cur,d=>{ const f = Object.assign({},d.teeth); if (f[k]) delete f[k]; else f[k] = true; if (Object.keys(f).length) d.teeth = f; else delete d.teeth; })); },
   faceOpen(b){ faceBig = faceBig===b.dataset.id ? "" : b.dataset.id; render(); },
+  scanAuto(b){ if (!scanBusy) scanAuto(b.dataset.k); },
   scanOld(b){ scanOld = scanOld===b.dataset.v ? "" : b.dataset.v; render(); },
   scanPasteOpen(b){ scanPaste = scanPaste===b.dataset.k ? "" : b.dataset.k; render(); },
   scanPasteSave(b){ const k = b.dataset.k, r = scanParse(k, ($("scanTxt"+k)||{}).value||""); if (!r) { scanMsg[k] = "Could not find the scores in that. Copy Claude's whole reply and paste it again."; render(); return; } scanSave(k, r); scanPaste = ""; scanDraft[k] = ""; scanMsg[k] = ""; toast("Scan saved on this phone"); render(); },
   async scanCopy(b){ const r = scans()[b.dataset.k].slice(-1)[0]; if (!r) return; try { await navigator.clipboard.writeText(J({ok:true,scores:r.m,overall:r.over,strengths:r.str,weaknesses:r.weak,fixes:r.fix,note:r.note})); toast("Copied"); } catch(e) { toast("Copying was blocked here"); } },
   scanDel(b){ const k = b.dataset.k, all = scans(); all[k].pop(); try { localStorage.setItem("promiseme.scan", J(all)); } catch(e) {} toast("Scan deleted"); render(); },
-  scanSend(b){ const k = b.dataset.k, pics = k==="face" ? facePics : bodyPics, last = pics[pics.length-1];
+  scanSend(b){ const k = b.dataset.k, set = scanPics(k), last = set.length ? set[0].p : null;
     if (!last) { scanMsg[k] = "Add this week's photo first, in the "+(k==="face"?"Weekly photo":"Weekly body photos")+" card."; render(); return; }
-    const files = pics.filter(x=>x.date===last.date).slice(-3).map((x,i)=>new File([dataBlob(x.data)], k+"-"+x.date+"-"+(i+1)+".jpg", {type:"image/jpeg"})), txt = scanPrompt(k);
+    const files = set.map((y,i)=>new File([dataBlob(y.p.data)], k+"-"+y.p.date+"-"+(i+1)+".jpg", {type:"image/jpeg"})), txt = scanFull(k);
     try { navigator.clipboard.writeText(txt).catch(()=>{}); } catch(e) {}
     let shared = false; try { if (navigator.canShare && navigator.canShare({files:files})) { navigator.share({files:files, text:txt}).catch(()=>{}); shared = true; } } catch(e) {}
     scanMsg[k] = shared ? "Photos and prompt sent to the share sheet. Pick Claude and send. If the text is missing there, paste it: it is already copied. Then paste the reply below." : "Prompt copied. Open Claude, attach the photo, paste and send. Then come back for step 2.";
