@@ -2136,15 +2136,15 @@ function viewTrain() {
     + (wo ? ring(100*nDone/wo.ex.length, allDone?"var(--good)":"var(--marker)", 76, 8, '<span><b class="g-rn">'+nDone+'</b><small class="g-rs"> / '+wo.ex.length+'</small><br><small class="g-rl">lifts</small></span>', "gsess") : '')+'</div>'
     + (wo ? '<div class="g-segs" aria-hidden="true">'+wo.ex.map(r=>'<i><b data-ak="gs'+r[0]+'" class="'+(isDone(r)?"ok":"")+'" style="width:'+Math.min(100,Math.round(100*nOf(r)/r[1]))+'%"></b></i>').join("")+'</div>' : '')
     + (wo && !L.finished ? '<button class="btn red" data-a="gymOpen" style="margin-top:12px">'+((ckGet("promiseme.gym",null)||{}).day===cur?"Back to gym mode":"Start gym mode")+'</button><div class="small mute">One exercise at a time, with a rest timer. Or log below.</div>' : '')+'</section>';
-  if (p.type==="run") {
-    const r = d.run||{}, pace = gPace(r.dist,r.min);
-    h += '<section class="card g-run"><div class="row"><span class="eyebrow grow">Run</span><span class="chip sky">Week '+Math.min(Math.max(p.week,1),16)+'</span></div><h2 class="g-title">'+esc(p.run)+'</h2>'
+  {
+    const r = d.run||{}, pace = gPace(r.dist,r.min), isRun = p.type==="run";
+    h += '<section class="card g-run"><div class="row"><span class="eyebrow grow">'+(isRun?"Run":"Run log")+'</span>'+(isRun?'<span class="chip sky">Week '+Math.min(Math.max(p.week,1),16)+'</span>':r.dist?'<span class="chip up">'+fmtN(r.dist)+' mi</span>':'')+'</div><h2 class="g-title">'+esc(isRun ? p.run : cur===D30 ? "Easy 1-mile run" : "Ran or walked today? Log it here")+'</h2>'
       + '<div class="g-runin"><label>Miles<input id="runDist" type="number" inputmode="decimal" step="0.01" placeholder="0" value="'+(r.dist||"")+'"></label><label>Minutes<input id="runMin" type="number" inputmode="decimal" step="0.1" placeholder="0" value="'+(r.min||"")+'"></label><div>Pace<b id="gPace">'+(pace||"--:--")+'</b><small>per mile</small></div></div>'
       + '<div class="seg g-feel" role="group" aria-label="How it felt">'+["Easy","Okay","Hard"].map(x=>'<button data-a="feel" data-v="'+x+'" class="f'+x+(r.feel===x?" on":"")+'">'+x+'</button>').join("")+'</div>'
       + '<button class="btn solid" data-a="run">'+(r.dist||r.min?"Update run":"Log run")+'</button>'
       + '<div class="small mute">Sharp pain means 2 days off. No more than 10% farther each week.</div>'
       + (r.sid ? '<div class="small"><span class="chip up">Strava</span> Synced from your Strava run.</div>' : stravaOn() ? '<div class="small mute">Strava is connected. Your run fills in here after you save it there.</div>' : '')
-      + '<details><summary>Fascia routine after the run (8-10 min)</summary><ul class="small">'+FASCIA.map(x=>"<li>"+x+"</li>").join("")+'</ul></details></section>';
+      + (isRun ? '<details><summary>Fascia routine after the run (8-10 min)</summary><ul class="small">'+FASCIA.map(x=>"<li>"+x+"</li>").join("")+'</ul></details>' : '')+'</section>';
   }
   if (wo) {
     if (p.type==="run") h += '<div class="g-sub"><span class="eyebrow">Then lift</span><h2>'+esc(wo.n)+'</h2></div>';
@@ -2301,7 +2301,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 113;
+const APP_V = 114;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
