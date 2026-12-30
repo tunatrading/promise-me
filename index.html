@@ -1354,7 +1354,7 @@ async function uploadSchedule(force) {
     const dw = parse(k).getDay();
     if (dw===6) add(10*60+30, "Grocery run before Sunday prep", low.length ? low.length+" items on your list: "+lowTxt+"." : "Check your stock in the app, then shop for the week.", "ngro");
     else if (urg.length && i<2) add(18*60, "Running low: "+urg.length+(urg.length>1?" items":" item"), names(urg)+". Open the app for the list.", "nlow");
-    add(L-100, "Last call for water", "Finish your "+s.water+" oz before lights out to keep the X.", "nw3", {type:"water_lt",val:s.water});
+    add(L-100, "Last call for water", "Finish your "+(s.water+16)+" oz before lights out to keep the X.", "nw3", {type:"water_lt",val:s.water+16});
   }
   try { await pmCall({op:"schedule", items:items}); localStorage.setItem("promiseme.sched", stamp); } catch(e) {}
 }
@@ -1424,6 +1424,9 @@ function stravaReturn() {       // Strava sends the browser back here with ?code
   }).catch(()=>toast("Couldn't reach the server. Tap Connect again."));
 }
 // One time (Version 86): prep that was marked done before the plan started is cleared, and its stock change reversed.
+function migGlass() { try { if (localStorage.getItem("promiseme.mig113") || (db && !synced)) return; localStorage.setItem("promiseme.mig113","1"); } catch(e) { return; }
+  Object.keys(S.days).filter(k=>k>="2026-12-30").forEach(k => { const l = (S.days[k].wlog||[]); if (l[0]!==16) return;
+    editDay(k, d => { const w = d.wlog.slice(1); if (w[0]===16) w[0] = 32; d.wlog = w; d.water = 16 + w.reduce((a,b)=>a+b,0); d.glass = true; }); }); }
 function migPrep() {
   try { if (localStorage.getItem("promiseme.mig86")) return; let ch = false;
     Object.keys(S.days||{}).filter(k=>k<"2026-12-29").forEach(k => { const dn = (S.days[k]||{}).done||{}, hit = Object.keys(dn).filter(x=>/^(prep_)?(sun|wed)\d*$/.test(x)); if (!hit.length) return;
@@ -1437,7 +1440,7 @@ async function initSync() {
   try { db = PM ? remoteDb() : await (window.claude && window.claude.use ? window.claude.use("db") : null); } catch(e) { db = null; }
   if (db) await pull();
   clearTimeout(slow);
-  migPrep();
+  migPrep(); migGlass();
   stravaSync(); scanSrvCheck();
 }
 document.addEventListener("visibilitychange", () => {
@@ -1478,7 +1481,8 @@ function plan(k) {
   p.week = w; p.dow = dow;
   return p;
 }
-function targets(k) { const s = settings(), ph = phaseOf(k); return { kcal: s.kcal + ph.kd + (parse(k).getDay()===6?(ph.sat||0):0), protein:Math.max(s.protein, ph.prot||0), water:s.water + ((S.days[k]||{}).sauna?20:0) }; }
+const GLASS0 = "2026-12-30", gOz = k => k>=GLASS0 ? 16 : 0, bw = d => Math.max(0,(d.water||0)-(d.glass?16:0));   // the 16 oz morning glass counts on top of the three bottles
+function targets(k) { const s = settings(), ph = phaseOf(k); return { kcal: s.kcal + ph.kd + (parse(k).getDay()===6?(ph.sat||0):0), protein:Math.max(s.protein, ph.prot||0), water:s.water + gOz(k) + ((S.days[k]||{}).sauna?20:0) }; }
 function totals(k) { let kc=0, p=0; (day(k).food||[]).forEach(f => { kc += f.k||0; p += f.p||0; }); return {k:kc,p:p}; }
 function trainDone(k) {
   const d = day(k), p = plan(k);
@@ -1540,7 +1544,7 @@ function routine(k) {
   // [time, title, tag, size (L anchors the day, M is a main block, S is a quick thing), detail]
   const it = [
     [W,"Wake","Sleep","L","No snooze, feet on the floor. No phone for 30 min"],
-    k>=key(START) ? [W+2,"Morning lemon glass, starts bottle 1","Water","S","One 16 oz glass of water with the juice of 1/2 lemon, 2 tsp apple cider vinegar, 1 tsp honey, 1/16 tsp cayenne and 1 pinch of sea salt. Stir, drink through a straw, then rinse with plain water. It counts toward bottle 1. Finish the bottle by "+fmtS(WP[0][1])] : [W+2,"Morning shot, then bottle 1","Water","S","Juice of 1 key lime or half a lime, 1 tbsp olive oil, 2 pinches of salt, 1/16 tsp cayenne. Through a straw. Then 16 oz water to start bottle 1. Finish by "+fmtS(WP[0][1])],
+    k>=key(START) ? [W+2,"Morning lemon glass","Water","S","One 16 oz glass of water with the juice of 1/2 lemon, 2 tsp apple cider vinegar, 1 tsp honey, 1/16 tsp cayenne and 1 pinch of sea salt. Stir, drink through a straw, then rinse with plain water. It counts as the first 16 oz of your 112. Bottle 1 is a full 32 oz on top of it, done by "+fmtS(WP[0][1])] : [W+2,"Morning shot, then bottle 1","Water","S","Juice of 1 key lime or half a lime, 1 tbsp olive oil, 2 pinches of salt, 1/16 tsp cayenne. Through a straw. Then 16 oz water to start bottle 1. Finish by "+fmtS(WP[0][1])],
     [W+5,"Weigh in + photos","Tracking","S","Front, side, back"],
     [W+8,"Morning mobility outside","Training","S","Mat in the daylight, about 5 min. Videos are on Train, Moves guide. Deep squat hold 1 min with a gentle sway, seated glute twist 30 s each side, 10 slow 90/90 hip switches, kneeling sit 1 min on a pillow or block"],
     sat || bwNoAbs(k) ? null : [W+13,"Morning abs","Training","M","Same mat, about 10 min. 4 rounds in a row: 10 cross-body mountain climbers each side, 10 plank shoulder taps each side, 40 s bicycle tucks, 30 s hollow hold. Rest 45 s between rounds. Finish with the reverse plank: "+(k>="2027-01-05"?"3 x 30 s":"3 x 15 to 20 s")+", 20 s rest. Hands just behind your hips, fingers toward your feet, squeeze glutes and lift until heels, hips and shoulders are one line"],
@@ -1820,7 +1824,7 @@ function coach() {
   if (preR(cur)) { const dl = daysBetween(parse(cur),START);
     return {mood:"ok", head:"Kickoff is Tue Dec 29", msg:dl+(dl===1?" day":" days")+" to go. Eating and lifting start then. Mon Dec 28 is setup day for groceries and getting organized. Until then your runs still count, and you can log anything for practice.", btn:["See the setup list","goSetup"], attn:[]}; }
   const now = nowMin(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, T = trainT(key(dt));
-  const w = d.water||0, WPc = waterPlan(cur), wNeed = now>=WPc[2][1] ? 96 : now>=WPc[1][1] ? 64 : now>=WPc[0][1] ? 32 : 0;
+  const w = bw(d), WPc = waterPlan(cur), wNeed = now>=WPc[2][1] ? 96 : now>=WPc[1][1] ? 64 : now>=WPc[0][1] ? 32 : 0;
   const pLeft = Math.max(0,tg.protein-f.p), kLeft = Math.max(0,Math.round(tg.kcal*0.95)-f.k), frac = Math.max(0,Math.min(1,(now-W)/(L-W)));
   const st = streak(), y = addDays(t,-1), missedY = parse(y)>=XSTART && !complete(y) && !isGrace(y);
   const attn = [], water = ["+ 32 oz bottle","coachWater",""];
@@ -1879,7 +1883,7 @@ function questions(now, all) {
     if ((d.done&&d.done[r.id]) || r.t>now-20 || (!all && r.t<now-180) || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake|^Warm-up|^Cooldown|^BCAA|^End of day/.test(r.txt)) return;
     const m = stepMeal(r,k), wz = stepWater(r), head = r.txt.split(". ")[0]; if (m==="shake") return;
     if (m) { if ((d.food||[]).some(f=>f.m===m)) return; out.push({id:r.id, q:"Did you eat this?", sub:MEALS[m].n+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
-    else if (wz) { if ((d.water||0)>=wz) return; out.push({id:r.id, q:"Did you drink it?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
+    else if (wz) { if (bw(d)>=wz) return; out.push({id:r.id, q:"Did you drink it?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
     else if (r.tag==="Water") { if (bx.water) return; out.push({id:r.id, q:"Did you do this?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes"}); }
     else if (r.tag==="Training" && r.t===T) { if (bx.train) return; out.push({id:r.id, q:"Did you train?", sub:p.title+(p.run?": "+p.run:"")+" ("+fmtT(r.t)+").", yes:p.type==="rest"?"Yes":"Yes, log it"}); }
     else out.push({id:r.id, q:"Did you do this?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes"});
@@ -2049,13 +2053,13 @@ function viewToday() {
     + tile("goTrain","train",p.type==="lift"?T_IC.lift:T_IC.bolt,"Training",bx.train?"Done":"Open",esc(p.title)+(p.run?": "+esc(p.run):""),"#34d987",4)
     + '</div><button class="btn ghost t-grace'+(isGrace(cur)?" on":"")+'" data-a="grace">'+(isGrace(cur)?"Grace day on. Tap to remove":"Grace day")+'</button></section>';
   /* water */
-  const wp = waterPlan(cur), nowW = (()=>{ let n = new Date().getHours()*60+new Date().getMinutes(); if (n<180) n+=1440; return n; })(), wnow = cur===todayKey() ? [0,1,2].find(i=>w<32*(i+1) && nowW>=wp[i][0]) : undefined;
-  const fill = i => Math.max(0,Math.min(1,(w-32*i)/32)), gfill = Math.max(0,Math.min(1,w/16)), wl = Math.max(0,t.water-w);
+  const wb = bw(d), wp = waterPlan(cur), nowW = (()=>{ let n = new Date().getHours()*60+new Date().getMinutes(); if (n<180) n+=1440; return n; })(), wnow = cur===todayKey() ? [0,1,2].find(i=>wb<32*(i+1) && nowW>=wp[i][0]) : undefined;
+  const fill = i => Math.max(0,Math.min(1,(wb-32*i)/32)), gfill = d.glass ? 1 : 0, wl = Math.max(0,t.water-w);
   const full = [0,1,2].filter(i=>fill(i)>=1).concat(gfill>=1?[3]:[]), fr = tFresh("w", full);
   h += '<section class="card t-water"><div class="row"><div class="grow"><div class="eyebrow">Water</div><div class="t-big"><span data-count="'+w+'" data-ck="water">'+w+'</span> <span class="t-of">/ '+t.water+' oz</span></div></div><span class="t-pill'+(wl?"":" good")+'">'+(wl?wl+" oz to go":"Target met")+'</span></div><div class="bottles t-bots">'
     + '<div class="t-bw g'+(gfill<1&&cur===todayKey()?" now":"")+(gfill>=1?" hit":"")+'"><button class="bottle glass t-bot'+(gfill>=1?" full":"")+(fr.includes(3)?" t-new":"")+'" data-a="water" data-oz="16" data-g="1" aria-label="16 ounce morning glass"><b data-ak="btg" style="height:'+Math.round(gfill*100)+'%"></b><span>'+(gfill>=1?"16 oz":"+ glass")+'</span></button><small>On waking</small></div>'
     + [0,1,2].map(i=>'<div class="t-bw'+(wnow===i?" now":"")+(fill(i)>=1?" hit":"")+'"><i class="t-cap"></i><button class="bottle t-bot'+(fill(i)>=1?" full":"")+(fr.includes(i)?" t-new":"")+'" data-a="water" data-oz="32" data-i="'+i+'" aria-label="32 ounce bottle"><b data-ak="bt'+i+'" style="height:'+Math.round(fill(i)*100)+'%"></b><span>'+(fill(i)>=1?"32 oz":"+ bottle")+'</span></button><small>'+(wp[i] ? fmtS(wp[i][0])+" to "+fmtS(wp[i][1]) : "")+'</small></div>').join("")+'</div>'
-    + '<div class="row"><span class="t-hint grow">The morning lemon glass is the first 16 oz of bottle 1. Tap a full bottle to empty it.</span><button class="btn ghost" data-a="waterUndo"'+(w?"":" disabled")+'>Undo</button></div></section>';
+    + '<div class="row"><span class="t-hint grow">16 oz morning glass plus three 32 oz bottles makes 112 oz. Tap a full one to empty it.</span><button class="btn ghost" data-a="waterUndo"'+(w?"":" disabled")+'>Undo</button></div></section>';
   /* weigh-in */
   h += '<section class="card t-weigh"'+(d.weight?' data-fold="weigh"':'')+'><div class="row"><h2 class="grow">Morning weigh-in</h2>'+(d.weight?'<span class="val">'+fmtN(d.weight)+' lb</span>':'')+'</div><div class="row"><span class="t-wt"><input id="wt" type="number" inputmode="decimal" step="0.1" placeholder="0.0" value="'+(d.weight||"")+'" aria-label="Weight in pounds"></span><button class="btn solid" data-a="weight">Save</button></div></section>';
   if (ciTop!==cur) h += ciCard(d);
@@ -2297,7 +2301,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 112;
+const APP_V = 113;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2350,7 +2354,7 @@ const faceDate = k => MON[parse(k).getMonth()]+" "+parse(k).getDate();
 const SCAN = {
   face:{t:"Face scan", m:[["skin","Skin"],["eyes","Eye area"],["jaw","Jaw and leanness"],["groom","Grooming"],["sym","Symmetry"],["harm","Proportions"]],
     who:"a facial aesthetics analyst: part cosmetic consultant, part portrait photographer, part grooming stylist", what:"a selfie of my face",
-    ctx:"I am a 21 year old man. My routine already has sunscreen every morning, prescription tretinoin 0.05% at night, azelaic acid 10% in the morning from late January, 8 hours of sleep, 96 oz of water, neck training, a lean bulk now and a fat loss phase in June."},
+    ctx:"I am a 21 year old man. My routine already has sunscreen every morning, prescription tretinoin 0.05% at night, azelaic acid 10% in the morning from late January, 8 hours of sleep, 112 oz of water, neck training, a lean bulk now and a fat loss phase in June."},
   body:{t:"Physique scan", m:[["shoulders","Shoulders"],["arms","Arms"],["chest","Chest"],["back","Back and V-taper"],["core","Midsection"],["legs","Legs"],["posture","Posture"]],
     who:"a physique coach who judges progress photos of natural lifters", what:"one or more physique progress photos of me",
     ctx:"I am a 21 year old man, 5 ft 10, about 148 lb, a beginner on a 4-day upper and lower split with 3 runs a week. I am lean bulking to about 163 lb by May, then cutting to about 160 lb at 10 to 11 percent body fat. I feel smallest in my biceps, forearms and shoulders."}
@@ -2448,7 +2452,7 @@ function viewFace() {
     + '<div class="small mute">No bleach and nothing abrasive. Drink tea, soda and the freak juice through a straw, then rinse with water. Wait 30 to 60 minutes after acidic drinks before brushing. Dental cleaning every 6 months. Skip charcoal, lemon or vinegar scrubs, turmeric, and peroxide or LED kits. Optional on photo days: a purple color-corrector serum.</div></section>';
   const li = a => '<ul class="g-plan">'+a.map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join("")+'</ul>';
   h += '<section class="card">'+gHead("bolt","#ffd166","Glow and looks")
-    + '<details class="tip"><summary>Glow plan</summary>'+li([["Sunscreen every morning, tretinoin at night","The two steps with the most proof. The tretinoin glow shows around week 8 to 12"],["Azelaic acid 10%, mornings from "+vitCDay(),"For redness, marks and clearer skin. It took the place of the vitamin C serum. Starts a few weeks after the tretinoin so your skin settles first, and shows up in your morning list then"],["Moisturizer on slightly damp skin","Holds more water in, so skin looks less dull"],["Eat color every day","Carrots, sweet potato, spinach, the freak juice. Carotenoids add a warm tone in about 6 weeks"],["8 hours of sleep, 96 oz of water","Already in your 5 boxes"],["Walk after meals and eat potassium","A short walk after salty meals plus bananas, kiwi, avocado or coconut water helps flush puffiness from your face"],["Fresh pillowcase Sunday and Wednesday","It is in your routine"],["No scrubs or acid exfoliants","Tretinoin already exfoliates. Doubling up causes redness and peeling"]])+'</details>'
+    + '<details class="tip"><summary>Glow plan</summary>'+li([["Sunscreen every morning, tretinoin at night","The two steps with the most proof. The tretinoin glow shows around week 8 to 12"],["Azelaic acid 10%, mornings from "+vitCDay(),"For redness, marks and clearer skin. It took the place of the vitamin C serum. Starts a few weeks after the tretinoin so your skin settles first, and shows up in your morning list then"],["Moisturizer on slightly damp skin","Holds more water in, so skin looks less dull"],["Eat color every day","Carrots, sweet potato, spinach, the freak juice. Carotenoids add a warm tone in about 6 weeks"],["8 hours of sleep, 112 oz of water","Already in your 5 boxes"],["Walk after meals and eat potassium","A short walk after salty meals plus bananas, kiwi, avocado or coconut water helps flush puffiness from your face"],["Fresh pillowcase Sunday and Wednesday","It is in your routine"],["No scrubs or acid exfoliants","Tretinoin already exfoliates. Doubling up causes redness and peeling"]])+'</details>'
     + '<details class="tip"><summary>From the morning routine reel</summary>'+li([["His products are in your steps now","Prequel cleanser and spray, Obagi Hydro-Drops, OSEA eye cream, Weleda Skin Food Light, Kizo SPF 50, Cetaphil body cream, face towels and TheraBreath"],["Until they arrive","Use what you own: charcoal cleanser, your moisturizer and your sunscreen. Skip the steps you do not have yet"],["Saturday nose pack","One time on Wednesday, December 30, if it has arrived. Then paused through your first 8 weeks on tretinoin, back in March if your skin is calm. From the ilso reel. Once a week at most, never on a tretinoin night. The dots on a nose refill in days, so this is for a clean look, not a cure. Tretinoin does the long-term work"],["His whitening toothpaste","Not adopted. You keep the hydroxyapatite paste"],["Oil pulling","He does it. Little proof it whitens, so it is not in your list"]])+'</details>'
     + '<details class="tip"><summary>Looks: worth doing</summary>'+li([["Lean face","The June cut does more for your jawline than any tool"],["Neck, traps and shoulders","Neck curls and extensions on both upper days on Train. Start with just your head, then a 5 lb plate on a towel"],["Haircut every 3 to 4 weeks","Ask the barber what suits your face shape. Tidy stray brow hairs only"],["Posture","Chin tucks in the nightly posture routine. Tall posture changes every photo"],["Clothes that fit","Shoulder seams on the shoulder, sleeves snug on the arm"]])+'</details>'
     + '<details class="tip"><summary>Looks: skip these</summary>'+li([["Mewing","No evidence it changes an adult jaw"],["Jaw trainers and hard gum for hours","Small muscle gain, real risk of jaw joint pain. A few minutes at most, stop if it clicks"],["Bonesmashing, peptides, steroids","These cause lasting damage"],["Gummies for height","At 21 your growth plates are closed, so they will not add height. You take 2 a day as a calcium and vitamin D gummy you like"]])+'</details></section>';
@@ -2509,7 +2513,7 @@ function viewProgress() {
   h += '<section class="card" data-fold="settings">'+gHead("gear","var(--mute)","Settings")+'<div class="small mute">When class times change, move these and the routine re-times itself. Saturday long runs stay an hour after waking.</div>'
     + '<div class="row"><label class="f">Wake<input type="time" id="sWake" value="'+s.wake+'"></label><label class="f">Breakfast<input type="time" id="sBrk" value="'+(s.breakfast||"09:30")+'"></label><label class="f">Lunch<input type="time" id="sLunch" value="'+s.lunch+'"></label></div>'
     + '<div class="row"><label class="f">Training<input type="time" id="sTrain" value="'+s.train+'"></label><label class="f">Lights out<input type="time" id="sLights" value="'+s.lights+'"></label></div>'
-    + '<div class="row"><label class="f">Calories<input type="number" inputmode="numeric" id="sKcal" value="'+s.kcal+'"></label><label class="f">Protein g<input type="number" inputmode="numeric" id="sProt" value="'+s.protein+'"></label><label class="f">Water oz<input type="number" inputmode="numeric" id="sWater" value="'+s.water+'"></label></div>'
+    + '<div class="row"><label class="f">Calories<input type="number" inputmode="numeric" id="sKcal" value="'+s.kcal+'"></label><label class="f">Protein g<input type="number" inputmode="numeric" id="sProt" value="'+s.protein+'"></label><label class="f">Bottles oz<input type="number" inputmode="numeric" id="sWater" value="'+s.water+'"></label></div>'
     + '<div class="row"><button class="btn ghost grow" data-a="copy">Copy all my data</button><button class="btn solid grow" data-a="saveSettings">Save settings</button></div><div class="small mute" id="setMsg"></div></section>';
   if (PM) h += '<section class="card" data-fold="phone">'+gHead("phone","var(--sky)","This phone",'<span class="'+(pushOn()?"chip up":"val")+'">'+(pushOn()?"Alerts on":"Alerts off")+'</span>')+'<div class="small mute">Notifications are '+(pushOn()?"on":"off")+'. Your sync code links another device to the same log. Keep it private.</div>'
     + '<div class="row"><input type="text" id="code" value="'+esc(syncCode())+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sync code"><button class="btn ghost" data-a="useCode">Use code</button></div>'
@@ -2902,7 +2906,7 @@ const A = {
     actMsg = m ? "Logged "+MEALS[m].n.slice(0,24) : wz ? "Water logged" : "Checked off";
     act(()=>editDay(k,d=>{ tick(d);
       if (m) { const M = MEALS[m], f = {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:M.n,k:M.k,p:M.p,m:m}; if (M.u && stockStarted()) f.u = M.u; d.food = (d.food||[]).concat(f); }
-      if (wz && (d.water||0)<wz) { const add = wz-(d.water||0); d.wlog = (d.wlog||[]).concat(add); d.water = wz; } }));
+      if (wz && bw(d)<wz) { const add = wz-bw(d); d.wlog = (d.wlog||[]).concat(add); d.water = (d.water||0)+add; } }));
     uploadSchedule();
   },
   focusWt(){ const el = $("wt"); if (el) { el.scrollIntoView({block:"center"}); el.focus(); } },
@@ -2913,13 +2917,12 @@ const A = {
   pick(b){ cur = b.dataset.k; go("today"); },
   sleep(){ if (isGrace(cur)) { toast("Grace day. Sleep is already waived."); return; } act(()=>editDay(cur,d=>d.sleep=!d.sleep)); },
   grace(){ const on = !isGrace(cur); actMsg = "Grace day set"; act(()=>editDay(cur,d=>{ d.grace = on; })); if (!on) toast("Grace day removed"); },
-  water(b){ const bi = b.dataset.i, w0 = day(cur).water||0;
-    if (b.dataset.g) { if (w0>=16) { if (w0>16) { toast("The glass is the first 16 oz. Use Undo to take water off"); return; } actMsg = "Removed 16 oz"; act(()=>editDay(cur,d=>{ d.wlog=[]; d.water=0; })); return; }
-      act(()=>editDay(cur,d=>{ d.wlog=(d.wlog||[]).concat(16-w0); d.water=16; })); return; }
-    if (bi!==undefined && w0 >= 32*(+bi+1)) { actMsg = "Removed"; act(()=>editDay(cur,d=>{ const l=(d.wlog||[]).slice(), oz=l.length?l.pop():32; d.wlog=l; d.water=Math.max(0,(d.water||0)-oz); })); return; }
-    const add = bi!==undefined && w0<32*(+bi+1) && w0>32*(+bi) ? 32*(+bi+1)-w0 : +b.dataset.oz;   // a part-filled bottle (after the morning glass) tops up to full
+  water(b){ const bi = b.dataset.i, w0 = bw(day(cur));
+    if (b.dataset.g) { const on = !!day(cur).glass; actMsg = on ? "Removed 16 oz" : ""; act(()=>editDay(cur,d=>{ if (on) { delete d.glass; d.water = Math.max(0,(d.water||0)-16); } else { d.glass = true; d.water = (d.water||0)+16; } })); return; }
+    if (bi!==undefined && w0 >= 32*(+bi+1)) { actMsg = "Removed"; act(()=>editDay(cur,d=>{ const l=(d.wlog||[]).slice(), oz=l.length?l.pop():32; d.wlog=l; d.water=Math.max(d.glass?16:0,(d.water||0)-oz); })); return; }
+    const add = bi!==undefined && w0<32*(+bi+1) && w0>32*(+bi) ? 32*(+bi+1)-w0 : +b.dataset.oz;
     act(()=>editDay(cur,d=>{ d.wlog=(d.wlog||[]).concat(add); d.water=(d.water||0)+add; })); },
-  waterUndo(){ act(()=>editDay(cur,d=>{ const l=d.wlog||[]; const oz=l.length?l.pop():32; d.wlog=l; d.water=Math.max(0,(d.water||0)-oz); })); },
+  waterUndo(){ act(()=>editDay(cur,d=>{ const l=d.wlog||[]; if (!l.length && d.glass && bw(d)<=0) { delete d.glass; d.water = 0; return; } const oz=l.length?l.pop():32; d.wlog=l; d.water=Math.max(d.glass?16:0,(d.water||0)-oz); })); },
   weight(){ const w=num($("wt").value); act(()=>editDay(cur,d=>{ if (w>0) d.weight=w; else delete d.weight; })); },
   rotLift(b){ const id = b.dataset.id, g = rotGroup(id); if (!g) return; const nx = b.dataset.back ? g[0] : rotNext(id), st = clone(S.meta.settings||{}); st.rot = Object.assign({}, st.rot||{});
     if (nx===g[0]) delete st.rot[g[0]]; else st.rot[g[0]] = nx; S.meta.settings = st; save("meta/settings"); toast("Now on "+EX[nx].n.toLowerCase()+". Find your weight the first day"); render(); },
