@@ -1112,7 +1112,7 @@ function supps(k) { const r = routine(k), f = re => r.find(x=>re.test(x.txt)), a
   const gm = f(/^Gummies/); if (gm) out.push([at(gm),"Gummies",gm.sub]);
   if (fj) out.push([at(fj),fj.txt,fj.sub]);
   if (mc) out.push([at(mc),"Maca",mc.sub]);
-  out.push([cr?at(cr):"Any time","Creatine","4 to 5 g (1 level tsp) in water, every day, rest days too"]);
+  out.push([cr?at(cr):"Any time","Creatine","5 g (2 level tsp, per your label) in water, every day, rest days too"]);
   if (bc) out.push([at(bc),"BCAA (optional)",bc.sub]);
   if (pr) out.push([at(pr),"Protein after training: "+protNow(k)[0]+" weeks",pr.sub+". Whey and Vega swap every 2 weeks"]);
   if (ca) out.push([at(ca),"Casein",ca.sub]);
@@ -1211,7 +1211,7 @@ const RECIPES = {
   celery:{n:"Celery juice",by:"tobiasrichter_",makes:"About 16 oz from 1 bunch",steps:["Wash and chop 1 bunch of celery.","Blend with 1/4 cup water until smooth.","Strain through the nut-milk bag. About 40 kcal.","Drink it fresh. Mostly water and potassium, so it counts toward your bottles."]},
   wbs:{n:"Wild blueberry smoothie",by:"tobiasrichter_",makes:"1 big glass, about 400 kcal. Best an hour before training",steps:["2 bananas, 2 cups frozen wild blueberries, 1 cup orange juice.","Add a small handful of cilantro if you like it, and 1 tsp spirulina if you have it.","Add 1 scoop whey or Vega to make it about 30 g protein.","Blend until smooth. It is sold online as a heavy metal detox, which it is not. It is a good fruit and carb drink."]},
   oj:{n:"Fresh orange juice",by:"tobiasrichter_",makes:"8 oz from 3 to 4 oranges, about 110 kcal",steps:["Halve and squeeze 3 to 4 oranges.","Drink with breakfast or before training, not near bed.","Through a straw, like the lemon water."]},
-  cooler:{n:"Watermelon coconut cooler",by:"justic3j",makes:"1 big glass, about 150 kcal. After the long run or a sauna",steps:["2 cups watermelon, 1 cup coconut water, 1/2 cucumber.","A pinch of sea salt and 1 tsp honey.","Blend. Strain it if you want it thinner."]},
+  cooler:{n:"Watermelon coconut cooler",by:"justic3j",makes:"1 big glass, about 150 kcal. After the long run or a sauna",steps:["2 cups watermelon, 1 cup coconut water, 1/2 cucumber.","1 small pinch of sea salt (about 0.3 g, a few grains) and 1 tsp honey.","Blend. Strain it if you want it thinner."]},
   pom:{n:"Pomegranate fizz",by:"adelman.aspires",makes:"1 glass, about 75 kcal",steps:["4 oz 100% pomegranate juice over ice.","Top with 8 oz sparkling or plain water and a squeeze of lime."]},
   juice:{n:"Freak juice jug (beet juice)",by:"fionn.james",makes:"About 48 oz, 4 to 5 glasses. Sunday and Wednesday prep on freak juice weeks, keeps 4 days in the fridge",steps:["You need: 3 cups watermelon, 2 beets, 1.5 cups red grapes, 2 oranges, 1/2 cucumber, 1 apple, 2 limes, 1 inch ginger, 1 inch turmeric with a pinch of black pepper, 1 cup water.","Peel the beets, oranges and limes. Chop everything to fit the blender.","Blend with the water until smooth, in two rounds if the blender is small.","Strain through a nut-milk bag into the 64 oz glass jug and refrigerate. Drink 10 oz a day."]},
   hg:{n:"Honey garlic chicken thighs",by:"foodiligence",makes:"4 portions, Sunday prep",steps:["Cut 3 lb boneless thighs into 1-inch chunks. Toss with 1 tbsp avocado or olive oil, salt, pepper and 3 tbsp tapioca starch or arrowroot.","Spread on a lined sheet pan. Bake at 425 F for 20-25 min, flipping once, until 165 F inside and browned.","Sauce: simmer 1/2 cup honey, 1/3 cup coconut aminos, 1 tbsp honey and 1 tbsp apple cider vinegar (in place of mirin), 8-10 minced garlic cloves, 1 tsp pepper flakes and a splash of water for 3-4 min in a big pan until thick and bubbly (optional, ours: melt 1 tbsp ghee first, in place of his butter). Then add the baked chicken to the pan and toss to coat.","Portion about 1.5 cups chicken + 1.5 cups quinoa + broccoli and carrots per container (roast a bag of carrots with the broccoli).","Sunday dinner: eat it with green beans and chopped parsley instead.","Monday is a low carb day: pack that lunch without quinoa. When you eat, microwave a bag of frozen cauliflower rice and stir in 1 tbsp olive oil. Sunday dinner is high carb: 1 extra cup of quinoa."]},
@@ -1534,7 +1534,7 @@ function d30Fix(it, L) {   // Wed Dec 30 only: easy mile 9 am, pancakes, gym tes
     else if (x[1]==="Walk after lunch") x[0] = 13*60+30;
     else if (x[1]==="Protein after training") x[0] = 20*60+30;
     else if (x[1]==="Posture") x[0] = 22*60+30;
-    else if (/^Pre-workout/.test(x[1])) { x[0] = 18*60+45; x[1] = "Creatine before the gym"; x[4] = "Creatine 5 g (1 level tsp) in water. No banana, you just ate"; }
+    else if (/^Pre-workout/.test(x[1])) { x[0] = 18*60+45; x[1] = "Creatine before the gym"; x[4] = "Creatine 5 g (2 level tsp, per your label) in water. No banana, you just ate"; }
     return x; }).filter(x => x[1]!=="Walk after dinner" && !/^Casein/.test(x[1]) && x[1]!=="Mass shake");
   out.push([8*60+3,"Banana before the run","Food","S","One banana with the lemon glass"],[9*60,"Easy 1-mile run","Training","M","Very easy, in the new shoes. You should be able to talk the whole way. Walk breaks are fine"],[9*60+15,"Cooldown","Training","S","5-minute walk, then calf and hip stretches"],
     [15*60,"Maca capsules","Food","S","The serving on your label, with water. No freak juice today: the jug gets made tomorrow morning"],[16*60+50,"Chick-fil-A: Deluxe sandwich, medium fries, diet lemonade","Food","M","Chick-fil-A Deluxe sandwich (fried), medium waffle fries, small diet lemonade. About 970 kcal, 39 g protein. Tap to log it"],[18*60+40,"Arrive at the YMCA","Training","S","Set up your pass at the front desk, then warm up. Open Train and tap Start gym mode"]);
@@ -1548,14 +1548,14 @@ function routine(k) {
   // [time, title, tag, size (L anchors the day, M is a main block, S is a quick thing), detail]
   const it = [
     [W,"Wake","Sleep","L","No snooze, feet on the floor. No phone for 30 min"],
-    k>=key(START) ? [W+2,"Morning lemon glass","Water","S","One 16 oz glass of water with the juice of 1/2 lemon, 2 tsp apple cider vinegar, 1 tsp honey, 1/16 tsp cayenne and 1 pinch of sea salt. Stir, drink through a straw, then rinse with plain water. It counts as the first 16 oz of your 112. Bottle 1 is a full 32 oz on top of it, done by "+fmtS(WP[0][1])] : [W+2,"Morning shot, then bottle 1","Water","S","Juice of 1 key lime or half a lime, 1 tbsp olive oil, 2 pinches of salt, 1/16 tsp cayenne. Through a straw. Then 16 oz water to start bottle 1. Finish by "+fmtS(WP[0][1])],
+    k>=key(START) ? [W+2,"Morning lemon glass","Water","S","One 16 oz glass of water with the juice of 1/2 lemon, 2 tsp apple cider vinegar, 1 tsp honey, 1/16 tsp cayenne and 1 small pinch of sea salt (a few grains between two fingers, about 0.3 g). Stir, drink through a straw, then rinse with plain water. It counts as the first 16 oz of your 112. No salt in any of the three bottles, plain water only. Bottle 1 is a full 32 oz on top of it, done by "+fmtS(WP[0][1])] : [W+2,"Morning shot, then bottle 1","Water","S","Juice of 1 key lime or half a lime, 1 tbsp olive oil, 2 pinches of salt, 1/16 tsp cayenne. Through a straw. Then 16 oz water to start bottle 1. Finish by "+fmtS(WP[0][1])],
     [W+5,"Weigh in + photos","Tracking","S","Front, side, back"],
     [W+8,"Morning mobility outside","Training","S","Mat in the daylight, about 5 min. Videos are on Train, Moves guide. Deep squat hold 1 min with a gentle sway, seated glute twist 30 s each side, 10 slow 90/90 hip switches, kneeling sit 1 min on a pillow or block"],
     sat || bwNoAbs(k) ? null : [W+13,"Morning abs","Training","M","Same mat, about 10 min. 4 rounds in a row: 10 cross-body mountain climbers each side, 10 plank shoulder taps each side, 40 s bicycle tucks, 30 s hollow hold. Rest 45 s between rounds. Finish with the reverse plank: "+(k>="2027-01-05"?"3 x 30 s":"3 x 15 to 20 s")+", 20 s rest. Hands just behind your hips, fingers toward your feet, squeeze glutes and lift until heels, hips and shoulders are one line"],
     [bwNoAbs(k) && bwAM(k) ? W+40 : W+23,"AM face and teeth","Tracking","S","Swish plain water first, since the lemon and vinegar glass softens enamel, then brush. Cleanser, spray, "+(vitC(k)?"azelaic acid, ":"")+"under-eye serum, Hydro-Drops, eye cream, Weleda, SPF 50, hair clay. Gua sha over the cleanser. Steps are on the Face tab"],
     [B-3,"Multivitamin, omega-3, vitamin D3","Food","S","1st Step: 1 capful (about 1 fl oz). Your omega-3. Vitamin D3, 1,000 IU (the gummies have vitamin D too). All with breakfast"],
     k>="2026-12-30" ? [B+1,"Gummies","Food","S","2 TruHeight gummies with breakfast. Follow the label on your bottle"] : null,
-    [B,"Breakfast: "+MEALS[mp[0]].n,"Food","M",mac(mp[0])+plantTxt(0,k)+(sat?". Creatine 4-5 g (1 level tsp)":"")+(wkRun?". Plus your after-run protein: "+protNow(k)[1]:"")],
+    [B,"Breakfast: "+MEALS[mp[0]].n,"Food","M",mac(mp[0])+plantTxt(0,k)+(sat?". Creatine 5 g (2 level tsp, per your label)":"")+(wkRun?". Plus your after-run protein: "+protNow(k)[1]:"")],
     [Math.max(lunch,B+180),"Prepped lunch: "+MEALS[mp[1]].n,"Food","M",mac(mp[1])+plantTxt(1,k)],
     [WP[0][1],"Bottle 1 done, start bottle 2","Water","S","Finish by "+fmtS(WP[1][1])+(sat||sun?"":", before training")],
     [WP[1][1],"Bottle 2 done, start bottle 3","Water","S","Sip through the evening. Finish by "+fmtS(WP[2][1])],
@@ -1577,7 +1577,7 @@ function routine(k) {
   ];
   if (k>=key(START)) { if (!wkRun) it.push([B+30,"Walk after breakfast","Training","S","10 easy minutes. Muscles soak up the carbs"]); it.push([Math.max(lunch,B+180)+30,"Walk after lunch","Training","S","10 easy minutes. Muscles soak up the carbs"]); }
   if (p.type==="run" && p.workout) { const LT = p.liftT, wn = WORKOUTS[p.workout].n;
-    it.push([LT-45, sun ? "Before lifting: banana + creatine" : "Before lifting: banana","Food","S", sun ? "1 banana for fast carbs. Creatine 4-5 g (1 level tsp) in water" : "1 banana for fast carbs"]);
+    it.push([LT-45, sun ? "Before lifting: banana + creatine" : "Before lifting: banana","Food","S", sun ? "1 banana for fast carbs. Creatine 5 g (2 level tsp, per your label) in water" : "1 banana for fast carbs"]);
     it.push([LT-10,"Warm-up","Training","S","5 min easy bike or treadmill, then the warm-up sets on Train"]);
     it.push([LT, wn,"Training","M",fmtT(LT)+" to "+fmtT(LT+(p.workout==="upper1"?90:75))+". Second session today. Your target weights are on Train"]);
     if (p.workout==="upper1") it.push([LT+88,"Chest stretch + wall angels","Training","S","Right after the last set. Doorway chest stretch 2 x 30 s: forearms on the door frame, elbows at shoulder height, step through until the chest opens. Wall angels 1 x 10: back, head and arms on the wall, slide the arms up and down. Keeps the shoulders from rounding"]);
@@ -1607,7 +1607,7 @@ function routine(k) {
     if (p.type!=="rest" && !wkRun) it.push([T+(runDay?55:95),"Protein after training","Food","S",protNow(k)[1]]);
     if (wkRun) it.push([T-45,"Before the run: banana + honey","Food","S","1 banana with a drizzle of honey and a few sips of water. Small, since breakfast comes after the run"]);
     it.push([T-5,"BCAA in your bottle (optional)","Food","S","1 serving of your GNC or RAW BCAA in your training water. Use them up, do not rebuy"]);
-    if (!sat && !sun) it.push([T-60,"Pre-workout: banana + creatine","Food","S","1 banana for fast carbs. Creatine 4-5 g (1 level tsp) in water"]);
+    if (!sat && !sun) it.push([T-60,"Pre-workout: banana + creatine","Food","S","1 banana for fast carbs. Creatine 5 g (2 level tsp, per your label) in water"]);
   }
   if (dow===3 && k!==FIRST_PREP) it.push([L-200,"Second meal prep batch","Food","M",(k===FIRST_PREP?"About 50 min":"About 1 hour")+". Kitchen, Start cooking mode"]);
   if (k==="2026-12-29") it.push([19*60+30,"After the shop: put away and lay out","Food","S","Meat, eggs and dairy go in the fridge. Muffins and Ezekiel bread go in the freezer. Lay out the pans and tools for tomorrow\u2019s 10:30 am cook"]);
@@ -2306,7 +2306,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 123;
+const APP_V = 124;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
