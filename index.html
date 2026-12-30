@@ -1581,7 +1581,7 @@ function routine(k) {
   if (p.type==="lift" && p.workout==="upper2") it.push([T+90,"Chest stretch + wall angels","Training","S","Right after the last set. Doorway chest stretch 2 x 30 s: forearms on the door frame, elbows at shoulder height, step through until the chest opens. Wall angels 1 x 10: back, head and arms on the wall, slide the arms up and down. Keeps the shoulders from rounding"]);
   if (bwDay(k)) it.push([bwAM(k) ? (bwNoAbs(k) ? W+15 : Math.min(W+55, B-35)) : L-150,"25-minute breathwork","Sleep","M",(bwAM(k)?(bwNoAbs(k)?"Right after your mobility, in place of the morning abs today. ":"Before breakfast, after your mobility, abs and face steps. "):"Tonight, since the morning has your run. No morning abs today. ")+"Every other day, in place of the 10-minute meditation. Sit or lie down, never in water or while driving. Ease off if you get very dizzy"]);
   if (ciCfg()) it.push([L-50,CI_TITLE,"Tracking","S","Your daily scores, about 1 minute. Tap to open"]);
-  if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+6,"Measure day","Tracking","S","Waist, chest, arms, thighs, neck. Save them on Gym, Tape measure"]);
+  if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+6,"Measure day","Tracking","S","Waist, chest, arms, thighs, neck, shoulders (all the way around). Save them on Gym, Tape measure"]);
   { const jw = juiceWk(k), fr = jw[0]==="juice";
     if (fr) it.push([sat ? B+5 : 14*60,"Juice of the week: Freak juice","Food","S","10 oz from the fridge jug"+(runDay?", plus your maca capsules, the serving on the label":"")+". Your one juice a day this week"]);
     else { it.push([sat ? T+80 : B+3,"Juice of the week: "+jw[1],"Food","S",jw[2]+(sat?" right after the long run":" with breakfast")+". Your one juice a day this week. Recipe in Kitchen, Drinks"]);
@@ -2285,7 +2285,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 108;
+const APP_V = 109;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2450,8 +2450,8 @@ function viewProgress() {
   const bl = ((S.meta.body||{}).log||[]).slice().sort((a,b)=>a.date<b.date?-1:1), b0 = bl[0], b1 = bl[bl.length-1], dlt = f => b0&&b1&&b0!==b1&&b0[f]&&b1[f] ? " ("+(b1[f]-b0[f]>=0?"+":"")+fmtN(b1[f]-b0[f])+")" : "";
   h += photoCard("body") + scanCard("body");
   h += '<section class="card" data-fold="tape">'+gHead("tape","var(--violet)","Tape measure")+'<div class="small mute">Measure on the first Sunday of each month, same time of day. Chest and arms up with a steady waist means the weight is muscle.</div>'+waistTrend(bl)+'<div class="row g-tape">'
-    + [["mWaist","Waist","waist"],["mChest","Chest","chest"],["mArm","Arm","arm"],["mThigh","Thigh","thigh"],["mNeck","Neck","neck"]].map(x=>'<label class="f">'+x[1]+' (in)'+dlt(x[2])+'<input type="number" inputmode="decimal" step="0.1" id="'+x[0]+'" placeholder="'+(b1&&b1[x[2]]?b1[x[2]]:"")+'"></label>').join("")
-    + '</div><div class="row"><span class="small mute grow">'+(b1?"Last measured "+MON[parse(b1.date).getMonth()]+" "+parse(b1.date).getDate()+".":"No measurements yet.")+'</span><button class="btn solid" data-a="measure">Save</button></div></section>';
+    + [["mWaist","Waist","waist"],["mChest","Chest","chest"],["mArm","Arm","arm"],["mThigh","Thigh","thigh"],["mNeck","Neck","neck"],["mSh","Shoulders","shoulders"]].map(x=>'<label class="f">'+x[1]+' (in)'+dlt(x[2])+'<input type="number" inputmode="decimal" step="any" id="'+x[0]+'" placeholder="'+(b1&&b1[x[2]]?b1[x[2]]:"")+'"></label>').join("")
+    + '</div><div class="row"><span class="small mute grow">'+(b1?"Last measured "+MON[parse(b1.date).getMonth()]+" "+parse(b1.date).getDate()+"."+(b1.note?" "+esc(b1.note):""):"No measurements yet.")+'</span><button class="btn solid" data-a="measure">Save</button></div></section>';
 
   h += '<section class="card" data-fold="settings">'+gHead("gear","var(--mute)","Settings")+'<div class="small mute">When class times change, move these and the routine re-times itself. Saturday long runs stay an hour after waking.</div>'
     + '<div class="row"><label class="f">Wake<input type="time" id="sWake" value="'+s.wake+'"></label><label class="f">Breakfast<input type="time" id="sBrk" value="'+(s.breakfast||"09:30")+'"></label><label class="f">Lunch<input type="time" id="sLunch" value="'+s.lunch+'"></label></div>'
@@ -2966,8 +2966,8 @@ const A = {
     S.meta.settings=s; save("meta/settings"); render(); $("setMsg").textContent="Saved. The routine on Today uses the new times."; uploadSchedule();
   },
   bumpKcal(b){ const st=clone(S.meta.settings||{}); st.kcal = settings().kcal+(+(b&&b.dataset.d)||200); S.meta.settings=st; save("meta/settings"); toast("Calorie target is now "+fmtN(st.kcal)); render(); },
-  measure(){ const c=num($("mChest").value), a=num($("mArm").value), w=num($("mWaist").value), th=num($("mThigh").value), nk=num($("mNeck").value); if (!(c>0||a>0||w>0||th>0||nk>0)) { $("mChest").focus(); return; }
-    const b=clone(S.meta.body||{}); const prevE=(b.log||[]).find(x=>x.date===todayKey())||{}; b.log=(b.log||[]).filter(x=>x.date!==todayKey()); const e=Object.assign({},prevE,{id:"body:"+todayKey(),date:todayKey()}); if (c>0) e.chest=c; if (a>0) e.arm=a; if (w>0) e.waist=w; if (th>0) e.thigh=th; if (nk>0) e.neck=nk; b.log.push(e); S.meta.body=b; save("meta/body"); toast("Measurements saved"); render(); },
+  measure(){ const c=num($("mChest").value), a=num($("mArm").value), w=num($("mWaist").value), th=num($("mThigh").value), nk=num($("mNeck").value), sh=num($("mSh").value); if (!(c>0||a>0||w>0||th>0||nk>0||sh>0)) { $("mChest").focus(); return; }
+    const b=clone(S.meta.body||{}); const prevE=(b.log||[]).find(x=>x.date===todayKey())||{}; b.log=(b.log||[]).filter(x=>x.date!==todayKey()); const e=Object.assign({},prevE,{id:"body:"+todayKey(),date:todayKey()}); if (c>0) e.chest=c; if (a>0) e.arm=a; if (w>0) e.waist=w; if (th>0) e.thigh=th; if (nk>0) e.neck=nk; if (sh>0) e.shoulders=sh; b.log.push(e); S.meta.body=b; save("meta/body"); toast("Measurements saved"); render(); },
   async push(){
     const m = $("pushMsg"), b = $("pushBtn"); if (b) b.disabled = true; if (m) m.textContent = "Setting up...";
     try { await enablePush(); render(); toast("Notifications on. Test sent."); confetti(40); }
