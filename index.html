@@ -1496,7 +1496,7 @@ function plan(k) {
   if (dow===6 && w<16) { p.runTitle = p.title; p.title = "Long run, then Upper 1"; p.workout = "upper1"; p.liftT = 15*60+30; p.sub = "Run at "+fmtT(trainT(k))+", slow. Upper 1 at 3:30 pm."; }
   if (k==="2026-12-29") p = {type:"rest",title:"Shop day. Rest",sub:"Groceries today. Your first gym day is tomorrow at 5 pm."};
   if (k===D30) p = {type:"lift",workout:"upper2",title:WORKOUTS.upper2.n,sub:"First gym day, 7:00 pm. "+WORKOUTS.upper2.sub+". No weights logged yet, so on each lift start light, do one easy warm-up set, then pick a weight that leaves 1 to 2 reps in the tank and log it."};
-  if (k==="2026-12-31") p.sub = "First leg day in a while: pick moderate weights and leave about 3 reps in the tank. The YMCA closes at 7 pm today, so start at 5:00. Two sets per lift is enough today.";
+  if (k==="2026-12-31") p.sub = "First leg day in a while: pick moderate weights and leave about 3 reps in the tank. The YMCA closes at 7 pm today, so start at 5:30. Two sets per lift is enough today. Not there by 5:50? Do an easy 20-minute run instead.";
   if (k===SETUP_DAY) p = {type:"rest",title:"Setup day. Rest",sub:"Groceries tonight, 6:30 to 8 pm. First meal prep is tomorrow at 10:15 am."};
   const o = day(k).wo;
   if (o && WORKOUTS[o]) p = {type:"lift",workout:o,title:WORKOUTS[o].n,swapped:1};
@@ -1542,7 +1542,7 @@ function waterPlan(k) { const s = settings(), dow = parse(k).getDay(), W = mins(
   const r5 = x => Math.round(x/30)*30; return [[W, r5(e1)], [r5(e1), r5(e2)], [r5(e2), r5(e3)]]; }
 const fmtS = t => fmtT(t).replace(":00","");
 const D30 = "2026-12-30";   // first gym day moved here: test day at 9 am, easy mile at 5:30 pm
-const trainT = k => { const s = settings(), dw = parse(k).getDay(), W = mins(s.wake); return k==="2026-12-30" ? 19*60 : k==="2026-12-31" ? 17*60 : dw===6 ? W+60 : dw===0 ? W+90 : mins(s.train); };
+const trainT = k => { const s = settings(), dw = parse(k).getDay(), W = mins(s.wake); return k==="2026-12-30" ? 19*60 : k==="2026-12-31" ? 17*60+30 : dw===6 ? W+60 : dw===0 ? W+90 : mins(s.train); };
 // Breakfast: weekdays at his breakfast time (never sooner than 30 min after waking); Sat and Sun right after the morning run.
 function brkT(k) { if (k===D30) return 9*60+45; const s = settings(), W = mins(s.wake), dow = parse(k).getDay(), p = plan(k);
   if ((dow===6 || dow===0) && p.type==="run") return trainT(k)+(dow===6?90:50);
@@ -1552,9 +1552,9 @@ function d31Fix(it) {   // Thu Dec 31 only (juan, that noon): woke late, no morn
   return it.filter(Boolean).filter(x => !/^Juice of the week/.test(x[1])).map(x => { x = x.slice();
     if (/^(Prepped lunch|Lunch)/.test(x[1])) { x[0] = 12*60+45; x[1] = "Lunch out: Alpaca"; x[4] = "Quarter dark chicken, rice, beans, plantains and a passion fruit juice. About 1,180 kcal, 49 g protein (a rough estimate, Alpaca has no official numbers). The juice is your one juice today. Tap to log it"; }
     else if (x[1]==="Walk after lunch") x[0] = 13*60+15;
-    else if (/^Pre-workout/.test(x[1])) x[0] = 16*60+15;
-    else if (x[1]==="Protein after training") x[0] = 18*60+30;
-    else if (x[1]==="Mass shake") x[0] = 18*60+40;
+    else if (/^Pre-workout/.test(x[1])) x[0] = 16*60+45;
+    else if (x[1]==="Protein after training") x[0] = 18*60+45;
+    else if (x[1]==="Mass shake") x[0] = 18*60+55;
     else if (x[1]==="Posture") x[0] = 20*60+30;
     return x; }); }
 function d30Fix(it, L) {   // Wed Dec 30 only: easy mile 9 am, pancakes, gym test day 5 pm, short cook 7:15 pm (he works in the afternoon, containers late)
@@ -2344,7 +2344,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 138;
+const APP_V = 139;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
