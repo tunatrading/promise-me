@@ -1774,7 +1774,9 @@ function roccoMood() {
 /* ---------- end of day check-in: the questions come from his private settings doc (meta/checkin), never from this file ---------- */
 const CI_TITLE = "End of day check-in", CI_ID = "r"+CI_TITLE.slice(0,14).replace(/\W+/g,"");
 let ciOpen = false, ciTop = "";
-const ciCfg = () => { const c = S.meta.checkin; return c && Array.isArray(c.items) && c.items.length ? c : null; };
+// juan, 2026-12-30: "Remove the check in". Off everywhere (card, step, reminder). Past answers stay in his days. Set CI_ON to true to bring it back.
+const CI_ON = false;
+const ciCfg = () => { const c = S.meta.checkin; return CI_ON && c && Array.isArray(c.items) && c.items.length ? c : null; };
 const ciNum = i => i.type==="scale" || i.type==="num";
 const ciNeed = c => c.items.filter(i=>i.type!=="text" && !i.opt);
 const ciHas = (v, i) => v[i.id]!=null && v[i.id]!=="";
@@ -2326,7 +2328,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 135;
+const APP_V = 136;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
