@@ -1339,6 +1339,7 @@ async function enablePush() {
 }
 // Keep the server's copy of this phone's push address current and filed under the sync code in use now
 // (a code typed in after notifications were turned on left the address under the old code, so alerts went nowhere).
+let PUSH_EP = "";   // this phone's own push address, so a timer alert goes to the phone that started it
 async function pushHeal() {
   if (!PM || !pushOn()) return;
   try {
@@ -1346,6 +1347,7 @@ async function pushHeal() {
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToBytes(PM.vapid)});
+    PUSH_EP = sub.endpoint;
     const mark = sub.endpoint.slice(-24)+"|"+syncCode().slice(0,6); let last = ""; try { last = localStorage.getItem("promiseme.pushEp")||""; } catch(e) {}
     if (last===mark) return;
     await pmCall({op:"subscribe", sub:sub.toJSON()});
@@ -2323,7 +2325,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 130;
+const APP_V = 131;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2801,7 +2803,7 @@ const ckTimers = () => ckGet("promiseme.timers", []);
 // Timer pushes: the server sends one notification when a rest or cooking timer ends, so it reaches him with the app closed.
 // The push is set 2 s after the end; if the app is open at the end it rings here and cancels the push.
 const tpKey = n => "ck-"+String(n).replace(/\W+/g,"").slice(0,30);
-function tpCall(body) { try { fetch(PM.api.replace(/\/api$/,"/timer"), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({code:syncCode()}, body)), keepalive:true}).catch(()=>{}); } catch(e) {} }
+function tpCall(body) { try { fetch(PM.api.replace(/\/api$/,"/timer"), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({code:syncCode(), ep:PUSH_EP}, body)), keepalive:true}).catch(()=>{}); } catch(e) {} }
 function tpSync() { if (typeof PM==="undefined" || !PM || !PM.api) return;
   const now = Date.now(), want = {}, sent = ckGet("promiseme.tp", {}), sv = ckGet("promiseme.gym", null), r = (typeof gym!=="undefined" && gym && gym.rest) || (sv && sv.rest);
   if (r && r.end>now+3000) want.rest = [r.end, "Rest is over. Go", r.go ? "Next: "+r.go : "Back to your set"];
@@ -3103,7 +3105,7 @@ const A = {
     try { await enablePush(); render(); toast("Notifications on. Test sent."); confetti(40); }
     catch(e) { const m2 = $("pushMsg"), b2 = $("pushBtn"); if (b2) b2.disabled = false; if (m2) m2.textContent = e.message==="denied" ? "Notifications are blocked. Allow them in Settings, Notifications, Promise Me." : e.message==="unsupported" ? "Add the app to your Home Screen first, then open it from the icon." : "Couldn't set up notifications. Check your connection and try again."; }
   },
-  async pushTest10(){ const m = $("pushMsg"); tpCall({op:"set", tkey:"test", at:Date.now()+10000, title:"Test alert", body:"If you see this, timer alerts reach your phone."}); m.textContent = "Sent. Lock your phone or switch to another app now. The alert comes in 10 seconds."; A.pushDiag(); },
+  async pushTest10(){ const m = $("pushMsg"); await pushHeal(); tpCall({op:"set", tkey:"test", at:Date.now()+10000, title:"Test alert", body:"If you see this, timer alerts reach your phone."}); m.textContent = "Sent. Lock your phone or switch to another app now. The alert comes in 10 seconds."; A.pushDiag(); },
   async pushDiag(){ const d = $("pushDiag"); if (!d) return; let t = "Installed app: "+(standalone()?"yes":"no")+". Permission: "+(("Notification" in window)?Notification.permission:"not supported here")+".";
     t += " Version "+APP_V+"."; d.textContent = t;
     try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); d.textContent = t+" Phone ID: "+(sub ? sub.endpoint.slice(-8) : "none")+"."; } catch(e) { d.textContent = t+" Phone ID: unavailable."; } },
