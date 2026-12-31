@@ -2306,7 +2306,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 127;
+const APP_V = 128;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2839,7 +2839,7 @@ function confirmTimer(t) { const id = t.n+t.end; if (ckArm===id) { ckArm = -1; r
 function cookOpen(pk) { const sv = ckGet("promiseme.cook", null); cook = {pk, at: sv && sv.pk===pk && sv.day===cur ? sv.at : 0};
   try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => cookLock = l).catch(()=>{}); } catch(e) {}
   clearInterval(cookIv); const rung = {};
-  cookIv = setInterval(() => { const el = $("ckTm"); if (!el) return; const now = Date.now(); ckTimers().forEach(t => { if (t.end<=now && now-t.end<4000 && !rung[t.n+t.end]) { rung[t.n+t.end] = 1; ckBeep(); tpSync(); } }); el.innerHTML = ckTimerRow(); }, 1000);
+  cookIv = setInterval(() => { const el = $("ckTm"); if (!el) return; const now = Date.now(); ckTimers().forEach(t => { if (t.end-now<=3000 && t.end>now && !rung["p"+t.n+t.end] && document.visibilityState==="visible") { rung["p"+t.n+t.end] = 1; tpSync(); } if (t.end<=now && now-t.end<4000 && !rung[t.n+t.end]) { rung[t.n+t.end] = 1; ckBeep(); tpSync(); } }); el.innerHTML = ckTimerRow(); }, 1000);
   renderCook(); }
 
 /* ---------- Gym mode: one exercise at a time, big log button, automatic rest timer. Opens from the Train tab. ---------- */
@@ -2890,6 +2890,7 @@ function renderGym() {
 }
 function gyTick() { if (!gym) return; const c = $("gyClock"); if (c && gym.at>=0) c.textContent = "· "+ckClock(Date.now()-gym.t0);
   const r = gym.rest, el = $("gyRest"); if (!r || !el) return; const left = r.end-Date.now();
+  if (left<=3000 && left>0 && !r.pc && document.visibilityState==="visible") { r.pc = 1; tpSync(); }   // app is open: it will chime itself, so drop the push before it fires
   if (left<=0 && !r.rung) { r.rung = 1; gySave(); if (left>-5000) gyBeep(); }
   const tmp = document.createElement("div"); tmp.innerHTML = gyRestHtml(); const nw = tmp.firstChild; if (!nw) return;
   if (el.hidden || el.className!==nw.className) { el.hidden = false; el.className = nw.className; el.innerHTML = nw.innerHTML; } else { const b = el.querySelector("b"), nb = nw.querySelector("b"); if (b && nb) b.textContent = nb.textContent; } }
@@ -2907,7 +2908,7 @@ const GY = {
     else { gym.rest = {end:Date.now()+sec*1000, go: done ? "start "+EX[wo.ex[nx][0]].n : "set "+(gyN(row)+1)+" of "+row[1]+", "+e.n}; gym.at = nx; }
     gySave(); toast(isPR ? "New best: "+e.n.split(" (")[0] : "Set logged"); if (isPR) confetti(60); else confetti(9); render(); renderGym(); const bd = $("gyBody"); if (bd) bd.scrollTop = 0; },
   undo(b){ const id = gyWo().ex[gym.at][0], i = +b.dataset.i; editLift(cur, L => { if (L.ex[id]) L.ex[id][i] = null; }); render(); renderGym(); },
-  radd(){ if (gym.rest) { gym.rest.end += 30000; gym.rest.rung = 0; gySave(); gyTick(); } },
+  radd(){ if (gym.rest) { gym.rest.end += 30000; gym.rest.rung = 0; gym.rest.pc = 0; gySave(); gyTick(); } },
   rskip(){ gym.rest = null; gySave(); renderGym(); },
   skip(){ const nx = gyNext(gym.at); gym.at = nx===gym.at ? gyWo().ex.length : nx; gym.rest = null; gySave(); renderGym(); },
   next(){ gym.at = gyNext(gym.at); gySave(); renderGym(); },
