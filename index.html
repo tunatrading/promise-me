@@ -1337,12 +1337,28 @@ async function enablePush() {
   await uploadSchedule(true);
   await pmCall({op:"test"});
 }
+// Keep the server's copy of this phone's push address current and filed under the sync code in use now
+// (a code typed in after notifications were turned on left the address under the old code, so alerts went nowhere).
+async function pushHeal() {
+  if (!PM || !pushOn()) return;
+  try {
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || Notification.permission!=="granted") return;
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToBytes(PM.vapid)});
+    const mark = sub.endpoint.slice(-24)+"|"+syncCode().slice(0,6); let last = ""; try { last = localStorage.getItem("promiseme.pushEp")||""; } catch(e) {}
+    if (last===mark) return;
+    await pmCall({op:"subscribe", sub:sub.toJSON()});
+    try { localStorage.setItem("promiseme.pushEp", mark); } catch(e) {}
+    await uploadSchedule(true);
+  } catch(e) {}
+}
 /* The phone can't wake the app on a timer, so the next 7 days of reminders are handed to the server. */
 async function uploadSchedule(force) {
   if (!PM || !pushOn()) return;
   const names = a => a.slice(0,6).map(it=>it[1]).join(", ")+(a.length>6?" and "+(a.length-6)+" more":"");
   const low = stockStarted() ? shopping() : [], lowTxt = names(low), urg = stockStarted() ? urgent() : [];
-  const stamp = todayKey()+J(settings())+low.map(it=>it[0]).join()+(ciCfg()?"ci":""); let last = ""; try { last = localStorage.getItem("promiseme.sched")||""; } catch(e) {}
+  const stamp = APP_V+todayKey()+routine(todayKey()).map(r=>r.t+r.id).join("")+J(settings())+low.map(it=>it[0]).join()+(ciCfg()?"ci":""); let last = ""; try { last = localStorage.getItem("promiseme.sched")||""; } catch(e) {}
   if (!force && last===stamp) return;
   const items = [], now = Date.now(), s = settings(), W = mins(s.wake), Lr = mins(s.lights), L = Lr<=W ? Lr+1440 : Lr, lunch = mins(s.lunch);
   for (let i=0;i<7;i++) {
@@ -1443,7 +1459,7 @@ async function initSync() {
   if (db) await pull();
   clearTimeout(slow);
   migPrep(); migGlass();
-  stravaSync(); scanSrvCheck();
+  stravaSync(); scanSrvCheck(); pushHeal();
 }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
@@ -1476,6 +1492,7 @@ function plan(k) {
   if (dow===6 && w<16) { p.runTitle = p.title; p.title = "Long run, then Upper 1"; p.workout = "upper1"; p.liftT = 15*60+30; p.sub = "Run at "+fmtT(trainT(k))+", slow. Upper 1 at 3:30 pm."; }
   if (k==="2026-12-29") p = {type:"rest",title:"Shop day. Rest",sub:"Groceries today. Your first gym day is tomorrow at 5 pm."};
   if (k===D30) p = {type:"lift",workout:"upper2",title:WORKOUTS.upper2.n,sub:"First gym day, 7:00 pm. "+WORKOUTS.upper2.sub+". No weights logged yet, so on each lift start light, do one easy warm-up set, then pick a weight that leaves 1 to 2 reps in the tank and log it."};
+  if (k==="2026-12-31") p.sub = "First leg day in a while: pick moderate weights and leave about 3 reps in the tank. The YMCA closes at 7 pm today, so start on time.";
   if (k===SETUP_DAY) p = {type:"rest",title:"Setup day. Rest",sub:"Groceries tonight, 6:30 to 8 pm. First meal prep is tomorrow at 10:15 am."};
   const o = day(k).wo;
   if (o && WORKOUTS[o]) p = {type:"lift",workout:o,title:WORKOUTS[o].n,swapped:1};
@@ -2306,7 +2323,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 128;
+const APP_V = 129;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
