@@ -2306,7 +2306,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 126;
+const APP_V = 127;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2781,8 +2781,22 @@ let cook = null, cookIv = null, cookLock = null;
 const ckGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)||"null"); return v==null ? d : v; } catch(e) { return d; } };
 const ckSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
 const ckTimers = () => ckGet("promiseme.timers", []);
+// Timer pushes: the server sends one notification when a rest or cooking timer ends, so it reaches him with the app closed.
+// The push is set 2 s after the end; if the app is open at the end it rings here and cancels the push.
+const tpKey = n => "ck-"+String(n).replace(/\W+/g,"").slice(0,30);
+function tpCall(body) { try { fetch(PM.api.replace(/\/api$/,"/timer"), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({code:syncCode()}, body)), keepalive:true}).catch(()=>{}); } catch(e) {} }
+function tpSync() { if (typeof PM==="undefined" || !PM || !PM.api) return;
+  const now = Date.now(), want = {}, sent = ckGet("promiseme.tp", {}), sv = ckGet("promiseme.gym", null), r = (typeof gym!=="undefined" && gym && gym.rest) || (sv && sv.rest);
+  if (r && r.end>now+3000) want.rest = [r.end, "Rest is over. Go", r.go ? "Next: "+r.go : "Back to your set"];
+  ckTimers().forEach(t => { if (t.end>now+3000) want[tpKey(t.n)] = [t.end, "Timer done: "+t.n, "Cooking mode. Check the food"]; });
+  let ch = false;
+  for (const k in want) if (sent[k]!==want[k][0]) { tpCall({op:"set", tkey:k, at:want[k][0]+2000, title:want[k][1], body:want[k][2]}); sent[k] = want[k][0]; ch = true; }
+  for (const k in sent) if (!want[k]) { if (sent[k]>now-600000) tpCall({op:"cancel", tkey:k}); delete sent[k]; ch = true; }
+  if (ch) ckSet("promiseme.tp", sent); }
+function chime(notes, gap, len) { try { const C = window.AudioContext||window.webkitAudioContext, a = (typeof actx!=="undefined" && actx) || new C(); a.resume && a.resume();
+    notes.forEach((f,i) => { const o = a.createOscillator(), g = a.createGain(), t = a.currentTime+i*gap; o.type = "triangle"; o.connect(g); g.connect(a.destination); o.frequency.value = f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.3,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.start(t); o.stop(t+len+.02); }); } catch(e) {} }
 const ckClock = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return Math.floor(s/60)+":"+pad(s%60); };
-function ckBeep() { try { const C = window.AudioContext||window.webkitAudioContext, a = new C(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .2; o.start(); o.stop(a.currentTime+.6); } catch(e) {} try { navigator.vibrate && navigator.vibrate([300,150,300]); } catch(e) {} }
+function ckBeep() { chime([1047,784,1047,784,1047,784], .28, .24); try { navigator.vibrate && navigator.vibrate([300,150,300]); } catch(e) {} }
 function ckEl() { let el = $("cook"); if (!el) { el = document.createElement("div"); el.id = "cook"; document.body.appendChild(el);
     el.addEventListener("click", e => { const b = e.target.closest("[data-ck]"); if (b) CK[b.dataset.ck](b); }); } return el; }
 function ckTimerRow() { const now = Date.now(); return ckTimers().map((t,i)=>'<button data-ck="tdel" data-i="'+i+'" class="'+(t.end<=now?"up":"")+'">'+esc(t.n)+' · '+(t.end<=now?"time is up, tap to clear":ckClock(t.end-now))+'</button>').join(""); }
@@ -2815,8 +2829,8 @@ function ckTickStep(i, on) { const C = ckC(cook.pk); editDay(cur, d => { d.done 
 const CK = {
   next(){ const n = ckC(cook.pk).steps.length; if (cook.at>=1 && cook.at<=n) ckTickStep(cook.at-1, true); cook.at = Math.min(n+1, cook.at+1); ckSet("promiseme.cook", {pk:cook.pk, day:cur, at:cook.at}); renderCook(); const b = $("ckBody"); if (b) b.scrollTop = 0; },
   back(){ cook.at = Math.max(0, cook.at-1); ckSet("promiseme.cook", {pk:cook.pk, day:cur, at:cook.at}); renderCook(); },
-  tadd(b){ const t = ckTimers(); t.push({n:b.dataset.n, end:Date.now()+num(b.dataset.m)*60000}); ckSet("promiseme.timers", t); renderCook(); },
-  tdel(b){ const t = ckTimers(), i = +b.dataset.i; if (t[i] && t[i].end>Date.now() && !confirmTimer(t[i])) return; t.splice(i,1); ckSet("promiseme.timers", t); renderCook(); },
+  tadd(b){ const t = ckTimers(); t.push({n:b.dataset.n, end:Date.now()+num(b.dataset.m)*60000}); ckSet("promiseme.timers", t); tpSync(); renderCook(); },
+  tdel(b){ const t = ckTimers(), i = +b.dataset.i; if (t[i] && t[i].end>Date.now() && !confirmTimer(t[i])) return; t.splice(i,1); ckSet("promiseme.timers", t); tpSync(); renderCook(); },
   finish(){ const C = ckC(cook.pk); if (!((day(cur).done||{})["prep_"+C.stock])) A.prepDone({dataset:{p:C.stock}}); ckSet("promiseme.cook", null); CK.close(); },
   close(){ cook = null; clearInterval(cookIv); cookIv = null; try { cookLock && cookLock.release(); } catch(e) {} cookLock = null; renderCook(); render(); }
 };
@@ -2825,7 +2839,7 @@ function confirmTimer(t) { const id = t.n+t.end; if (ckArm===id) { ckArm = -1; r
 function cookOpen(pk) { const sv = ckGet("promiseme.cook", null); cook = {pk, at: sv && sv.pk===pk && sv.day===cur ? sv.at : 0};
   try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => cookLock = l).catch(()=>{}); } catch(e) {}
   clearInterval(cookIv); const rung = {};
-  cookIv = setInterval(() => { const el = $("ckTm"); if (!el) return; const now = Date.now(); ckTimers().forEach(t => { if (t.end<=now && now-t.end<4000 && !rung[t.n+t.end]) { rung[t.n+t.end] = 1; ckBeep(); } }); el.innerHTML = ckTimerRow(); }, 1000);
+  cookIv = setInterval(() => { const el = $("ckTm"); if (!el) return; const now = Date.now(); ckTimers().forEach(t => { if (t.end<=now && now-t.end<4000 && !rung[t.n+t.end]) { rung[t.n+t.end] = 1; ckBeep(); tpSync(); } }); el.innerHTML = ckTimerRow(); }, 1000);
   renderCook(); }
 
 /* ---------- Gym mode: one exercise at a time, big log button, automatic rest timer. Opens from the Train tab. ---------- */
@@ -2833,9 +2847,9 @@ let gym = null, gymIv = null, gymLock = null;
 const gyWo = () => WORKOUTS[plan(cur).workout];
 const gyLog = id => (((S.lifts[cur]||{}).ex||{})[id]||[]);
 const gyN = r => gyLog(r[0]).filter(x=>x&&x.r>0).length;
-const gySave = () => ckSet("promiseme.gym", gym ? {day:cur, at:gym.at, t0:gym.t0, rest:gym.rest} : null);
+const gySave = () => { ckSet("promiseme.gym", gym ? {day:cur, at:gym.at, t0:gym.t0, rest:gym.rest} : null); tpSync(); };
 function gyNext(from) { const ex = gyWo().ex, n = ex.length; for (let j=1;j<=n;j++) { const i = (from+j)%n; if (gyN(ex[i])<ex[i][1]) return i; } return n; }
-function gyBeep() { try { [0,.35,.7].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination); o.frequency.value = 880; g.gain.value = .25; o.start(actx.currentTime+t); o.stop(actx.currentTime+t+.22); }); } catch(e) {} buzz([300,150,300,150,300]); }
+function gyBeep() { chime([523,659,784,1047,784,1047], .16, .3); buzz([300,150,300,150,300]); }
 function gyEl() { let el = $("gym"); if (!el) { el = document.createElement("div"); el.id = "gym"; document.body.appendChild(el);
     el.addEventListener("click", e => { const b = e.target.closest("[data-gy]"); if (b) GY[b.dataset.gy](b); }); } return el; }
 function gyRestHtml() { const r = gym && gym.rest; if (!r) return ""; const left = r.end-Date.now(), go = left<=0;
@@ -2898,7 +2912,7 @@ const GY = {
   skip(){ const nx = gyNext(gym.at); gym.at = nx===gym.at ? gyWo().ex.length : nx; gym.rest = null; gySave(); renderGym(); },
   next(){ gym.at = gyNext(gym.at); gySave(); renderGym(); },
   back(){ const n = gyWo().ex.length; gym.at = gym.at>=n ? n-1 : Math.max(-1, gym.at-1); gym.rest = null; gySave(); renderGym(); },
-  finish(){ if (!(S.lifts[cur]||{}).finished) { editLift(cur, L => { L.finished = true; L.workout = plan(cur).workout; }); confetti(120); toast("Workout finished. Training box ticked"); } ckSet("promiseme.gym", null); GY.close(1); },
+  finish(){ if (!(S.lifts[cur]||{}).finished) { editLift(cur, L => { L.finished = true; L.workout = plan(cur).workout; }); confetti(120); toast("Workout finished. Training box ticked"); } ckSet("promiseme.gym", null); GY.close(1); tpSync(); },
   close(done){ if (done!==1) gySave(); gym = null; clearInterval(gymIv); gymIv = null; try { gymLock && gymLock.release(); } catch(e) {} gymLock = null; renderGym(); render(); }
 };
 function gymOpen() { if (!gyWo()) return; const sv = ckGet("promiseme.gym", null), ok = sv && sv.day===cur;
