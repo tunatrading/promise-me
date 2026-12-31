@@ -1127,6 +1127,7 @@ const GUIDE = "https://claude.ai/artifact/3wWgRtrbpG3p2ANfVFZnYi";
 // u = what one serving takes out of your stock
 const MEALS = {
   bagel:{n:"Steak, egg and cheese English muffin sandwich + 1/4 avocado",k:800,p:73,f:41,u:{p_bagel:1,avocado:0.25},r:"bagel"},
+  alpaca:{n:"Alpaca: quarter dark chicken, rice, beans, plantains, passion fruit juice",k:1180,p:49,f:40,u:{}},   // rough estimate, no official figures
   cfa:{n:"Chick-fil-A Deluxe sandwich, medium fries, diet lemonade",k:970,p:39,f:47,u:{}},
   eggs3:{n:"3 scrambled eggs, 2 Ezekiel toast, Oikos yogurt bowl",k:530,p:46,f:17,u:{eggs:3,bread:2}},
   eggs2:{n:"4 scrambled eggs, 2 Ezekiel toast, Oikos yogurt bowl",k:600,p:52,f:22,u:{eggs:4,bread:2}},
@@ -1189,7 +1190,7 @@ function plantAdd(slot, k) { if (k<key(START)) return ""; const dow = parse(k).g
   if (slot===3 && dow===5 && k>="2027-01-12") return "1/4 cup black beans in the bowl";
   return ""; }
 const plantTxt = (slot, k) => { const t = plantAdd(slot, k); return t ? ". Add "+t : ""; };
-const WEEK1 = {"2026-12-29":["eggs1","left",null,"eggs2"],"2026-12-30":["pancakes","eggs3","cfa","pasta"],"2026-12-31":["eggs1","hg",null,"pasta"],"2027-01-01":[null,"hg",null,"pasta"],"2027-01-02":["bagel","hg_toast",null,"sheet_gb"],"2027-01-03":[null,"sheet_left"]};
+const WEEK1 = {"2026-12-29":["eggs1","left",null,"eggs2"],"2026-12-30":["pancakes","eggs3","cfa","pasta"],"2026-12-31":["eggs1","alpaca",null,"pasta"],"2027-01-01":[null,"hg",null,"pasta"],"2027-01-02":["bagel","hg_toast",null,"sheet_gb"],"2027-01-03":[null,"sheet_left"]};
 const FIRST_PREP = "2026-12-30";   // the first big cook (moved from Dec 29: he shopped that afternoon)
 function mealPlan(k) { const mp = mealPlan0(k), cd = carbDay(k); const w1 = WEEK1[k]; if (w1) w1.forEach((id,i) => { if (id) mp[i] = id; });   // the first week, shifted by the late shop
   return cd ? mp.map(id => CARB_SWAP[cd][id]||id) : mp; }
@@ -1390,7 +1391,7 @@ async function pull() {
       const path = c+"/"+id;
       S[c][id] = dirty.has(path) ? merge((base[c]||{})[id]||{}, S[c][id]||{}, remote[c][id]) : remote[c][id];
     }
-    base = clone(S); persist(); synced = true; setSync("Synced"); uploadSchedule(); try { scanImport(); } catch(e) {}
+    base = clone(S); persist(); synced = true; setSync("Synced"); uploadSchedule(); try { scanImport(); scanSync(); } catch(e) {}
     const a = document.activeElement;
     if (!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render();
     flush();
@@ -1495,7 +1496,7 @@ function plan(k) {
   if (dow===6 && w<16) { p.runTitle = p.title; p.title = "Long run, then Upper 1"; p.workout = "upper1"; p.liftT = 15*60+30; p.sub = "Run at "+fmtT(trainT(k))+", slow. Upper 1 at 3:30 pm."; }
   if (k==="2026-12-29") p = {type:"rest",title:"Shop day. Rest",sub:"Groceries today. Your first gym day is tomorrow at 5 pm."};
   if (k===D30) p = {type:"lift",workout:"upper2",title:WORKOUTS.upper2.n,sub:"First gym day, 7:00 pm. "+WORKOUTS.upper2.sub+". No weights logged yet, so on each lift start light, do one easy warm-up set, then pick a weight that leaves 1 to 2 reps in the tank and log it."};
-  if (k==="2026-12-31") p.sub = "First leg day in a while: pick moderate weights and leave about 3 reps in the tank. The YMCA closes at 7 pm today, so start on time.";
+  if (k==="2026-12-31") p.sub = "First leg day in a while: pick moderate weights and leave about 3 reps in the tank. The YMCA closes at 7 pm today, so start at 5:00. Two sets per lift is enough today.";
   if (k===SETUP_DAY) p = {type:"rest",title:"Setup day. Rest",sub:"Groceries tonight, 6:30 to 8 pm. First meal prep is tomorrow at 10:15 am."};
   const o = day(k).wo;
   if (o && WORKOUTS[o]) p = {type:"lift",workout:o,title:WORKOUTS[o].n,swapped:1};
@@ -1541,12 +1542,21 @@ function waterPlan(k) { const s = settings(), dow = parse(k).getDay(), W = mins(
   const r5 = x => Math.round(x/30)*30; return [[W, r5(e1)], [r5(e1), r5(e2)], [r5(e2), r5(e3)]]; }
 const fmtS = t => fmtT(t).replace(":00","");
 const D30 = "2026-12-30";   // first gym day moved here: test day at 9 am, easy mile at 5:30 pm
-const trainT = k => { const s = settings(), dw = parse(k).getDay(), W = mins(s.wake); return k==="2026-12-30" ? 19*60 : dw===6 ? W+60 : dw===0 ? W+90 : mins(s.train); };
+const trainT = k => { const s = settings(), dw = parse(k).getDay(), W = mins(s.wake); return k==="2026-12-30" ? 19*60 : k==="2026-12-31" ? 17*60 : dw===6 ? W+60 : dw===0 ? W+90 : mins(s.train); };
 // Breakfast: weekdays at his breakfast time (never sooner than 30 min after waking); Sat and Sun right after the morning run.
 function brkT(k) { if (k===D30) return 9*60+45; const s = settings(), W = mins(s.wake), dow = parse(k).getDay(), p = plan(k);
   if ((dow===6 || dow===0) && p.type==="run") return trainT(k)+(dow===6?90:50);
   return Math.max(W+30, mins(s.breakfast||"09:30")); }
-const dinT = (k,T) => k==="2027-01-02" ? 20*60 : k==="2026-12-30" ? 22*60 : Math.max(T+180,19*60);
+const dinT = (k,T) => k==="2027-01-02" ? 20*60 : k==="2026-12-30" ? 22*60 : k==="2026-12-31" ? 19*60+30 : Math.max(T+180,19*60);
+function d31Fix(it) {   // Thu Dec 31 only (juan, that noon): woke late, no morning cook. Lunch out, meeting 2 to 4, gym 5 (YMCA closes 7), whole cook at 9 pm
+  return it.filter(Boolean).filter(x => !/^Juice of the week/.test(x[1])).map(x => { x = x.slice();
+    if (/^(Prepped lunch|Lunch)/.test(x[1])) { x[0] = 12*60+45; x[1] = "Lunch out: Alpaca"; x[4] = "Quarter dark chicken, rice, beans, plantains and a passion fruit juice. About 1,180 kcal, 49 g protein (a rough estimate, Alpaca has no official numbers). The juice is your one juice today. Tap to log it"; }
+    else if (x[1]==="Walk after lunch") x[0] = 13*60+15;
+    else if (/^Pre-workout/.test(x[1])) x[0] = 16*60+15;
+    else if (x[1]==="Protein after training") x[0] = 18*60+30;
+    else if (x[1]==="Mass shake") x[0] = 18*60+40;
+    else if (x[1]==="Posture") x[0] = 20*60+30;
+    return x; }); }
 function d30Fix(it, L) {   // Wed Dec 30 only: easy mile 9 am, pancakes, gym test day 5 pm, short cook 7:15 pm (he works in the afternoon, containers late)
   const out = it.filter(Boolean).filter(x => !/^Juice of the week/.test(x[1])).map(x => { x = x.slice();
     if (x[1]==="First meal prep") { x[0] = 21*60; x[1] = "Tonight's cook: beef pasta"; x[4] = "About 35 minutes. Just the beef pasta tonight, with 1/4 tsp salt in the sauce. Open Kitchen and tap Start cooking mode. Dinner comes straight out of it. The chicken moved to tomorrow at 10:30 am"; }
@@ -1617,7 +1627,7 @@ function routine(k) {
   if (sun || dow===3) it.push([L-50,"Fresh pillowcase","Tracking","S","Clean one tonight. Twice a week keeps oil off your skin"]);
   if (sun) it.push([W+18,"Weekly face photo","Tracking","S","Same spot, same light. Add it on the Face tab"]);
   if (k==="2027-01-02") it.push([11*60+30,"Grocery shop","Food","M","The Weekend page of your list, on Kitchen, Stock. You need chicken thighs, potatoes and green beans for tonight"],[19*60,"Cook the sheet-pan thighs","Food","M","Oven to 425 F. 2 lb thighs with oil, salt, pepper, garlic powder: 22 to 25 min, to 165 F. 3 lb cubed potatoes: 35 to 40 min. Green beans on the pan for the last 12 min. Half is dinner at 8, half is tomorrow\u2019s lunch"]);
-  if (k==="2026-12-31") it.push([10*60+30,"Chicken lunches, sandwiches and freak juice","Food","M","About 1 hour 45. The 4 honey garlic chicken lunches first, so lunch is ready, then 5 breakfast sandwiches for the freezer and the freak juice jug. Open Kitchen and tap Start cooking mode"]);
+  if (k==="2026-12-31") it.push([21*60,"Tonight's cook: chicken, sandwiches and freak juice","Food","M","About 1 hour 45, tonight at 9:00. The 4 honey garlic chicken lunches first, then 5 breakfast sandwiches for the freezer and the freak juice jug. Open Kitchen and tap Start cooking mode"]);
   if (k===FIRST_PREP) it.push([10*60+15,"First meal prep","Food","M","About 2 hours. Start once the containers arrive. Open Kitchen and tap Start cooking mode. Lunch comes out of it"]);
   if (sun) it.push([14*60+5,"Meal prep","Food","M","About 2 hours. Kitchen, Start cooking mode"+(juiceWk(k)[0]==="juice"?", juice jug included":"")+(k==="2027-01-03"?". Then weekly weigh-in average, plan the week":". Then groceries, weekly weigh-in average, plan the week")]);
   if (p.type!=="rest") {
@@ -1631,7 +1641,7 @@ function routine(k) {
   }
   if (dow===3 && k!==FIRST_PREP) it.push([L-200,"Second meal prep batch","Food","M",(k===FIRST_PREP?"About 50 min":"About 1 hour")+". Kitchen, Start cooking mode"]);
   if (k==="2026-12-29") it.push([19*60+30,"After the shop: put away and lay out","Food","S","Meat, eggs and dairy go in the fridge. Muffins and Ezekiel bread go in the freezer. Lay out the pans and tools for tomorrow\u2019s 10:30 am cook"]);
-  return (k===D30 ? d30Fix(it, L) : it.filter(Boolean)).map((x,i)=>({t:x[0],txt:x[1],tag:x[2],sz:x[3]||"S",sub:x[4]||"",id:"r"+x[1].slice(0,14).replace(/\W+/g,"")})).sort((a,b)=>a.t-b.t);
+  return (k===D30 ? d30Fix(it, L) : k==="2026-12-31" ? d31Fix(it) : it.filter(Boolean)).map((x,i)=>({t:x[0],txt:x[1],tag:x[2],sz:x[3]||"S",sub:x[4]||"",id:"r"+x[1].slice(0,14).replace(/\W+/g,"")})).sort((a,b)=>a.t-b.t);
 }
 
 /* ---------- progressive overload ---------- */
@@ -1899,7 +1909,7 @@ if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}};
 const snzDay = () => { if (SNZ.day!==todayKey()) SNZ = {day:todayKey(), u:{}}; };
 const snooze = (id,until) => { snzDay(); SNZ.u[id] = until; try { localStorage.setItem("promiseme.snz", JSON.stringify(SNZ)); } catch(e) {} };
 function stepMeal(r, k) { const mp = mealPlan(k), t = r.txt;
-  return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch/.test(t) ? mp[1] : /^Pancake stack/.test(t) ? "pmix" : /^Honey banana/.test(t) ? "hb" : /^Chick-fil-A/.test(t) ? "cfa" : /^Mass shake/.test(t) ? "shake" : /^Pre-workout|^Before lifting|^Afternoon banana/.test(t) ? "ban" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
+  return /Breakfast/.test(t) ? mp[0] : /^Prepped lunch|^Lunch out/.test(t) ? mp[1] : /^Pancake stack/.test(t) ? "pmix" : /^Honey banana/.test(t) ? "hb" : /^Chick-fil-A/.test(t) ? "cfa" : /^Mass shake/.test(t) ? "shake" : /^Pre-workout|^Before lifting|^Afternoon banana/.test(t) ? "ban" : /^Dinner/.test(t) ? mp[3] : /^Casein/.test(t) ? "casein" : null; }
 function stepWater(r) { return /^Bottle 1 done/.test(r.txt) ? 32 : /^Bottle 2 done/.test(r.txt) ? 64 : /^Bottle 3 done/.test(r.txt) ? 96 : null; }
 function questions(now, all) {
   snzDay(); const k = todayKey(); if ((cur!==k && !all) || preR(k)) return [];
@@ -2265,7 +2275,7 @@ function viewKitchen() {
   if (kview!=="stock") {
     const d = day(cur);
     (cur===FIRST_PREP || cur==="2026-12-31" ? ["sun"] : parse(cur).getDay()===3 ? ["wed","sun"] : ["sun","wed"]).forEach(pk => { const C = ckC(pk), done = d.done&&d.done["prep_"+pk], tt = C.steps.map(x=>x.t), sn = tt.filter((x,i)=>d.done&&d.done[pk+"_c"+i]).length, sv = ckGet("promiseme.cook", null), mid = sv && sv.pk===pk && sv.day===cur && sv.at>0;
-      h += '<section class="card"><div class="row">'+ring(tPct(sn,tt.length),"var(--good)",46,5,"","prep"+pk)+'<div class="grow"><div class="eyebrow">'+(pk==="wed"?"about 1 hour":cur===FIRST_PREP?"about 1 hour, tonight at 9:00":cur==="2026-12-31"?"about 50 minutes, 10:30 am":"about 2 hours")+'</div><h2>'+esc(C.n)+'</h2></div><span class="val">'+sn+' / '+tt.length+'</span></div><div class="ck-makes">Makes '+esc(C.makes.join(", "))+'.</div>'
+      h += '<section class="card"><div class="row">'+ring(tPct(sn,tt.length),"var(--good)",46,5,"","prep"+pk)+'<div class="grow"><div class="eyebrow">'+(pk==="wed"?"about 1 hour":cur===FIRST_PREP?"about 1 hour, tonight at 9:00":cur==="2026-12-31"?"about 1 hour 45, tonight at 9:00":"about 2 hours")+'</div><h2>'+esc(C.n)+'</h2></div><span class="val">'+sn+' / '+tt.length+'</span></div><div class="ck-makes">Makes '+esc(C.makes.join(", "))+'.</div>'
         + '<button class="btn red" data-a="cookOpen" data-p="'+pk+'">'+(mid?"Back to cooking mode":"Start cooking mode")+'</button><div class="ck-makes">One step at a time, with timers. Or tick the steps here.</div>'+tList(tt,pk+"_c",d.done)
         + '<button class="btn '+(done?"ghost":"solid")+'" data-a="prepDone" data-p="'+pk+'">'+(done?"Prep counted. Tap to undo":"Prep done: update my stock")+'</button></section>'; });
     h += '<section class="card"><h2>Recipes</h2>'+recipeGroups()+'<div class="small">Everything in one place: <a href="'+GUIDE+'" target="_blank" rel="noopener">Meal prep and shopping guide</a></div></section>';
@@ -2320,6 +2330,12 @@ function miniTrend(label, pts, unit, col) {
     + pts.map((p,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(i===n-1?3.4:2.2)+'" fill="'+col+'"/>').join("")+'</svg></div>'; }
 const TAPE = [["mWaist","Waist","waist"],["mChest","Chest","chest"],["mArm","Arm","arm"],["mThigh","Thigh","thigh"],["mNeck","Neck","neck"],["mSh","Shoulders","shoulders"]];
 const tapeGraphs = bl => '<div class="g-mts">'+TAPE.map(x=>miniTrend(x[1], bl.filter(e=>e[x[2]]>0).map(e=>({date:e.date,v:e[x[2]]})), "in", "var(--violet)")).join("")+'</div>';
+// Scan results follow his sync code (private doc meta/scans), so a new phone gets them. Photos stay on the device.
+function scanSync() { try { if (!db || !synced) return; const loc = scans(), rem = S.meta.scans||{}, out = {};
+  ["face","body"].forEach(k => { const by = {}; (Array.isArray(rem[k])?rem[k]:[]).concat(loc[k]).forEach(r => { if (r && r.date) by[r.date] = r; }); out[k] = Object.keys(by).sort().map(d=>by[d]).slice(-60); });
+  if (J(out)!==J(loc)) localStorage.setItem("promiseme.scan", J(out));
+  if (J(out)!==J({face:rem.face||[], body:rem.body||[]})) { S.meta.scans = out; save("meta/scans"); } } catch(e) {} }
+function scanPush() { try { if (!db || !synced) return; S.meta.scans = scans(); save("meta/scans"); } catch(e) {} }
 function scanImport() { const q = S.meta.scanin; if (!q || !Array.isArray(q.items) || !q.items.length) return; let n = 0;
   q.items.forEach(it => { if (!it || !SCAN[it.kind] || !/^\d{4}-\d\d-\d\d$/.test(it.date||"")) return; const r = scanParse(it.kind, it.raw); if (!r) return; r.date = it.date; if (!scans()[it.kind].some(x=>x.date===r.date)) { if (scanSave(it.kind, r)) n++; } else n++; });
   if (n>=q.items.length) { S.meta.scanin = {done:todayKey()}; save("meta/scanin"); } }
@@ -2328,7 +2344,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 136;
+const APP_V = 137;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2410,7 +2426,7 @@ function scanParse(kind, o) {
   if (!o || !Array.isArray(o.body)) return; let ch = false; o.body.forEach(r => { if (r && r.date==="2026-12-30" && r.m && r.m.legs===5) { delete r.m.legs; ch = true; } }); if (ch) localStorage.setItem("promiseme.scan", JSON.stringify(o)); } catch(e) {} })();
 let scanOld = ""; const scanDraft = {};
 document.addEventListener("input", e => { const t = e.target; if (t && t.id && t.id.indexOf("scanTxt")===0) scanDraft[t.id.slice(7)] = t.value; });
-function scanSave(kind, r) { const all = scans(); all[kind] = all[kind].filter(x=>x.date!==r.date).concat([r]).sort((a,b)=>a.date<b.date?-1:1).slice(-60); try { localStorage.setItem("promiseme.scan", J(all)); return true; } catch(e) { return false; } }
+function scanSave(kind, r) { const all = scans(); all[kind] = all[kind].filter(x=>x.date!==r.date).concat([r]).sort((a,b)=>a.date<b.date?-1:1).slice(-60); try { localStorage.setItem("promiseme.scan", J(all)); scanPush(); return true; } catch(e) { return false; } }
 const dataBlob = d => { const bin = atob(d.split(",")[1]), u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return new Blob([u], {type:"image/jpeg"}); };
 async function scanRun(kind, files) {
   scanBusy = kind; scanMsg[kind] = ""; render();
@@ -2776,17 +2792,17 @@ function ckSplit(tonight) {   // Dec 30 night: chicken + pasta. Dec 31 morning: 
     : [cut(S_[0], /big pot/, {t:"Oven on, quinoa on"}), cut(S_[1], /Dice the onion/, {t:"Chop the veg and garlic"}), S_[2],
       {t:"Flip the chicken", at:32, d:["When the chicken timer rings: flip the chicken pieces, stir the veg, slide both pans back in and start the second timer."], tm:[["chicken and veg out",10]]},
       S_[5], S_[7], S_[8]].concat(S_.slice(9,13)), last = S_[S_.length-1];
-  const st = pick.map(x => Object.assign({}, x, {d:x.d.map(ns)})).concat([Object.assign({}, last, {d:last.d.map(y => y==="STORE" ? (tonight ? "Tonight's pasta goes on your plate. The other 2 pastas go in the fridge for Thursday and Friday. "+BOX : "Fridge: 3 chicken lunches for today, Friday and Saturday, plus 1 spare, and the juice jug, good for 4 days. Freezer: all 5 sandwiches, wrapped. "+BOX) : y)})]);
+  const st = pick.map(x => Object.assign({}, x, {d:x.d.map(ns)})).concat([Object.assign({}, last, {d:last.d.map(y => y==="STORE" ? (tonight ? "Tonight's pasta goes on your plate. The other 2 pastas go in the fridge for Thursday and Friday. "+BOX : "Fridge: 2 chicken lunches for Friday and Saturday, plus 2 spare, and the juice jug, good for 4 days. Freezer: all 5 sandwiches, wrapped. "+BOX) : y)})]);
   if (tonight) return {stock:"sun", n:"Tonight's cook: beef pasta", intro:"About 35 minutes, one pot and one pan. The chicken lunches moved to tomorrow morning. Safe temperature: ground beef 160 F. Salt tonight: 1/4 tsp for the whole pan, stirred into the sauce after you taste it. None in the pasta water. "+BOX,
     makes:["3 beef chickpea pasta dinners: one for tonight, two for the fridge"],
     gear:["Big pot with a lid, and a colander","Big pan","1 big bowl","Cutting board, sharp knife, spatula","Meat thermometer","2 containers, or covered bowls or freezer bags"],
     out:["Ground beef 93/7: 1.5 lb","Chickpea pasta: one 16 oz box (or two 8 oz boxes)","Marinara: one 24 oz jar","1 yellow onion, 1 zucchini, 8 oz mushrooms","Spinach: 2 big handfuls","Salt (1/4 tsp), pepper, garlic powder"], steps:st,
     end:["Dinner tonight is one pasta, hot from the pan.","Thursday and Friday dinner: the pasta in the fridge.","Tomorrow at 10:30 am: the chicken lunches first, then the breakfast sandwiches and the freak juice.","Fridge meal: crack the lid, microwave 2 to 3 minutes, stir halfway, until steaming hot all the way through."]};
-  return {stock:"sun", n:"Chicken lunches, sandwiches and freak juice", intro:"About 1 hour 45. Eat breakfast first. The chicken goes first so lunch is ready. The timers here only ring while the app is open, so set the same timer on your phone as a backup. Safe temperatures: chicken 165 F, steak 145 F. "+BOX,
+  return {stock:"sun", n:"Tonight's cook: chicken, sandwiches and freak juice", intro:"About 1 hour 45. The chicken goes first. The timers here only ring while the app is open, so set the same timer on your phone as a backup. Safe temperatures: chicken 165 F, steak 145 F. "+BOX,
     makes:["4 honey garlic chicken lunches with quinoa, broccoli and carrots","5 steak, egg and cheese muffin sandwiches","1 jug of freak juice, about 48 oz"],
     gear:["2 sheet pans, lined with foil or parchment","Big pan","Rice cooker (or a pot with a lid)","Fine sieve for rinsing quinoa","1 big bowl and 2 small bowls","Cutting board, sharp knife, spatula, tongs","Measuring cups and spoons","Meat thermometer","4 containers, or covered bowls and freezer bags","Foil or parchment and gallon freezer bags","Blender, nut-milk bag, a big bowl and the glass jug","Tape and a marker for labels, paper towels"],
     out:["Chicken thighs, boneless skinless: 3 lb","Quinoa: 2 cups dry","Broccoli: 1 frozen bag or 1 large head. Carrots: 4","Garlic: 8 to 10 cloves. Parsley: a small handful","Honey, coconut aminos, apple cider vinegar, red pepper flakes","Top sirloin steak: 1.5 lb","Bacon: 5 slices","Eggs: 10","Ezekiel English muffins: 5","Cheddar: 5 slices","Olive or avocado oil, salt, pepper, garlic powder","Freak juice: 3 cups watermelon, 2 beets, 1.5 cups red grapes, 2 oranges, 1/2 cucumber, 1 apple, 2 limes, 1 inch ginger, 1 inch turmeric (or 1/2 tsp ground), black pepper"], steps:st,
-    end:["Lunch today, Friday and Saturday: the chicken. One spare.","Friday and Saturday breakfast: a sandwich from the freezer. The other 3 are for Monday to Wednesday.","The juice jug covers today to Sunday, 10 oz a day at 2 pm.","Fridge meal: crack the lid, microwave 2 to 3 minutes, stir halfway, until steaming hot.","Sandwich: unwrap it, wrap it in a damp paper towel, microwave 2 to 2.5 minutes, flipping halfway. Eat it with a quarter avocado."]}; }
+    end:["Friday and Saturday lunch: the chicken. Two spare.","Friday and Saturday breakfast: a sandwich from the freezer. The other 3 are for Monday to Wednesday.","The juice jug covers Friday to Sunday, 10 oz a day at 2 pm.","Fridge meal: crack the lid, microwave 2 to 3 minutes, stir halfway, until steaming hot.","Sandwich: unwrap it, wrap it in a damp paper towel, microwave 2 to 2.5 minutes, flipping halfway. Eat it with a quarter avocado."]}; }
 function ckC(pk) {
   if (pk==="wed" && cur===FIRST_PREP) { const C = JSON.parse(JSON.stringify(CK_WED)), L = C.steps.length-1;
     C.n = "Wednesday night prep"; C.intro = "About 50 minutes. It makes Saturday and Sunday lunches and the quinoa for Thursday, Friday and Saturday dinners. The timers here only ring while the app is open, so set the same timer on your phone as a backup.";
@@ -3050,7 +3066,7 @@ const A = {
   scanPasteOpen(b){ scanPaste = scanPaste===b.dataset.k ? "" : b.dataset.k; render(); },
   scanPasteSave(b){ const k = b.dataset.k, r = scanParse(k, ($("scanTxt"+k)||{}).value||""); if (!r) { scanMsg[k] = "Could not find the scores in that. Copy Claude's whole reply and paste it again."; render(); return; } scanSave(k, r); scanPaste = ""; scanDraft[k] = ""; scanMsg[k] = ""; toast("Scan saved on this phone"); render(); },
   async scanCopy(b){ const r = scans()[b.dataset.k].slice(-1)[0]; if (!r) return; try { await navigator.clipboard.writeText(J({ok:true,scores:r.m,overall:r.over,strengths:r.str,weaknesses:r.weak,fixes:r.fix,note:r.note})); toast("Copied"); } catch(e) { toast("Copying was blocked here"); } },
-  scanDel(b){ const k = b.dataset.k, all = scans(); all[k].pop(); try { localStorage.setItem("promiseme.scan", J(all)); } catch(e) {} toast("Scan deleted"); render(); },
+  scanDel(b){ const k = b.dataset.k, all = scans(); all[k].pop(); try { localStorage.setItem("promiseme.scan", J(all)); scanPush(); } catch(e) {} toast("Scan deleted"); render(); },
   scanSend(b){ const k = b.dataset.k, set = scanPics(k), last = set.length ? set[0].p : null;
     if (!last) { scanMsg[k] = "Add this week's photo first, in the "+(k==="face"?"Weekly photo":"Weekly body photos")+" card."; render(); return; }
     const files = set.map((y,i)=>new File([dataBlob(y.p.data)], k+"-"+y.p.date+"-"+(i+1)+".jpg", {type:"image/jpeg"})), txt = scanFull(k);
