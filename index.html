@@ -2306,7 +2306,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 125;
+const APP_V = 126;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2888,7 +2888,7 @@ const GY = {
     let best = 0, had = false; for (const k in S.lifts) ((S.lifts[k].ex||{})[id]||[]).forEach(x => { if (x&&x.r>0) { best = Math.max(best,e1rm(x)); if (k!==cur) had = true; } });
     const isPR = had && w>0 && e1rm({w:w,r:r})>best+0.01;
     editLift(cur, L => { const a = L.ex[id]||[]; while (a.length<i) a.push(null); a[i] = {w:w||0,r:Math.round(r)}; L.ex[id] = a; L.workout = plan(cur).workout; });
-    const done = gyN(row)>=row[1], nx = done ? gyNext(gym.at) : gym.at, sec = plan(cur).workout==="test" ? 60 : e.big ? 150 : 75;
+    const done = gyN(row)>=row[1], nx = done ? gyNext(gym.at) : gym.at, sec = 150;
     if (nx>=wo.ex.length) { gym.rest = null; gym.at = nx; }
     else { gym.rest = {end:Date.now()+sec*1000, go: done ? "start "+EX[wo.ex[nx][0]].n : "set "+(gyN(row)+1)+" of "+row[1]+", "+e.n}; gym.at = nx; }
     gySave(); toast(isPR ? "New best: "+e.n.split(" (")[0] : "Set logged"); if (isPR) confetti(60); else confetti(9); render(); renderGym(); const bd = $("gyBody"); if (bd) bd.scrollTop = 0; },
