@@ -1549,7 +1549,7 @@ function brkT(k) { if (k===D30) return 9*60+45; const s = settings(), W = mins(s
 const dinT = (k,T) => k==="2027-01-02" ? 20*60 : k==="2026-12-30" ? 22*60 : Math.max(T+180,19*60);
 function d30Fix(it, L) {   // Wed Dec 30 only: easy mile 9 am, pancakes, gym test day 5 pm, short cook 7:15 pm (he works in the afternoon, containers late)
   const out = it.filter(Boolean).filter(x => !/^Juice of the week/.test(x[1])).map(x => { x = x.slice();
-    if (x[1]==="First meal prep") { x[0] = 21*60; x[1] = "Tonight's cook: beef pasta"; x[4] = "About 35 minutes. Just the beef pasta tonight, no added salt. Open Kitchen and tap Start cooking mode. Dinner comes straight out of it. The chicken moved to tomorrow at 10:30 am"; }
+    if (x[1]==="First meal prep") { x[0] = 21*60; x[1] = "Tonight's cook: beef pasta"; x[4] = "About 35 minutes. Just the beef pasta tonight, with 1/4 tsp salt in the sauce. Open Kitchen and tap Start cooking mode. Dinner comes straight out of it. The chicken moved to tomorrow at 10:30 am"; }
     else if (/^(Prepped lunch|Lunch)/.test(x[1])) { x[0] = 13*60; x[1] = "Lunch: 3 scrambled eggs, 2 Ezekiel toast, Oikos yogurt bowl"; x[4] = "Quick lunch before work, by 3:00 at the latest. The chicken lunches start tomorrow"; }
     else if (x[1]==="Walk after lunch") x[0] = 13*60+30;
     else if (x[1]==="Protein after training") x[0] = 20*60+30;
@@ -2326,7 +2326,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 134;
+const APP_V = 135;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2760,7 +2760,7 @@ const CK_STEPS = [{"t": "Oven on, quinoa on, pasta water on", "at": 0, "d": ["Tu
 function ckSplit(tonight) {   // Dec 30 night: chicken + pasta. Dec 31 morning: sandwiches + freak juice.
   const NS = [["toss the chicken with 1 tbsp oil, a few pinches of salt and pepper, and 3 tbsp tapioca starch until every piece is coated.","pat the chicken dry with paper towels, then toss it with 1 tbsp oil and a few pinches of salt and pepper. No starch this week: the store had none."],["Simmer on medium for 3 to 4 minutes, stirring, until it coats the back of a spoon.","Simmer on medium for 5 to 6 minutes, stirring, until it coats the back of a spoon. It is a little longer this week because there is no starch on the chicken."]], ns0 = y => NS.reduce((z,r)=>z.replace(r[0],r[1]), y);
   // Dec 30 only: no added salt in tonight's cooking
-  const noSalt = y => y.replace(", add a big pinch of salt,", ", no salt tonight,").replace(" and a pinch of salt,", ",").replace(/a few pinches of salt and pepper/g, "a few pinches of pepper (no salt tonight)");
+  const noSalt = y => y.replace(", add a big pinch of salt,", ", no salt in the water tonight,").replace(" and a pinch of salt,", ",").replace(/a few pinches of salt and pepper/g, "a few pinches of pepper (the salt goes in with the sauce)").replace("start the simmer timer.", "start the simmer timer. Taste the sauce, then stir in up to 1/4 tsp salt for the whole pan. That is all the salt tonight.");
   const ns = y => tonight ? noSalt(ns0(y)) : ns0(y);
   const BOX = "No containers yet? Use bowls covered with a plate or foil, or gallon freezer bags laid flat. Move the food into the containers when they arrive.";
   // juan, Dec 30 night: "lets j do pasta for now". Tonight = beef pasta only; the chicken moved to the front of the Dec 31 cook.
@@ -2775,10 +2775,10 @@ function ckSplit(tonight) {   // Dec 30 night: chicken + pasta. Dec 31 morning: 
       {t:"Flip the chicken", at:32, d:["When the chicken timer rings: flip the chicken pieces, stir the veg, slide both pans back in and start the second timer."], tm:[["chicken and veg out",10]]},
       S_[5], S_[7], S_[8]].concat(S_.slice(9,13)), last = S_[S_.length-1];
   const st = pick.map(x => Object.assign({}, x, {d:x.d.map(ns)})).concat([Object.assign({}, last, {d:last.d.map(y => y==="STORE" ? (tonight ? "Tonight's pasta goes on your plate. The other 2 pastas go in the fridge for Thursday and Friday. "+BOX : "Fridge: 3 chicken lunches for today, Friday and Saturday, plus 1 spare, and the juice jug, good for 4 days. Freezer: all 5 sandwiches, wrapped. "+BOX) : y)})]);
-  if (tonight) return {stock:"sun", n:"Tonight's cook: beef pasta", intro:"About 35 minutes, one pot and one pan. The chicken lunches moved to tomorrow morning. Safe temperature: ground beef 160 F. Add no salt tonight: the marinara already has some. "+BOX,
+  if (tonight) return {stock:"sun", n:"Tonight's cook: beef pasta", intro:"About 35 minutes, one pot and one pan. The chicken lunches moved to tomorrow morning. Safe temperature: ground beef 160 F. Salt tonight: 1/4 tsp for the whole pan, stirred into the sauce after you taste it. None in the pasta water. "+BOX,
     makes:["3 beef chickpea pasta dinners: one for tonight, two for the fridge"],
     gear:["Big pot with a lid, and a colander","Big pan","1 big bowl","Cutting board, sharp knife, spatula","Meat thermometer","2 containers, or covered bowls or freezer bags"],
-    out:["Ground beef 93/7: 1.5 lb","Chickpea pasta: one 16 oz box (or two 8 oz boxes)","Marinara: one 24 oz jar","1 yellow onion, 1 zucchini, 8 oz mushrooms","Spinach: 2 big handfuls","Pepper, garlic powder (no salt tonight)"], steps:st,
+    out:["Ground beef 93/7: 1.5 lb","Chickpea pasta: one 16 oz box (or two 8 oz boxes)","Marinara: one 24 oz jar","1 yellow onion, 1 zucchini, 8 oz mushrooms","Spinach: 2 big handfuls","Salt (1/4 tsp), pepper, garlic powder"], steps:st,
     end:["Dinner tonight is one pasta, hot from the pan.","Thursday and Friday dinner: the pasta in the fridge.","Tomorrow at 10:30 am: the chicken lunches first, then the breakfast sandwiches and the freak juice.","Fridge meal: crack the lid, microwave 2 to 3 minutes, stir halfway, until steaming hot all the way through."]};
   return {stock:"sun", n:"Chicken lunches, sandwiches and freak juice", intro:"About 1 hour 45. Eat breakfast first. The chicken goes first so lunch is ready. The timers here only ring while the app is open, so set the same timer on your phone as a backup. Safe temperatures: chicken 165 F, steak 145 F. "+BOX,
     makes:["4 honey garlic chicken lunches with quinoa, broccoli and carrots","5 steak, egg and cheese muffin sandwiches","1 jug of freak juice, about 48 oz"],
