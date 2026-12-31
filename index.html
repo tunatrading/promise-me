@@ -2344,7 +2344,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 141;
+const APP_V = 142;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2800,7 +2800,7 @@ function ckSplit(tonight) {   // Dec 30 night: chicken + pasta. Dec 31 morning: 
     gear:["Big pot with a lid, and a colander","Big pan","1 big bowl","Cutting board, sharp knife, spatula","Meat thermometer","2 containers, or covered bowls or freezer bags"],
     out:["Ground beef 93/7: 1.5 lb","Chickpea pasta: one 16 oz box (or two 8 oz boxes)","Marinara: one 24 oz jar","1 yellow onion, 1 zucchini, 8 oz mushrooms","Spinach: 2 big handfuls","Salt (1/4 tsp), pepper, garlic powder"], steps:st,
     end:["Dinner tonight is one pasta, hot from the pan.","Thursday and Friday dinner: the pasta in the fridge.","Tomorrow at 10:30 am: the chicken lunches first, then the breakfast sandwiches and the freak juice.","Fridge meal: crack the lid, microwave 2 to 3 minutes, stir halfway, until steaming hot all the way through."]};
-  if (sj) return {stock:"sun", n:"Sandwiches and freak juice", intro:"About 50 minutes. The timers here only ring while the app is open, so set the same timer on your phone as a backup. Safe temperature: steak 145 F. "+BOX,
+  if (sj) return {stock:"sun", n:"Sandwiches and freak juice", intro:"About 50 minutes. One egg short? 9 eggs in the sandwiches is fine. The timers here only ring while the app is open, so set the same timer on your phone as a backup. Safe temperature: steak 145 F. "+BOX,
     makes:["5 steak, egg and cheese muffin sandwiches","1 jug of freak juice, about 48 oz"],
     gear:["Big pan","1 sheet pan","Cutting board, sharp knife, spatula, tongs","Meat thermometer","Foil or parchment and gallon freezer bags","Blender, nut-milk bag, a big bowl and the glass jug","Tape and a marker for labels, paper towels"],
     out:["Top sirloin steak: 1.5 lb","Bacon: 5 slices","Eggs: 10","Ezekiel English muffins: 5","Cheddar: 5 slices","Olive or avocado oil, salt, pepper, garlic powder","Freak juice: 3 cups watermelon, 2 beets, 1.5 cups red grapes, 2 oranges, 1/2 cucumber, 1 apple, 2 limes, 1 inch ginger, 1 inch turmeric (or 1/2 tsp ground), black pepper"], steps:st,
