@@ -44,6 +44,8 @@ h1{font:800 24px/1.05 var(--display);margin:2px 0 0}
 h2{font:700 19px/1.15 var(--display);margin:0;text-wrap:balance}
 .nav-btn{width:44px;height:44px;border:0;background:var(--paper);border-radius:50%;font:700 22px/1 var(--display);color:var(--marker)}
 .nav-btn:disabled{opacity:.35}
+#offDay{display:block;width:100%;border:0;padding:11px 14px;background:#f5b400;color:#1a1300;font:700 14px/1.25 var(--body,inherit);text-align:center}
+#offDay[hidden]{display:none}
 .sync{font-size:11px;color:var(--mute);margin-top:3px}
 main{flex:1;overflow-y:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:14px}
 .card{background:var(--card);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
@@ -913,6 +915,7 @@ main.enter .t-st{animation:t-in .26s var(--ease) both;animation-delay:calc(var(-
     </div>
     <button class="nav-btn" id="nextDay" aria-label="Next day">&#8250;</button>
   </header>
+  <button id="offDay" hidden></button>
   <main id="view"></main>
   <div id="timer" hidden>
     <span class="num" id="timerNum">0:00</span>
@@ -1453,6 +1456,12 @@ function stravaReturn() {       // Strava sends the browser back here with ?code
 function migGlass() { try { if (localStorage.getItem("promiseme.mig113") || (db && !synced)) return; localStorage.setItem("promiseme.mig113","1"); } catch(e) { return; }
   Object.keys(S.days).filter(k=>k>="2026-12-30").forEach(k => { const l = (S.days[k].wlog||[]); if (l[0]!==16) return;
     editDay(k, d => { const w = d.wlog.slice(1); if (w[0]===16) w[0] = 32; d.wlog = w; d.water = 16 + w.reduce((a,b)=>a+b,0); d.glass = true; }); }); }
+function mig149() {   // Jan 1: his morning (run, weight, wake) was logged on the Jan 2 page; he asked to move it to today
+  try { if (localStorage.getItem("promiseme.mig149") || (db && !synced)) return; localStorage.setItem("promiseme.mig149","1"); } catch(e) { return; }
+  const a = "2027-01-01", b = "2027-01-02", o = S.days[b]; if (todayKey()!==a || !o || !(o.run || o.weight!=null)) return;
+  const run = o.run, w = o.weight;
+  editDay(a, d => { if (run && !(d.run&&d.run.dist)) d.run = clone(run); if (w!=null && d.weight==null) d.weight = w; d.done = d.done||{}; d.done.rWake = true; });
+  editDay(b, d => { ["run","weight","glass","water","wlog","done"].forEach(x => delete d[x]); }); }
 function migPrep() {
   try { if (localStorage.getItem("promiseme.mig86")) return; let ch = false;
     Object.keys(S.days||{}).filter(k=>k<"2026-12-29").forEach(k => { const dn = (S.days[k]||{}).done||{}, hit = Object.keys(dn).filter(x=>/^(prep_)?(sun|wed)\d*$/.test(x)); if (!hit.length) return;
@@ -1466,7 +1475,7 @@ async function initSync() {
   try { db = PM ? remoteDb() : await (window.claude && window.claude.use ? window.claude.use("db") : null); } catch(e) { db = null; }
   if (db) await pull();
   clearTimeout(slow);
-  migPrep(); migGlass();
+  migPrep(); migGlass(); mig149();
   stravaSync(); scanSrvCheck(); pushHeal();
 }
 document.addEventListener("visibilitychange", () => {
@@ -1475,7 +1484,7 @@ document.addEventListener("visibilitychange", () => {
   stravaSync();
   const tk = todayKey();
   if (tk !== seenToday) { if (cur === seenToday) cur = tk; seenToday = tk; render(); }
-  else if (cur !== tk && Date.now()-lastTouch > 4*3600e3) { cur = tk; render(); }
+  else if (cur !== tk && Date.now()-lastTouch > 10*60e3) { cur = tk; render(); }
 });
 let seenToday = todayKey();
 let lastTouch = Date.now();
@@ -2045,6 +2054,7 @@ function bodyCard() {
 function header() {
   const d = parse(cur), w = weekOf(cur), t = todayKey();
   $("dateLbl").textContent = (cur===t?"Today · ":"")+DOW[d.getDay()]+" "+MON[d.getMonth()]+" "+d.getDate();
+  { const o = $("offDay"), off = cur!==t; o.hidden = !off; if (off) o.textContent = "Not today: this is "+DOW[d.getDay()]+" "+MON[d.getMonth()]+" "+d.getDate()+(cur>t?" (a future day)":"")+". Tap to go back to today."; }
   const toRace = daysBetween(d, RACE);
   $("weekLbl").textContent = cur<key(START) ? "Starts Tue Dec 29 · "+daysBetween(parse(todayKey()),START)+" days to go" : w<=16 ? "Week "+w+" of 16 · "+(toRace>0?toRace+" days to race":toRace===0?"Race day":"Race done") : "After the race";
   $("nextDay").disabled = cur>=addDays(t,45);
@@ -2356,7 +2366,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 148;
+const APP_V = 149;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -3192,6 +3202,7 @@ $("view").addEventListener("change", e => { const t = e.target; if (t.dataset.c!
   const n = document.getElementById("ciN"), dd = day(cur).checkin||{}; if (n) n.textContent = ciNeed(c).filter(i=>ciHas(dd,i)).length+" / "+ciNeed(c).length; });
 $("view").addEventListener("change", e => { if (e.target.dataset.c==="swap") act(()=>editDay(cur,d=>{ if (e.target.value) d.wo=e.target.value; else delete d.wo; })); });
 document.querySelector(".tabs").addEventListener("click", e => { const b=e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
+$("offDay").addEventListener("click", () => { cur = todayKey(); render(); });
 $("prevDay").addEventListener("click", () => { cur = addDays(cur,-1); render(); });
 $("nextDay").addEventListener("click", () => { if (cur<addDays(todayKey(),45)) { cur = addDays(cur,1); render(); } });
 
