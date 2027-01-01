@@ -1056,11 +1056,13 @@ const JROT = [["juice","Freak juice","10 oz from the fridge jug"],["wbs","Wild b
 const juiceWk = k => JROT[((Math.floor(daysBetween(parse("2026-12-27"),parse(k))/7)%6)+6)%6];
 const protNow = k => Math.floor(daysBetween(parse("2026-12-28"),parse(k))/14)%2===0 ? ["whey","1 scoop whey in 10-12 oz water, within the hour"] : ["Vega","1.5 scoops Vega Sport in 10-12 oz water, within the hour"];
 const mins24 = t => { const m = /^(\d+):(\d+) (am|pm)$/.exec(t); return m ? ((+m[1])%12+(m[3]==="pm"?12:0))*60+(+m[2]) : 600; };
+const SPLIT_HOLD = ["Split-stance hold","30 s each leg","One foot in front, feet close to one line, grip the floor with your toes, back heel up","Barefoot, next to a wall for balance. Front foot flat with the toes gripping the floor, back heel high. Bend both knees and hold still, body tall. Go only as deep as is comfortable. From patrickogorman1's session with trainer Kadour Ziani. The 30 seconds is our pick, he gives no time."];
+const PD = k => k<"2027-01-01" ? POSTURE_DAILY : POSTURE_DAILY.map((x,i) => i===3 ? SPLIT_HOLD : x);   // juan, Jan 1 reel DfnG5xLJSri: replaces toe walks (same tick id q3), earlier days keep toe walks
 function postureCard(d, fold) {
-  const nQ = POSTURE_DAILY.filter((x,i)=>d.done&&d.done["q"+i]).length;
-    return '<section class="card" id="postureCard"'+(fold?' data-fold="posture"':'')+'><div class="row">'+ring(tPct(nQ,POSTURE_DAILY.length),nQ===POSTURE_DAILY.length?"var(--good)":"var(--sky)",46,5,"","pq")+'<div class="grow"><span class="eyebrow">Every day, 8 minutes</span><h2>Posture</h2></div><span class="val">'+nQ+' / '+POSTURE_DAILY.length+'</span></div><ol class="g-plist">'
-      + POSTURE_DAILY.map((x,i)=>{ const on=d.done&&d.done["q"+i]; return '<li class="'+(on?"done":"")+'"><span class="g-pn">'+(i+1)+'</span><span class="txt"><b>'+esc(x[0])+' <span class="g-dose">'+esc(x[1])+'</span></b><span class="small mute">'+esc(x[2])+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="q'+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
-      + '<details class="tip"><summary>More detail and demo videos</summary><ul class="g-plan">'+POSTURE_DAILY.map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[3])+'</span>'+demo(x[0])+'</li>').join("")+'</ul></details>'
+  const nQ = PD(cur).filter((x,i)=>d.done&&d.done["q"+i]).length;
+    return '<section class="card" id="postureCard"'+(fold?' data-fold="posture"':'')+'><div class="row">'+ring(tPct(nQ,PD(cur).length),nQ===PD(cur).length?"var(--good)":"var(--sky)",46,5,"","pq")+'<div class="grow"><span class="eyebrow">Every day, 8 minutes</span><h2>Posture</h2></div><span class="val">'+nQ+' / '+PD(cur).length+'</span></div><ol class="g-plist">'
+      + PD(cur).map((x,i)=>{ const on=d.done&&d.done["q"+i]; return '<li class="'+(on?"done":"")+'"><span class="g-pn">'+(i+1)+'</span><span class="txt"><b>'+esc(x[0])+' <span class="g-dose">'+esc(x[1])+'</span></b><span class="small mute">'+esc(x[2])+'</span></span><button class="chk'+(on?" on":"")+'" data-a="step" data-id="q'+i+'" aria-label="Mark done">&#10003;</button></li>'; }).join("")+'</ol>'
+      + '<details class="tip"><summary>More detail and demo videos</summary><ul class="g-plan">'+PD(cur).map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[3])+'</span>'+demo(x[0])+'</li>').join("")+'</ul></details>'
       + '<details class="tip"><summary>What this does, honestly</summary><ul class="g-plan"><li><b>It will not grow bone</b><span>At 21 your growth plates are closed. No exercise, hang or gummy changes that.</span></li><li><b>What you can get back</b><span>Your spine squashes about 1 percent through the day, and slouching hides more. Standing tall, hanging and loose hips can show roughly 1 cm you already have.</span></li><li><b>Pelvic tilt</b><span>Some forward tilt is normal. Each degree is worth about 1 mm of height, so nobody gains inches from fixing it.</span></li><li><b>Left out</b><span>Paid height courses, the Achilles growth spurt claim, box drop landings on top of your run plan, and drinking 2 liters of salted water.</span></li></ul></details></section>';
 }
 const POSTURE_BOARD = [
@@ -1929,7 +1931,7 @@ function coach() {
   if (pendingIdeas().length) attn.push(["New meal ideas: "+pendingIdeas().length,"goFood",""]);
   if (shopN.length) attn.push(["Groceries: "+shopN.length+" low","goShop",""]);
   const weak = bodyRanks().filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc);
-  { const dq = day(cur).done||{}, nq = POSTURE_DAILY.filter((x,i)=>dq["q"+i]).length; if (nq<POSTURE_DAILY.length) attn.unshift(["Posture: "+nq+" / "+POSTURE_DAILY.length,"goPosture",""]); }
+  { const dq = day(cur).done||{}, nq = PD(cur).filter((x,i)=>dq["q"+i]).length; if (nq<PD(cur).length) attn.unshift(["Posture: "+nq+" / "+PD(cur).length,"goPosture",""]); }
   { const cd = carbDay(cur); if (cd) attn.unshift([CARB[cd].n,"goFood",""]); }
   { const cc = ciCfg(); if (cc && cur===todayKey() && ciLate() && !ciNeed(cc).every(i=>ciHas(day(cur).checkin||{},i))) attn.unshift([CI_TITLE,"goCheckin",""]); }
   if (weak.length>1) attn.push(["Weakest: "+weak[0].n,"goProgress",""]);
@@ -2381,7 +2383,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 155;
+const APP_V = 156;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
