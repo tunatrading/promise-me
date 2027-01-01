@@ -1199,7 +1199,8 @@ function plantAdd(slot, k) { if (k<key(START)) return ""; const dow = parse(k).g
 const plantTxt = (slot, k) => { const t = plantAdd(slot, k); return t ? ". Add "+t : ""; };
 const WEEK1 = {"2026-12-29":["eggs1","left",null,"eggs2"],"2026-12-30":["pancakes","eggs3","cfa","pasta"],"2026-12-31":["eggs1","pasta",null,"hg"],"2027-01-01":["pancakes_w","hg",null,"pasta"],"2027-01-02":["bagel","hg_toast",null,"sheet_gb"],"2027-01-03":[null,"sheet_left"]};
 const FIRST_PREP = "2026-12-30";   // the first big cook (moved from Dec 29: he shopped that afternoon)
-function mealPlan(k) { const mp = mealPlan0(k), cd = carbDay(k); const w1 = WEEK1[k]; if (w1) w1.forEach((id,i) => { if (id) mp[i] = id; });   // the first week, shifted by the late shop
+function mealPlan(k) { const mp = mealPlan0(k), cd = carbDay(k); const w1 = WEEK1[k]; if (w1) w1.forEach((id,i) => { if (id) mp[i] = id; }); if (k==="2027-01-02" && sjDay(k)) mp[0] = "eggs1";   // no sandwiches yet if the Jan 1 cook was skipped
+    // the first week, shifted by the late shop
   return cd ? mp.map(id => CARB_SWAP[cd][id]||id) : mp; }
 function mealPlan0(k) {
   const d = parse(k), dow = d.getDay(), mp = MEALPLAN[dow].slice(), rot = rotation(); if (!rot.length) return mp;
@@ -1671,6 +1672,7 @@ function routine(k) {
 /* juan, Jan 1: creatine every day, rest days too. One tappable "Creatine" step a day from Jan 1, beside the step that used to carry it. */
 function crDaily(k, it, B) {
   if (k<"2027-01-01" || k===SETUP_DAY) return it;
+  if (k==="2027-01-02" && sjDay(k)) it.forEach(x => { if (/^Juice of the week/.test(x[1])) x[4] = "Only if the jug is made. If you have not cooked yet, skip the juice today. "+(x[4]||""); else if (/^Breakfast/.test(x[1])) x[4] = (x[4]?x[4]+". ":"")+"Backup breakfast, because the sandwiches are not made yet"; });
   const CR = /\.? ?Creatine 5 g \(2 level tsp, per your label\)( in water)?|\.? ?No creatine on rest days/; let at = null;
   it.forEach(x => { const had = / \+ creatine$/.test(x[1]) || CR.test(x[4]||""); if (!had || /^Creatine$/.test(x[1])) return;
     if (at==null) at = x[0]+1; x[1] = x[1].replace(/ \+ creatine$/,""); x[4] = (x[4]||"").replace(CR,""); });
@@ -2379,7 +2381,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 154;
+const APP_V = 155;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
