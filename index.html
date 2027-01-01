@@ -1131,6 +1131,7 @@ const MEALS = {
   cfa:{n:"Chick-fil-A Deluxe sandwich, medium fries, diet lemonade",k:970,p:39,f:47,u:{}},
   eggs3:{n:"3 scrambled eggs, 2 Ezekiel toast, Oikos yogurt bowl",k:530,p:46,f:17,u:{eggs:3,bread:2}},
   eggs2:{n:"4 scrambled eggs, 2 Ezekiel toast, Oikos yogurt bowl",k:600,p:52,f:22,u:{eggs:4,bread:2}},
+  eggs1b:{n:"3 scrambled eggs, 2 Ezekiel toast, 1/4 avocado, banana, Fairlife milk",k:640,p:38,f:25,u:{eggs:3,bread:2,banana:1,milk:0.15}},   // Jan 1: one egg short for the sandwiches
   eggs1:{n:"4 scrambled eggs, 2 Ezekiel toast, 1/4 avocado, banana, Fairlife milk",k:710,p:44,f:30,u:{eggs:4,bread:2,banana:1,milk:0.15}},
   eggs:{n:"4-egg veggie scramble (pepper, onion, spinach), 2 Ezekiel toast, banana, Fairlife milk",k:630,p:44,f:23,u:{eggs:4,bread:2,banana:1,milk:0.15}},
   pancakes:{n:"Banana pancakes + 3 eggs",k:1025,p:45,f:34,u:{banana:3,eggs:6,oats:60},r:"pancakes"},
@@ -1190,7 +1191,7 @@ function plantAdd(slot, k) { if (k<key(START)) return ""; const dow = parse(k).g
   if (slot===3 && dow===5 && k>="2027-01-12") return "1/4 cup black beans in the bowl";
   return ""; }
 const plantTxt = (slot, k) => { const t = plantAdd(slot, k); return t ? ". Add "+t : ""; };
-const WEEK1 = {"2026-12-29":["eggs1","left",null,"eggs2"],"2026-12-30":["pancakes","eggs3","cfa","pasta"],"2026-12-31":["eggs1","pasta",null,"hg"],"2027-01-01":["eggs1","hg",null,"pasta"],"2027-01-02":["bagel","hg_toast",null,"sheet_gb"],"2027-01-03":[null,"sheet_left"]};
+const WEEK1 = {"2026-12-29":["eggs1","left",null,"eggs2"],"2026-12-30":["pancakes","eggs3","cfa","pasta"],"2026-12-31":["eggs1","pasta",null,"hg"],"2027-01-01":["eggs1b","hg",null,"pasta"],"2027-01-02":["bagel","hg_toast",null,"sheet_gb"],"2027-01-03":[null,"sheet_left"]};
 const FIRST_PREP = "2026-12-30";   // the first big cook (moved from Dec 29: he shopped that afternoon)
 function mealPlan(k) { const mp = mealPlan0(k), cd = carbDay(k); const w1 = WEEK1[k]; if (w1) w1.forEach((id,i) => { if (id) mp[i] = id; });   // the first week, shifted by the late shop
   return cd ? mp.map(id => CARB_SWAP[cd][id]||id) : mp; }
@@ -1545,10 +1546,17 @@ const fmtS = t => fmtT(t).replace(":00","");
 const D30 = "2026-12-30";   // first gym day moved here: test day at 9 am, easy mile at 5:30 pm
 const trainT = k => { const s = settings(), dw = parse(k).getDay(), W = mins(s.wake); return k==="2026-12-30" ? 19*60 : k==="2026-12-31" ? 17*60+30 : dw===6 ? W+60 : dw===0 ? W+90 : mins(s.train); };
 // Breakfast: weekdays at his breakfast time (never sooner than 30 min after waking); Sat and Sun right after the morning run.
-function brkT(k) { if (k===D30) return 9*60+45; const s = settings(), W = mins(s.wake), dow = parse(k).getDay(), p = plan(k);
+function brkT(k) { if (k===D30) return 9*60+45; if (k==="2027-01-01") return 10*60+30; const s = settings(), W = mins(s.wake), dow = parse(k).getDay(), p = plan(k);
   if ((dow===6 || dow===0) && p.type==="run") return trainT(k)+(dow===6?90:50);
   return Math.max(W+30, mins(s.breakfast||"09:30")); }
 const dinT = (k,T) => k==="2027-01-02" ? 20*60 : k==="2026-12-30" ? 22*60 : k==="2026-12-31" ? 21*60 : Math.max(T+180,19*60);
+function d0101Fix(it) {   // Fri Jan 1 only (juan, 9:30 am: breathing now, run around breakfast, clean the kitchen, then work). Times are the coordinator's
+  const out = it.filter(Boolean).filter(x => x[1]!=="Walk after breakfast").map(x => { x = x.slice();
+    if (/^25-minute breathwork/.test(x[1])) { x[0] = 9*60+30; x[4] = "Now, before the run and breakfast. Sit or lie down, never in water or while driving. Ease off if you get very dizzy"; }
+    else if (/^Juice of the week/.test(x[1])) { x[0] = 18*60; x[4] = "10 oz, fresh from the jug you just made. Your one juice a day this week"; }
+    return x; });
+  out.push([10*60,"Easy run (optional)","Training","S","Last night's run, if you feel like it. 20 minutes: 2 minutes easy running, 1 minute walking. Skipping it is fine and does not count against you"],[11*60,"Clean the kitchen","Tracking","S","Last night's pans and the counters, so tonight's cook starts clean. Then work from 11:30"]);
+  return out; }
 function d31Fix(it) {   // Thu Dec 31 only (juan, 5:47 pm: party at 9:30, rest from the gym, maybe a run). Alpaca 6:15, chicken cook 7:00, optional easy run 8:00, pasta + whey 8:45
   const out = it.filter(Boolean).filter(x => !/^Juice of the week|^Walk after (lunch|dinner)|^Pre-workout|^Afternoon banana|^Protein after training|^Mass shake|^Warm-up|^BCAA|^Posture$/.test(x[1])).map(x => { x = x.slice();
     if (/^(Prepped lunch|Lunch)/.test(x[1])) { x[0] = 18*60+30; x[1] = "Late lunch: beef pasta"; x[4] = "Alpaca was closed. One pasta from the fridge: crack the lid, microwave 2 to 3 minutes, stir halfway. About 1,050 kcal, 85 g protein. Tap to log it"; }
@@ -1627,7 +1635,7 @@ function routine(k) {
   if (sun && k<"2026-12-31") it.push([W+18,"Weekly face photo","Tracking","S","Same spot, same light. Add it on the Face tab"]);
   if (k==="2027-01-02") it.push([11*60+30,"Grocery shop","Food","M","The Weekend page of your list, on Kitchen, Stock. You need chicken thighs, potatoes and green beans for tonight"],[19*60,"Cook the sheet-pan thighs","Food","M","Oven to 425 F. 2 lb thighs with oil, salt, pepper, garlic powder: 22 to 25 min, to 165 F. 3 lb cubed potatoes: 35 to 40 min. Green beans on the pan for the last 12 min. Half is dinner at 8, half is tomorrow\u2019s lunch"]);
   if (k==="2026-12-31") it.push([19*60+30,"Tonight's cook: chicken lunches","Food","M","About 50 minutes, tonight at 7:30. Just the 4 honey garlic chicken lunches with quinoa and veg. Open Kitchen and tap Start cooking mode. Sandwiches and juice are tomorrow"]);
-  if (k==="2027-01-01") it.push([11*60,"Sandwiches and freak juice","Food","M","About 50 minutes. 5 breakfast sandwiches for the freezer and the freak juice jug. Open Kitchen and tap Start cooking mode"]);
+  if (k==="2027-01-01") it.push([17*60,"Sandwiches and freak juice","Food","M","About 50 minutes, at 5:00 pm after work. 5 breakfast sandwiches for the freezer and the freak juice jug. Open Kitchen and tap Start cooking mode"]);
   if (k===FIRST_PREP) it.push([10*60+15,"First meal prep","Food","M","About 2 hours. Start once the containers arrive. Open Kitchen and tap Start cooking mode. Lunch comes out of it"]);
   if (sun) it.push([14*60+5,"Meal prep","Food","M","About 2 hours. Kitchen, Start cooking mode"+(juiceWk(k)[0]==="juice"?", juice jug included":"")+(k==="2027-01-03"?". Then weekly weigh-in average, plan the week":". Then groceries, weekly weigh-in average, plan the week")]);
   if (p.type!=="rest") {
@@ -1641,7 +1649,7 @@ function routine(k) {
   }
   if (dow===3 && k!==FIRST_PREP) it.push([L-200,"Second meal prep batch","Food","M",(k===FIRST_PREP?"About 50 min":"About 1 hour")+". Kitchen, Start cooking mode"]);
   if (k==="2026-12-29") it.push([19*60+30,"After the shop: put away and lay out","Food","S","Meat, eggs and dairy go in the fridge. Muffins and Ezekiel bread go in the freezer. Lay out the pans and tools for tomorrow\u2019s 10:30 am cook"]);
-  return (k===D30 ? d30Fix(it, L) : k==="2026-12-31" ? d31Fix(it) : it.filter(Boolean)).map((x,i)=>({t:x[0],txt:x[1],tag:x[2],sz:x[3]||"S",sub:x[4]||"",id:"r"+x[1].slice(0,14).replace(/\W+/g,"")})).sort((a,b)=>a.t-b.t);
+  return (k===D30 ? d30Fix(it, L) : k==="2026-12-31" ? d31Fix(it) : k==="2027-01-01" ? d0101Fix(it) : it.filter(Boolean)).map((x,i)=>({t:x[0],txt:x[1],tag:x[2],sz:x[3]||"S",sub:x[4]||"",id:"r"+x[1].slice(0,14).replace(/\W+/g,"")})).sort((a,b)=>a.t-b.t);
 }
 
 /* ---------- progressive overload ---------- */
@@ -2275,7 +2283,7 @@ function viewKitchen() {
   if (kview!=="stock") {
     const d = day(cur);
     (cur===FIRST_PREP || cur==="2026-12-31" || cur==="2027-01-01" ? ["sun"] : parse(cur).getDay()===3 ? ["wed","sun"] : ["sun","wed"]).forEach(pk => { const C = ckC(pk), done = d.done&&d.done["prep_"+pk], tt = C.steps.map(x=>x.t), sn = tt.filter((x,i)=>d.done&&d.done[pk+"_c"+i]).length, sv = ckGet("promiseme.cook", null), mid = sv && sv.pk===pk && sv.day===cur && sv.at>0;
-      h += '<section class="card"><div class="row">'+ring(tPct(sn,tt.length),"var(--good)",46,5,"","prep"+pk)+'<div class="grow"><div class="eyebrow">'+(pk==="wed"?"about 1 hour":cur===FIRST_PREP?"about 1 hour, tonight at 9:00":cur==="2026-12-31"?"about 50 minutes, tonight at 7:30":cur==="2027-01-01"?"about 50 minutes, 11:00 am":"about 2 hours")+'</div><h2>'+esc(C.n)+'</h2></div><span class="val">'+sn+' / '+tt.length+'</span></div><div class="ck-makes">Makes '+esc(C.makes.join(", "))+'.</div>'
+      h += '<section class="card"><div class="row">'+ring(tPct(sn,tt.length),"var(--good)",46,5,"","prep"+pk)+'<div class="grow"><div class="eyebrow">'+(pk==="wed"?"about 1 hour":cur===FIRST_PREP?"about 1 hour, tonight at 9:00":cur==="2026-12-31"?"about 50 minutes, tonight at 7:30":cur==="2027-01-01"?"about 50 minutes, 5:00 pm":"about 2 hours")+'</div><h2>'+esc(C.n)+'</h2></div><span class="val">'+sn+' / '+tt.length+'</span></div><div class="ck-makes">Makes '+esc(C.makes.join(", "))+'.</div>'
         + '<button class="btn red" data-a="cookOpen" data-p="'+pk+'">'+(mid?"Back to cooking mode":"Start cooking mode")+'</button><div class="ck-makes">One step at a time, with timers. Or tick the steps here.</div>'+tList(tt,pk+"_c",d.done)
         + '<button class="btn '+(done?"ghost":"solid")+'" data-a="prepDone" data-p="'+pk+'">'+(done?"Prep counted. Tap to undo":"Prep done: update my stock")+'</button></section>'; });
     h += '<section class="card"><h2>Recipes</h2>'+recipeGroups()+'<div class="small">Everything in one place: <a href="'+GUIDE+'" target="_blank" rel="noopener">Meal prep and shopping guide</a></div></section>';
@@ -2344,7 +2352,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 145;
+const APP_V = 146;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
