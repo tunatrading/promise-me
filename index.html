@@ -1564,8 +1564,9 @@ function brkT(k) { if (k===D30) return 9*60+45; if (k==="2027-01-01") return 10*
   if ((dow===6 || dow===0) && p.type==="run") return trainT(k)+(dow===6?90:50);
   return Math.max(W+30, mins(s.breakfast||"09:30")); }
 const dinT = (k,T) => k==="2027-01-02" ? 20*60 : k==="2026-12-30" ? 22*60 : k==="2026-12-31" ? 21*60 : Math.max(T+180,19*60);
+const sjDay = k => k==="2027-01-01" || (k==="2027-01-02" && !(day("2027-01-01").done||{}).prep_sun);   // sandwiches + juice: Jan 1 evening if he feels better (headache), else still open on Jan 2
 function d0101Fix(it) {   // Fri Jan 1 only (juan, 9:30 am: breathing now, run around breakfast, clean the kitchen, then work). Times are the coordinator's
-  const out = it.filter(Boolean).filter(x => x[1]!=="Walk after breakfast").map(x => { x = x.slice();
+  const out = it.filter(Boolean).filter(x => x[1]!=="Walk after breakfast" && !/^Juice of the week/.test(x[1])).map(x => { x = x.slice();
     if (/^25-minute breathwork/.test(x[1])) { x[0] = 9*60+30; x[4] = "Now, before the run and breakfast. Sit or lie down, never in water or while driving. Ease off if you get very dizzy"; }
     else if (/^Breakfast/.test(x[1])) x[4] = (x[4] ? x[4]+". " : "")+"Whey goes into the batter, so no shake on the side. Make 2 smaller pancakes: half the banana coins in the pan first, half the batter over them, covered, medium-low heat. Full recipe on the Food tab. No extra eggs on the side today, they are for the sandwiches. Tap to log it";
     else if (/^Juice of the week/.test(x[1])) { x[0] = 18*60; x[4] = "10 oz, fresh from the jug you just made. Your one juice a day this week"; }
@@ -1650,7 +1651,7 @@ function routine(k) {
   if (sun && k<"2026-12-31") it.push([W+18,"Weekly face photo","Tracking","S","Same spot, same light. Add it on the Face tab"]);
   if (k==="2027-01-02") it.push([11*60+30,"Grocery shop","Food","M","The Weekend page of your list, on Kitchen, Stock. You need chicken thighs, potatoes and green beans for tonight"],[19*60,"Cook the sheet-pan thighs","Food","M","Oven to 425 F. 2 lb thighs with oil, salt, pepper, garlic powder: 22 to 25 min, to 165 F. 3 lb cubed potatoes: 35 to 40 min. Green beans on the pan for the last 12 min. Half is dinner at 8, half is tomorrow\u2019s lunch"]);
   if (k==="2026-12-31") it.push([19*60+30,"Tonight's cook: chicken lunches","Food","M","About 50 minutes, tonight at 7:30. Just the 4 honey garlic chicken lunches with quinoa and veg. Open Kitchen and tap Start cooking mode. Sandwiches and juice are tomorrow"]);
-  if (k==="2027-01-01") it.push([17*60,"Sandwiches and freak juice","Food","M","About 50 minutes, at 5:00 pm after work. 5 breakfast sandwiches for the freezer and the freak juice jug. Open Kitchen and tap Start cooking mode"]);
+  if (k==="2027-01-01") it.push([20*60+30,"Sandwiches and freak juice (optional)","Food","M","Only if you feel better. About 50 minutes. Skipping it tonight is fine and does not count against you: the steps stay in Kitchen for tomorrow. Open Kitchen and tap Start cooking mode"]);
   if (k===FIRST_PREP) it.push([10*60+15,"First meal prep","Food","M","About 2 hours. Start once the containers arrive. Open Kitchen and tap Start cooking mode. Lunch comes out of it"]);
   if (sun) it.push([14*60+5,"Meal prep","Food","M","About 2 hours. Kitchen, Start cooking mode"+(juiceWk(k)[0]==="juice"?", juice jug included":"")+(k==="2027-01-03"?". Then weekly weigh-in average, plan the week":". Then groceries, weekly weigh-in average, plan the week")]);
   if (p.type!=="rest") {
@@ -1950,7 +1951,7 @@ function questions(now, all) {
   const ok = id => all || !(SNZ.u[id]>now);
   if (!bx.sleep && now>=mins(s.wake)+20 && (all || now<mins(s.wake)+360) && ok("sleep")) out.push({id:"sleep", q:"Did you sleep on time?", sub:"Lights out on time last night with 8 hours in bed.", yes:"Yes"});
   routine(k).forEach(r => {
-    if ((d.done&&d.done[r.id]) || r.t>now-20 || (!all && r.t<now-180) || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake|^Warm-up|^Cooldown|^BCAA|^End of day|^Easy run \(optional\)/.test(r.txt)) return;
+    if ((d.done&&d.done[r.id]) || r.t>now-20 || (!all && r.t<now-180) || !ok(r.id) || r.tag==="All" || /^Lights out|^Wake|^Warm-up|^Cooldown|^BCAA|^End of day|\(optional\)$/.test(r.txt)) return;
     const m = stepMeal(r,k), wz = stepWater(r), head = r.txt.split(". ")[0]; if (m==="shake") return;
     if (m) { if ((d.food||[]).some(f=>f.m===m)) return; out.push({id:r.id, q:"Did you eat this?", sub:MEALS[m].n+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
     else if (wz) { if (bw(d)>=wz) return; out.push({id:r.id, q:"Did you drink it?", sub:head+" ("+fmtT(r.t)+").", yes:"Yes, log it"}); }
@@ -2308,8 +2309,8 @@ function viewKitchen() {
   let h = miniCoach() + '<div class="seg t-seg">'+[["prep","Prep + recipes"],["stock","Stock"+(shopLeft()?" ("+shopLeft()+")":"")]].map(x=>'<button data-a="kview" data-v="'+x[0]+'" class="'+(kview===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>';
   if (kview!=="stock") {
     const d = day(cur);
-    (cur===FIRST_PREP || cur==="2026-12-31" || cur==="2027-01-01" ? ["sun"] : parse(cur).getDay()===3 ? ["wed","sun"] : ["sun","wed"]).forEach(pk => { const C = ckC(pk), done = d.done&&d.done["prep_"+pk], tt = C.steps.map(x=>x.t), sn = tt.filter((x,i)=>d.done&&d.done[pk+"_c"+i]).length, sv = ckGet("promiseme.cook", null), mid = sv && sv.pk===pk && sv.day===cur && sv.at>0;
-      h += '<section class="card"><div class="row">'+ring(tPct(sn,tt.length),"var(--good)",46,5,"","prep"+pk)+'<div class="grow"><div class="eyebrow">'+(pk==="wed"?"about 1 hour":cur===FIRST_PREP?"about 1 hour, tonight at 9:00":cur==="2026-12-31"?"about 50 minutes, tonight at 7:30":cur==="2027-01-01"?"about 50 minutes, 5:00 pm":"about 2 hours")+'</div><h2>'+esc(C.n)+'</h2></div><span class="val">'+sn+' / '+tt.length+'</span></div><div class="ck-makes">Makes '+esc(C.makes.join(", "))+'.</div>'
+    (cur===FIRST_PREP || cur==="2026-12-31" || sjDay(cur) ? ["sun"] : parse(cur).getDay()===3 ? ["wed","sun"] : ["sun","wed"]).forEach(pk => { const C = ckC(pk), done = d.done&&d.done["prep_"+pk], tt = C.steps.map(x=>x.t), sn = tt.filter((x,i)=>d.done&&d.done[pk+"_c"+i]).length, sv = ckGet("promiseme.cook", null), mid = sv && sv.pk===pk && sv.day===cur && sv.at>0;
+      h += '<section class="card"><div class="row">'+ring(tPct(sn,tt.length),"var(--good)",46,5,"","prep"+pk)+'<div class="grow"><div class="eyebrow">'+(pk==="wed"?"about 1 hour":cur===FIRST_PREP?"about 1 hour, tonight at 9:00":cur==="2026-12-31"?"about 50 minutes, tonight at 7:30":cur==="2027-01-01"?"about 50 minutes, 8:30 pm, only if you feel better":cur==="2027-01-02"?"about 50 minutes, left from yesterday":"about 2 hours")+'</div><h2>'+esc(C.n)+'</h2></div><span class="val">'+sn+' / '+tt.length+'</span></div><div class="ck-makes">Makes '+esc(C.makes.join(", "))+'.</div>'
         + '<button class="btn red" data-a="cookOpen" data-p="'+pk+'">'+(mid?"Back to cooking mode":"Start cooking mode")+'</button><div class="ck-makes">One step at a time, with timers. Or tick the steps here.</div>'+tList(tt,pk+"_c",d.done)
         + '<button class="btn '+(done?"ghost":"solid")+'" data-a="prepDone" data-p="'+pk+'">'+(done?"Prep counted. Tap to undo":"Prep done: update my stock")+'</button></section>'; });
     h += '<section class="card"><h2>Recipes</h2>'+recipeGroups()+'<div class="small">Everything in one place: <a href="'+GUIDE+'" target="_blank" rel="noopener">Meal prep and shopping guide</a></div></section>';
@@ -2378,7 +2379,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 153;
+const APP_V = 154;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
@@ -2826,7 +2827,7 @@ function ckSplit(tonight) {   // Dec 30 night: chicken + pasta. Dec 31 morning: 
     : [cut(S_[0], /big pot/, {t:"Oven on, quinoa on"}), cut(S_[1], /Dice the onion/, {t:"Chop the veg and garlic"}), S_[2],
       {t:"Flip the chicken", at:32, d:["When the chicken timer rings: flip the chicken pieces, stir the veg, slide both pans back in and start the second timer."], tm:[["chicken and veg out",10]]},
       Object.assign({}, S_[5], {d:S_[5].d.map(y=>y.replace("Leave the oven on, you will toast the muffins in it later.","Turn the oven off."))}), S_[7], S_[8]], last = S_[S_.length-1];
-  const sj = cur==="2027-01-01";   // juan, Dec 31 evening: party at 9:30, so only the chicken tonight; sandwiches and juice on Jan 1
+  const sj = sjDay(cur);   // juan, Dec 31 evening: party at 9:30, so only the chicken tonight; sandwiches and juice on Jan 1
   if (sj) pick.splice(0, pick.length, ...S_.slice(9,13));
   const st = pick.map(x => Object.assign({}, x, {d:x.d.map(ns)})).concat([Object.assign({}, last, {d:last.d.map(y => y==="STORE" ? (tonight ? "Tonight's pasta goes on your plate. The other 2 pastas go in the fridge for Thursday and Friday. "+BOX : (sj ? "Freezer: all 5 sandwiches, wrapped. Fridge: the juice jug, good for 4 days. " : "One chicken portion is tonight's dinner. Fridge: the other 3, for Friday and Saturday lunch plus 1 spare. ")+BOX) : y)})]);
   if (tonight) return {stock:"sun", n:"Tonight's cook: beef pasta", intro:"About 35 minutes, one pot and one pan. The chicken lunches moved to tomorrow morning. Safe temperature: ground beef 160 F. Salt tonight: 1/4 tsp for the whole pan, stirred into the sauce after you taste it. None in the pasta water. "+BOX,
@@ -2854,7 +2855,7 @@ function ckC(pk) {
     C.end = ["Saturday and Sunday lunches are in the fridge.","Reheat: crack the lid, microwave 2 to 3 minutes, stir halfway, until steaming hot. Add a cup of frozen California-blend veg when you heat it.","Thursday night: move the 8 oz of beef to the fridge. Friday night: move the second bag of thighs."];
     return C; }
   if (pk==="wed") return CK_WED;
-  if (cur===FIRST_PREP || cur==="2026-12-31" || cur==="2027-01-01") return ckSplit(cur===FIRST_PREP);
+  if (cur===FIRST_PREP || cur==="2026-12-31" || sjDay(cur)) return ckSplit(cur===FIRST_PREP);
   const first = cur===FIRST_PREP, jw = first || juiceWk(cur)[0]==="juice";
   const st = CK_STEPS.filter(x=>!x.juice||jw).map(x=>x.d.includes("STORE") ? Object.assign({}, x, {d:x.d.map(y=>y==="STORE" ? (first ? "This week, fridge: all 4 chicken lunches (today to Saturday) and all 3 pastas (tonight to Friday). Freezer: all 5 sandwiches." : "Fridge: all 4 chicken lunches and all 3 pastas. They cover Sunday dinner to Wednesday. Freezer: the sandwiches.") : y)}) : x);
   const NS = [["toss the chicken with 1 tbsp oil, a few pinches of salt and pepper, and 3 tbsp tapioca starch until every piece is coated.","pat the chicken dry with paper towels, then toss it with 1 tbsp oil and a few pinches of salt and pepper. No starch this week: the store had none."],["Simmer on medium for 3 to 4 minutes, stirring, until it coats the back of a spoon.","Simmer on medium for 5 to 6 minutes, stirring, until it coats the back of a spoon. It is a little longer this week because there is no starch on the chicken."],["Tapioca starch, olive or avocado oil","Olive or avocado oil"]], ns = y => first ? NS.reduce((z,r)=>z.replace(r[0],r[1]), y) : y;   // Dec 30 cook: no tapioca starch in the store
@@ -3144,7 +3145,7 @@ const A = {
   shopAll(){ const ticks = weekShop() ? shopOpen() : [], before = stockStarted() ? clone(S.meta.stock.q) : null; editStock(q => { STOCK.forEach(it => { if (it[6]!=="Prepped meals") q[it[0]] = Math.max(q[it[0]]||0, it[3]); else q[it[0]] = q[it[0]]||0; }); }); S.meta.stock.undo = {day:todayKey(), q:before, t:ticks}; if (ticks.length) editDay(cur>=SETUP_DAY?cur:SETUP_DAY, d => { d.done = d.done||{}; ticks.forEach(id => { d.done[id] = true; }); }); save("meta/stock"); toast("Stocked up. Shopping list cleared."); confetti(30); render(); uploadSchedule(); },
   async copyShop(){ const txt = (weekShop() ? shopOpen().map(id=>"- "+shopTxt(id)) : shopping().map(it=>"- "+it[1]+": "+it[3]+(it[2]?" "+it[2]:""))).join("\n"); try { await navigator.clipboard.writeText(txt); $("shopMsg").textContent = "Copied. Paste it into Notes or a text."; } catch(e) { $("shopMsg").textContent = "Copying was blocked here."; } },
   prepDone(b){ const pk = b.dataset.p, P = PREP[pk], was = !!((day(cur).done||{})["prep_"+pk]), sg = was ? -1 : 1;
-    if (cur!=="2026-12-31" && cur!=="2027-01-01") editStock(q => { for (const k in P.use) q[k] = (q[k]||0) - sg*P.use[k]; for (const k in P.add) q[k] = (q[k]||0) + sg*P.add[k]; });   // Dec 31 is part two of the Dec 30 cook: stock was counted then
+    if (cur!=="2026-12-31" && !sjDay(cur)) editStock(q => { for (const k in P.use) q[k] = (q[k]||0) - sg*P.use[k]; for (const k in P.add) q[k] = (q[k]||0) + sg*P.add[k]; });   // Dec 31 is part two of the Dec 30 cook: stock was counted then
     actMsg = was ? "Prep not counted any more" : "Prep done"; act(()=>editDay(cur,d=>{ d.done = d.done||{}; if (was) delete d.done["prep_"+pk]; else d.done["prep_"+pk] = true; })); if (!was) confetti(50); uploadSchedule(); },
   cookOpen(b){ cookOpen(b.dataset.p); },
   shopUndo(){ const u = (S.meta.stock||{}).undo; if (!u) return; const st = clone(S.meta.stock); if (u.q) st.q = u.q; else delete st.q; delete st.undo; (u.t||[]).forEach(id => shopDays().forEach(k => { if ((day(k).done||{})[id]) editDay(k, d => { delete d.done[id]; }); })); S.meta.stock = st; save("meta/stock"); toast("Shop undone. Stock is back to how it was."); render(); uploadSchedule(); },
