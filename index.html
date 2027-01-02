@@ -1054,6 +1054,7 @@ const POSTURE_DAILY = [
 ];
 const JROT = [["juice","Freak juice","10 oz from the fridge jug"],["wbs","Wild blueberry smoothie","1 big glass"],["celery","Celery juice","16 oz"],["oj","Fresh orange juice","8 oz"],["pom","Pomegranate fizz","4 oz juice topped with water"],["cooler","Watermelon coconut cooler","1 big glass"]];
 const juiceWk = k => JROT[((Math.floor(daysBetween(parse("2026-12-27"),parse(k))/7)%6)+6)%6];
+const juiceDay = k => k>="2027-01-03" && k<="2027-01-05" ? JROT[0] : juiceWk(k);   // the jug is made Sat Jan 2 evening, so freak juice runs through Tue Jan 5 and the smoothie starts Wed Jan 6 (coordinator's pick). Prep still follows juiceWk
 const protNow = k => Math.floor(daysBetween(parse("2026-12-28"),parse(k))/14)%2===0 ? ["whey","1 scoop whey in 10-12 oz water, within the hour"] : ["Vega","1.5 scoops Vega Sport in 10-12 oz water, within the hour"];
 const mins24 = t => { const m = /^(\d+):(\d+) (am|pm)$/.exec(t); return m ? ((+m[1])%12+(m[3]==="pm"?12:0))*60+(+m[2]) : 600; };
 const SPLIT_HOLD = ["Split-stance hold","30 s each leg","One foot in front, feet close to one line, grip the floor with your toes, back heel up","Barefoot, next to a wall for balance. Front foot flat with the toes gripping the floor, back heel high. Bend both knees and hold still, body tall. Go only as deep as is comfortable. From patrickogorman1's session with trainer Kadour Ziani. The 30 seconds is our pick, he gives no time."];
@@ -1651,7 +1652,7 @@ function routine(k) {
   if (bwDay(k)) it.push([bwAM(k) ? (bwNoAbs(k) ? W+15 : Math.min(W+55, B-35)) : L-150,"25-minute breathwork","Sleep","M",(bwAM(k)?(bwNoAbs(k)?"Right after your mobility, in place of the morning abs today. ":"Before breakfast, after your mobility, abs and face steps. "):"Tonight, since the morning has your run. No morning abs today. ")+"Every other day, in place of the 10-minute meditation. Sit or lie down, never in water or while driving. Ease off if you get very dizzy"]);
   if (ciCfg()) it.push([L-50,CI_TITLE,"Tracking","S","Your daily scores, about 1 minute. Tap to open"]);
   if (k===key(START) || (sun && parse(k).getDate()<=7)) it.push([W+6,"Measure day","Tracking","S","Waist, chest, arms, thighs, neck, shoulders (all the way around). Save them on Gym, Tape measure"]);
-  { const jw = juiceWk(k), fr = jw[0]==="juice";
+  { const jw = juiceDay(k), fr = jw[0]==="juice";
     if (fr) it.push([sat ? B+5 : 14*60,"Juice of the week: Freak juice","Food","S","10 oz from the fridge jug"+(runDay?", plus your maca capsules, the serving on the label":"")+". Your one juice a day this week"]);
     else { it.push([sat ? T+80 : B+3,"Juice of the week: "+jw[1],"Food","S",jw[2]+(sat?" right after the long run":" with breakfast")+". Your one juice a day this week. Recipe in Kitchen, Drinks"]);
       if (runDay) it.push([14*60,"Maca capsules","Food","S","Run days. Take the serving on your bottle\u2019s label with a glass of water"]); } }
@@ -2389,7 +2390,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 158;
+const APP_V = 159;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
