@@ -1469,6 +1469,9 @@ function mig149() {   // Jan 1: his morning (run, weight, wake) was logged on th
   const run = o.run, w = o.weight;
   editDay(a, d => { if (run && !(d.run&&d.run.dist)) d.run = clone(run); if (w!=null && d.weight==null) d.weight = w; d.done = d.done||{}; d.done.rWake = true; });
   editDay(b, d => { ["run","weight","glass","water","wlog","done"].forEach(x => delete d[x]); }); }
+function mig158() {   // juan, Jan 1 11:38 pm: count Fri Jan 1 as an X
+  try { if (localStorage.getItem("promiseme.mig158") || (db && !synced)) return; localStorage.setItem("promiseme.mig158","1"); } catch(e) { return; }
+  if (day("2027-01-01").xman!==true) editDay("2027-01-01", d => { d.xman = true; }); }
 function migPrep() {
   try { if (localStorage.getItem("promiseme.mig86")) return; let ch = false;
     Object.keys(S.days||{}).filter(k=>k<"2026-12-29").forEach(k => { const dn = (S.days[k]||{}).done||{}, hit = Object.keys(dn).filter(x=>/^(prep_)?(sun|wed)\d*$/.test(x)); if (!hit.length) return;
@@ -1482,7 +1485,7 @@ async function initSync() {
   try { db = PM ? remoteDb() : await (window.claude && window.claude.use ? window.claude.use("db") : null); } catch(e) { db = null; }
   if (db) await pull();
   clearTimeout(slow);
-  migPrep(); migGlass(); mig149();
+  migPrep(); migGlass(); mig149(); mig158();
   stravaSync(); scanSrvCheck(); pushHeal();
 }
 document.addEventListener("visibilitychange", () => {
@@ -1554,7 +1557,7 @@ function boxes(k) {
 }
 const boxCount = k => Object.values(boxes(k)).filter(Boolean).length;
 const pre = k => parse(k)<XSTART, preR = k => parse(k)<START;
-const complete = k => !pre(k) && boxCount(k)===5;
+const complete = k => day(k).xman===true || (!pre(k) && boxCount(k)===5);   // xman: juan asked for this day to count as an X (Jan 1: "jot it as x for tn")
 function streak() { let n=0, k=todayKey(), guard=0; if (complete(k)) n++; k=addDays(k,-1); while ((complete(k) || isGrace(k)) && guard++<2000) { if (complete(k)) n++; k=addDays(k,-1); } return n; }
 
 // Three 32 oz bottles spread across the day: the first starts at waking, the second ends before training, the third ends 3 hours before lights out.
@@ -1676,6 +1679,7 @@ function routine(k) {
 /* juan, Jan 1: creatine every day, rest days too. One tappable "Creatine" step a day from Jan 1, beside the step that used to carry it. */
 function crDaily(k, it, B) {
   if (k<"2027-01-01" || k===SETUP_DAY) return it;
+  if (k==="2027-01-02" && sjDay(k)) it.push([17*60+45,"Sandwiches and freak juice","Food","M","About 50 minutes, after Upper 1 and before dinner. 5 breakfast sandwiches for the freezer and the freak juice jug. Open Kitchen and tap Start cooking mode"]);
   if (k==="2027-01-02" && sjDay(k)) it.forEach(x => { if (/^Juice of the week/.test(x[1])) x[4] = "Only if the jug is made. If you have not cooked yet, skip the juice today. "+(x[4]||""); else if (/^Breakfast/.test(x[1])) x[4] = (x[4]?x[4]+". ":"")+"Backup breakfast, because the sandwiches are not made yet"; });
   const CR = /\.? ?Creatine 5 g \(2 level tsp, per your label\)( in water)?|\.? ?No creatine on rest days/; let at = null;
   it.forEach(x => { const had = / \+ creatine$/.test(x[1]) || CR.test(x[4]||""); if (!had || /^Creatine$/.test(x[1])) return;
@@ -2316,7 +2320,7 @@ function viewKitchen() {
   if (kview!=="stock") {
     const d = day(cur);
     (cur===FIRST_PREP || cur==="2026-12-31" || sjDay(cur) ? ["sun"] : parse(cur).getDay()===3 ? ["wed","sun"] : ["sun","wed"]).forEach(pk => { const C = ckC(pk), done = d.done&&d.done["prep_"+pk], tt = C.steps.map(x=>x.t), sn = tt.filter((x,i)=>d.done&&d.done[pk+"_c"+i]).length, sv = ckGet("promiseme.cook", null), mid = sv && sv.pk===pk && sv.day===cur && sv.at>0;
-      h += '<section class="card"><div class="row">'+ring(tPct(sn,tt.length),"var(--good)",46,5,"","prep"+pk)+'<div class="grow"><div class="eyebrow">'+(pk==="wed"?"about 1 hour":cur===FIRST_PREP?"about 1 hour, tonight at 9:00":cur==="2026-12-31"?"about 50 minutes, tonight at 7:30":cur==="2027-01-01"?"about 50 minutes, 8:30 pm, only if you feel better":cur==="2027-01-02"?"about 50 minutes, left from yesterday":"about 2 hours")+'</div><h2>'+esc(C.n)+'</h2></div><span class="val">'+sn+' / '+tt.length+'</span></div><div class="ck-makes">Makes '+esc(C.makes.join(", "))+'.</div>'
+      h += '<section class="card"><div class="row">'+ring(tPct(sn,tt.length),"var(--good)",46,5,"","prep"+pk)+'<div class="grow"><div class="eyebrow">'+(pk==="wed"?"about 1 hour":cur===FIRST_PREP?"about 1 hour, tonight at 9:00":cur==="2026-12-31"?"about 50 minutes, tonight at 7:30":cur==="2027-01-01"?"about 50 minutes, 8:30 pm, only if you feel better":cur==="2027-01-02"?"about 50 minutes, 5:45 pm":"about 2 hours")+'</div><h2>'+esc(C.n)+'</h2></div><span class="val">'+sn+' / '+tt.length+'</span></div><div class="ck-makes">Makes '+esc(C.makes.join(", "))+'.</div>'
         + '<button class="btn red" data-a="cookOpen" data-p="'+pk+'">'+(mid?"Back to cooking mode":"Start cooking mode")+'</button><div class="ck-makes">One step at a time, with timers. Or tick the steps here.</div>'+tList(tt,pk+"_c",d.done)
         + '<button class="btn '+(done?"ghost":"solid")+'" data-a="prepDone" data-p="'+pk+'">'+(done?"Prep counted. Tap to undo":"Prep done: update my stock")+'</button></section>'; });
     h += '<section class="card"><h2>Recipes</h2>'+recipeGroups()+'<div class="small">Everything in one place: <a href="'+GUIDE+'" target="_blank" rel="noopener">Meal prep and shopping guide</a></div></section>';
@@ -2385,7 +2389,7 @@ function waistTrend(bl) { const p = bl.filter(x=>x.waist>0); if (!p.length) retu
   const pts = p.map((x,i)=>(p.length>1?8+144*i/(p.length-1):80)+","+(6+28*(hi-x.waist)/(hi-lo))).join(" ");
   return '<div class="g-waist"><div><div class="g-num">'+fmtN(ws[ws.length-1])+'<small>in</small></div><div class="small mute">Waist'+(p.length>1?" · "+(d>=0?"+":"")+fmtN(Math.round(d*10)/10)+" since "+MON[parse(p[0].date).getMonth()]+" "+parse(p[0].date).getDate():"")+'</div></div><svg viewBox="0 0 160 40" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map((x,i)=>'<circle cx="'+(p.length>1?8+144*i/(p.length-1):80)+'" cy="'+(6+28*(hi-x.waist)/(hi-lo))+'" r="3" fill="var(--violet)"/>').join("")+'</svg></div>'; }
 /* ---------- Face: skincare ticks sync with the log; photos stay on this device only (IndexedDB), never uploaded ---------- */
-const APP_V = 157;
+const APP_V = 158;
 // Tretinoin 0.05% (replaced Differin, same nights) builds up slowly: Mon/Wed/Fri for 4 weeks, then every other night, then nightly if skin is calm.
 const RSTART = new Date(2027,0,6); // first tretinoin night, a Wednesday (moved from Jan 4 one week after the Dec 30 nose pack)
 const RWEEK0 = new Date(2027,0,4);   // weeks 1-4, 5-8, 9+ count from this Monday
